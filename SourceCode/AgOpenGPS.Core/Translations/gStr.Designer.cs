@@ -2758,6 +2758,15 @@ namespace AgOpenGPS.Core.Translations {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to OENY request limit reached, waiting {0} s....
+        /// </summary>
+        public static string gsOenyRateLimited {
+            get {
+                return ResourceManager.GetString("gsOenyRateLimited", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Searching....
         /// </summary>
         public static string gsOenySearching {

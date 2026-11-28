@@ -925,6 +925,9 @@ A választott sorrend alapján fognak megjelenni alulról felfelé.</value>
   <data name="gsOenySearching" xml:space="preserve">
     <value>Keresés...</value>
   </data>
+  <data name="gsOenyRateLimited" xml:space="preserve">
+    <value>OENY lekérdezési limit elérve, várakozás {0} mp...</value>
+  </data>
   <data name="gsOenySearchSize" xml:space="preserve">
     <value>Keresési méret (km):</value>
   </data>

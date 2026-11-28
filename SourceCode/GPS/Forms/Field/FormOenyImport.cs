@@ -27,6 +27,7 @@ namespace AgOpenGPS.Forms.Field
         private class ParcelEntry
         {
             public string Hrsz;
+            public string KshKod;
             public string TownName;
             public List<List<vec2>> LocalRings; // local plane easting/northing, ring 0 = outer boundary
             public double AreaHa;
@@ -61,8 +62,30 @@ namespace AgOpenGPS.Forms.Field
         private readonly OenyClient _oenyClient = new OenyClient();
         private readonly GeoshopClient _geoshopClient = new GeoshopClient();
         private readonly EhtTransformationClient _ehtClient = new EhtTransformationClient();
+        private readonly System.Threading.CancellationTokenSource _searchCts = new System.Threading.CancellationTokenSource();
 
         private List<ParcelEntry> _parcels = new List<ParcelEntry>();
+
+        // Live drawing while the OENY walk runs: parcels waiting for coordinate conversion, the running
+        // conversion, and a counter so results of an older search are dropped.
+        private readonly List<OenyShapefileReader.RawParcel> _pendingPreview = new List<OenyShapefileReader.RawParcel>();
+        private Task _livePreviewTask = Task.CompletedTask;
+        private int _searchGeneration;
+        // Once the user pans or zooms, the view is no longer auto-fitted to the growing parcel set.
+        private bool _viewMovedByUser;
+
+        // Orthophoto background: tiles by (level, col, row), the tiles already asked for, and the EOV -> local
+        // plane affine map (origin + 2x2 matrix) used to place the EOV tiles on the map.
+        private const float OrthoOpacity = 0.45f;
+        private const int MaxOrthoTiles = 36;
+        private const double OrthoAreaFactor = 1.25; // photo reaches a bit past the search area
+        private readonly OenyOrthophotoClient _orthoClient = new OenyOrthophotoClient();
+        private readonly Dictionary<(int, int, int), OenyOrthophotoClient.Tile> _orthoTiles = new Dictionary<(int, int, int), OenyOrthophotoClient.Tile>();
+        private readonly HashSet<(int, int, int)> _orthoRequested = new HashSet<(int, int, int)>();
+        private bool _hasEovToLocal;
+        private double _eovOriginE, _eovOriginN;
+        private vec2 _localOrigin;
+        private double _eovToLocalEE, _eovToLocalNE, _eovToLocalEN, _eovToLocalNN;
 
         // View state for the preview panel (pan/zoom around the auto-fit view)
         private double _zoom = 1.0;
@@ -278,6 +301,13 @@ namespace AgOpenGPS.Forms.Field
             await SearchAsync();
         }
 
+        protected override void OnFormClosing(FormClosingEventArgs e)
+        {
+            // Stops a running OENY neighbour walk, which can take many requests.
+            _searchCts.Cancel();
+            base.OnFormClosing(e);
+        }
+
         private async Task SearchAsync()
         {
             if (mf == null) return;
@@ -293,6 +323,9 @@ namespace AgOpenGPS.Forms.Field
             lblStatus.Text = gStr.gsOenySearching;
             clbParcels.Items.Clear();
             _parcels = new List<ParcelEntry>();
+            _searchGeneration++;
+            _pendingPreview.Clear();
+            _viewMovedByUser = false;
             pnlPreview.Invalidate();
 
             try
@@ -304,6 +337,9 @@ namespace AgOpenGPS.Forms.Field
 
                 double halfSizeM = (double)nudRadiusKm.Value * 1000.0 / 2.0;
 
+                // Faded orthophoto background, loaded alongside the parcels (never blocks or fails the search).
+                _ = LoadOrthophotoAsync(centerEasting, centerNorthing, halfSizeM);
+
                 List<OenyShapefileReader.RawParcel> rawParcels;
                 if (_source == ParcelSource.Geoshop)
                 {
@@ -313,10 +349,23 @@ namespace AgOpenGPS.Forms.Field
                 }
                 else
                 {
-                    byte[] zip = await _oenyClient.DownloadShapeZipAsync(
-                        centerEasting - halfSizeM, centerNorthing - halfSizeM,
-                        centerEasting + halfSizeM, centerNorthing + halfSizeM);
-                    rawParcels = OenyShapefileReader.ParseShapeZip(zip);
+                    // OENY can only answer "parcel at point": walk from the tractor's parcel to its
+                    // neighbours while the probes stay within half the search size.
+                    var progress = new Progress<(int Parcels, int WaitSeconds)>(p =>
+                    {
+                        if (IsDisposed) return;
+                        lblStatus.Text = p.WaitSeconds > 0
+                            ? $"{gStr.gsOenySearching} {p.Parcels} - {string.Format(gStr.gsOenyRateLimited, p.WaitSeconds)}"
+                            : $"{gStr.gsOenySearching} {p.Parcels}";
+                    });
+                    // Each parcel is drawn as soon as it arrives; the final, sorted list replaces them at the end.
+                    int generation = _searchGeneration;
+                    rawParcels = await _oenyClient.GetParcelsAroundAsync(
+                        centerEasting, centerNorthing, halfSizeM, progress, _searchCts.Token,
+                        raw => QueueLivePreview(raw, generation));
+
+                    // Let a running preview conversion finish so it cannot append after the final list.
+                    try { await _livePreviewTask; } catch { /* preview only */ }
                 }
 
                 if (rawParcels.Count == 0)
@@ -325,49 +374,16 @@ namespace AgOpenGPS.Forms.Field
                     return;
                 }
 
-                // Flatten every ring point across every parcel into one batch conversion call.
-                var allPoints = new List<(double Easting, double Northing)>();
-                var ringPointCounts = new List<List<int>>();
-
-                foreach (var raw in rawParcels)
-                {
-                    var counts = new List<int>();
-                    foreach (var ring in raw.Rings)
-                    {
-                        counts.Add(ring.Count);
-                        allPoints.AddRange(ring);
-                    }
-                    ringPointCounts.Add(counts);
-                }
-
-                List<Wgs84> wgsPoints = await _ehtClient.EovToWgs84BulkAsync(allPoints);
+                List<ParcelEntry> newParcels = await ConvertToEntriesAsync(rawParcels);
                 await townsTask;
-
-                int cursor = 0;
-                var newParcels = new List<ParcelEntry>();
-                for (int i = 0; i < rawParcels.Count; i++)
+                foreach (var entry in newParcels)
                 {
-                    var localRings = new List<List<vec2>>();
-                    foreach (int count in ringPointCounts[i])
-                    {
-                        var localRing = new List<vec2>(count);
-                        for (int p = 0; p < count; p++)
-                        {
-                            GeoCoord geo = mf.AppModel.LocalPlane.ConvertWgs84ToGeoCoord(wgsPoints[cursor]);
-                            localRing.Add(new vec2(geo.Easting, geo.Northing));
-                            cursor++;
-                        }
-                        localRings.Add(localRing);
-                    }
-
-                    newParcels.Add(new ParcelEntry
-                    {
-                        Hrsz = rawParcels[i].Hrsz,
-                        TownName = rawParcels[i].TownName ?? KshLookupClient.GetTownName(rawParcels[i].KshKod),
-                        LocalRings = localRings,
-                        AreaHa = CalculatePolygonAreaHa(localRings.FirstOrDefault())
-                    });
+                    if (string.IsNullOrEmpty(entry.TownName)) entry.TownName = KshLookupClient.GetTownName(entry.KshKod);
                 }
+
+                // Keep the checks the user made on the live preview.
+                var checkedKeys = new HashSet<string>(clbParcels.CheckedIndices.Cast<int>()
+                    .Where(i => i < _parcels.Count).Select(i => _parcels[i].DisplayName));
 
                 // Natural sort: town name, then HRSZ with numeric groups padded so "2" sorts before "10".
                 _parcels = newParcels
@@ -375,16 +391,22 @@ namespace AgOpenGPS.Forms.Field
                     .ThenBy(p => NaturalKey(p.Hrsz), StringComparer.Ordinal)
                     .ToList();
 
+                clbParcels.Items.Clear();
                 foreach (var parcel in _parcels)
                 {
-                    clbParcels.Items.Add($"{parcel.DisplayName}   ({parcel.AreaHa:0.00} ha)");
+                    clbParcels.Items.Add($"{parcel.DisplayName}   ({parcel.AreaHa:0.00} ha)", checkedKeys.Contains(parcel.DisplayName));
                 }
 
-                ResetView();
+                if (!_viewMovedByUser) ResetView();
 
                 lblStatus.Text = string.Format(gStr.gsOenyFoundParcels, _parcels.Count);
                 btnAddSelected.Enabled = _parcels.Count > 0;
                 pnlPreview.Invalidate();
+            }
+            catch (OperationCanceledException) when (_searchCts.IsCancellationRequested)
+            {
+                // Form closed during the search: nothing to show.
+                return;
             }
             catch (Exception ex)
             {
@@ -394,7 +416,211 @@ namespace AgOpenGPS.Forms.Field
             }
             finally
             {
-                btnSearch.Enabled = true;
+                if (!IsDisposed) btnSearch.Enabled = true;
+            }
+        }
+
+        // Converts raw EOV parcels to local-plane entries; all ring points go to the EHT service in one bulk call.
+        private async Task<List<ParcelEntry>> ConvertToEntriesAsync(List<OenyShapefileReader.RawParcel> rawParcels)
+        {
+            // Copy the points now: the rings may still be changed by the client after this method awaits.
+            var allPoints = new List<(double Easting, double Northing)>();
+            var ringPointCounts = new List<List<int>>();
+            foreach (var raw in rawParcels)
+            {
+                var counts = new List<int>();
+                foreach (var ring in raw.Rings)
+                {
+                    counts.Add(ring.Count);
+                    allPoints.AddRange(ring);
+                }
+                ringPointCounts.Add(counts);
+            }
+
+            List<Wgs84> wgsPoints = await _ehtClient.EovToWgs84BulkAsync(allPoints);
+
+            int cursor = 0;
+            var entries = new List<ParcelEntry>(rawParcels.Count);
+            for (int i = 0; i < rawParcels.Count; i++)
+            {
+                var localRings = new List<List<vec2>>();
+                foreach (int count in ringPointCounts[i])
+                {
+                    var localRing = new List<vec2>(count);
+                    for (int p = 0; p < count; p++)
+                    {
+                        GeoCoord geo = mf.AppModel.LocalPlane.ConvertWgs84ToGeoCoord(wgsPoints[cursor]);
+                        localRing.Add(new vec2(geo.Easting, geo.Northing));
+                        cursor++;
+                    }
+                    localRings.Add(localRing);
+                }
+
+                entries.Add(new ParcelEntry
+                {
+                    Hrsz = rawParcels[i].Hrsz,
+                    KshKod = rawParcels[i].KshKod,
+                    TownName = rawParcels[i].TownName,
+                    LocalRings = localRings,
+                    AreaHa = CalculatePolygonAreaHa(localRings.FirstOrDefault())
+                });
+            }
+            return entries;
+        }
+
+        #region Orthophoto background
+
+        // Downloads the orthophoto tiles around the search area (tiles already loaded are kept and reused).
+        private async Task LoadOrthophotoAsync(double centerEasting, double centerNorthing, double halfSizeM)
+        {
+            try
+            {
+                if (!_hasEovToLocal) await BuildEovToLocalAsync(centerEasting, centerNorthing);
+                if (IsDisposed) return;
+
+                double half = halfSizeM * OrthoAreaFactor + 50;
+                int level = OenyOrthophotoClient.PickLevel(2 * half, 2 * half, MaxOrthoTiles);
+                var keys = OenyOrthophotoClient.TilesFor(level,
+                        centerEasting - half, centerNorthing - half, centerEasting + half, centerNorthing + half)
+                    .Where(k => _orthoRequested.Add(k))
+                    .ToList();
+                if (keys.Count == 0) return;
+
+                await _orthoClient.DownloadTilesAsync(keys, OrthoOpacity, tile =>
+                {
+                    if (IsDisposed)
+                    {
+                        tile.Image.Dispose();
+                        return;
+                    }
+                    _orthoTiles[(tile.Level, tile.Col, tile.Row)] = tile;
+                    pnlPreview.Invalidate();
+                }, _searchCts.Token);
+            }
+            catch (OperationCanceledException)
+            {
+                // Form closed.
+            }
+            catch (Exception ex)
+            {
+                Log.EventWriter("OENY orthophoto error: " + ex.Message);
+            }
+        }
+
+        // The tiles are in EOV, the map in AgOpenGPS's local plane. Over a few km the relation is an affine map
+        // (rotation by the meridian convergence + scale), measured here from three EOV points 1 km apart.
+        private async Task BuildEovToLocalAsync(double centerEasting, double centerNorthing)
+        {
+            const double d = 1000.0;
+            var eov = new List<(double Easting, double Northing)>
+            {
+                (centerEasting, centerNorthing),
+                (centerEasting + d, centerNorthing),
+                (centerEasting, centerNorthing + d)
+            };
+            List<Wgs84> wgs = await _ehtClient.EovToWgs84BulkAsync(eov);
+
+            GeoCoord p0 = mf.AppModel.LocalPlane.ConvertWgs84ToGeoCoord(wgs[0]);
+            GeoCoord pE = mf.AppModel.LocalPlane.ConvertWgs84ToGeoCoord(wgs[1]);
+            GeoCoord pN = mf.AppModel.LocalPlane.ConvertWgs84ToGeoCoord(wgs[2]);
+
+            _eovOriginE = centerEasting;
+            _eovOriginN = centerNorthing;
+            _localOrigin = new vec2(p0.Easting, p0.Northing);
+            _eovToLocalEE = (pE.Easting - p0.Easting) / d;
+            _eovToLocalNE = (pE.Northing - p0.Northing) / d;
+            _eovToLocalEN = (pN.Easting - p0.Easting) / d;
+            _eovToLocalNN = (pN.Northing - p0.Northing) / d;
+            _hasEovToLocal = true;
+        }
+
+        private vec2 EovToLocal(double easting, double northing)
+        {
+            double dE = easting - _eovOriginE, dN = northing - _eovOriginN;
+            return new vec2(
+                _localOrigin.easting + _eovToLocalEE * dE + _eovToLocalEN * dN,
+                _localOrigin.northing + _eovToLocalNE * dE + _eovToLocalNN * dN);
+        }
+
+        private void DrawOrthophoto(Graphics g)
+        {
+            if (!_hasEovToLocal || _orthoTiles.Count == 0) return;
+
+            InterpolationMode oldInterpolation = g.InterpolationMode;
+            PixelOffsetMode oldPixelOffset = g.PixelOffsetMode;
+            g.InterpolationMode = InterpolationMode.Bilinear;
+            g.PixelOffsetMode = PixelOffsetMode.Half; // avoids hairline seams between tiles
+
+            var view = new RectangleF(0, 0, pnlPreview.ClientSize.Width, pnlPreview.ClientSize.Height);
+            foreach (var tile in _orthoTiles.Values.OrderBy(t => t.Level))
+            {
+                PointF ul = ToScreen(EovToLocal(tile.MinEasting, tile.MaxNorthing));
+                PointF ur = ToScreen(EovToLocal(tile.MinEasting + tile.SizeM, tile.MaxNorthing));
+                PointF ll = ToScreen(EovToLocal(tile.MinEasting, tile.MaxNorthing - tile.SizeM));
+                PointF lr = new PointF(ur.X + ll.X - ul.X, ur.Y + ll.Y - ul.Y);
+
+                float minX = Math.Min(Math.Min(ul.X, ur.X), Math.Min(ll.X, lr.X));
+                float maxX = Math.Max(Math.Max(ul.X, ur.X), Math.Max(ll.X, lr.X));
+                float minY = Math.Min(Math.Min(ul.Y, ur.Y), Math.Min(ll.Y, lr.Y));
+                float maxY = Math.Max(Math.Max(ul.Y, ur.Y), Math.Max(ll.Y, lr.Y));
+                if (!view.IntersectsWith(RectangleF.FromLTRB(minX, minY, maxX, maxY))) continue;
+
+                g.DrawImage(tile.Image, new[] { ul, ur, ll });
+            }
+
+            g.InterpolationMode = oldInterpolation;
+            g.PixelOffsetMode = oldPixelOffset;
+        }
+
+        protected override void OnFormClosed(FormClosedEventArgs e)
+        {
+            foreach (var tile in _orthoTiles.Values) tile.Image?.Dispose();
+            _orthoTiles.Clear();
+            base.OnFormClosed(e);
+        }
+
+        #endregion
+
+        // Called by the OENY client for every new parcel; batches them so the EHT service gets few, larger requests.
+        private void QueueLivePreview(OenyShapefileReader.RawParcel raw, int generation)
+        {
+            if (generation != _searchGeneration) return;
+
+            // Snapshot the rings: the client snaps shared corners in place at the end of the search.
+            var copy = new OenyShapefileReader.RawParcel { Hrsz = raw.Hrsz, KshKod = raw.KshKod, TownName = raw.TownName };
+            foreach (var ring in raw.Rings) copy.Rings.Add(new List<(double Easting, double Northing)>(ring));
+            _pendingPreview.Add(copy);
+
+            if (_livePreviewTask.IsCompleted)
+                _livePreviewTask = RunLivePreviewAsync(generation);
+        }
+
+        private async Task RunLivePreviewAsync(int generation)
+        {
+            try
+            {
+                while (_pendingPreview.Count > 0)
+                {
+                    var batch = new List<OenyShapefileReader.RawParcel>(_pendingPreview);
+                    _pendingPreview.Clear();
+
+                    List<ParcelEntry> entries = await ConvertToEntriesAsync(batch);
+                    if (IsDisposed || generation != _searchGeneration) return;
+
+                    foreach (var entry in entries)
+                    {
+                        _parcels.Add(entry);
+                        clbParcels.Items.Add($"{entry.DisplayName}   ({entry.AreaHa:0.00} ha)");
+                    }
+
+                    if (!_viewMovedByUser) ResetView();
+                    pnlPreview.Invalidate();
+                }
+            }
+            catch (Exception ex)
+            {
+                // The live view is only a preview; the final conversion at the end of the search reports real errors.
+                Log.EventWriter("OENY live preview error: " + ex.Message);
             }
         }
 
@@ -475,6 +701,7 @@ namespace AgOpenGPS.Forms.Field
         private void ZoomBy(double factor)
         {
             _zoom = Math.Max(0.2, Math.Min(30.0, _zoom * factor));
+            _viewMovedByUser = true;
             pnlPreview.Invalidate();
         }
 
@@ -484,6 +711,7 @@ namespace AgOpenGPS.Forms.Field
             double stepWorld = (pnlPreview.Width / CurrentScale) * 0.2;
             _panEasting -= dx * stepWorld;
             _panNorthing += dy * stepWorld;
+            _viewMovedByUser = true;
             pnlPreview.Invalidate();
         }
 
@@ -510,7 +738,10 @@ namespace AgOpenGPS.Forms.Field
             int dyPixels = e.Location.Y - _dragStartMouse.Y;
 
             if (!_didDrag && (Math.Abs(dxPixels) > 4 || Math.Abs(dyPixels) > 4))
+            {
                 _didDrag = true;
+                _viewMovedByUser = true;
+            }
 
             if (!_didDrag) return;
 
@@ -563,6 +794,8 @@ namespace AgOpenGPS.Forms.Field
         {
             Graphics g = e.Graphics;
             g.SmoothingMode = SmoothingMode.AntiAlias;
+
+            DrawOrthophoto(g);
 
             for (int i = 0; i < _parcels.Count; i++)
             {

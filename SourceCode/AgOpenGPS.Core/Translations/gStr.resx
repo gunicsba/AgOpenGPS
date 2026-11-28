@@ -921,6 +921,9 @@ The order you push them will be the order they appear on the menu from bottom up
   <data name="gsOenySearching" xml:space="preserve">
     <value>Searching...</value>
   </data>
+  <data name="gsOenyRateLimited" xml:space="preserve">
+    <value>OENY request limit reached, waiting {0} s...</value>
+  </data>
   <data name="gsOenySearchSize" xml:space="preserve">
     <value>Search size (km):</value>
   </data>
