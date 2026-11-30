@@ -41,6 +41,9 @@ namespace AgOpenGPS.Properties
         public int setTool_treePlantTramRefIndex = -1; // which track in gArr was the reference
         public int setTool_treePlantNumLines = 100; // number of parallel lines per side
         public double setTool_treePlantShift = 0; // forward/back shift of the grid in meters
+        public bool setTool_treePlantSectionPulse = false; // auto sections turn on briefly at each line
+        public bool setTool_treePlantPulseByDistance = false; // pulse length in meters instead of seconds
+        public double setTool_treePlantPulseLength = 0.5; // pulse length in seconds or meters
 
         // Sections
         public int setVehicle_numSections = 3;

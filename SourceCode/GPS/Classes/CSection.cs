@@ -24,6 +24,9 @@ namespace AgOpenGPS
         public int sectionOnTimer = 0;
         public int sectionOffTimer = 0;
 
+        //tree planting: section is driven by the line pulse this frame
+        public bool isTreePulseControlled = false;
+
         //mapping
         public bool isMappingOn = false;
 

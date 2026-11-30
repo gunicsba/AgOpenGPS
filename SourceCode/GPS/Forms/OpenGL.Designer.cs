@@ -1098,8 +1098,13 @@ namespace AgOpenGPS
 
             if (bnd.isHeadlandOn && bnd.isSectionControlledByHeadland) bnd.WhereAreToolLookOnPoints();
 
+            bool isTreePulseMode = isTreePlantModeOn && ABLine.treePlantLines.Count > 0
+                && Properties.ToolSettings.Default.setTool_treePlantSectionPulse;
+
             for (int j = 0; j < tool.numOfSections; j++)
             {
+                section[j].isTreePulseControlled = false;
+
                 //Off or too slow or going backwards
                 if (section[j].sectionBtnState == btnStates.Off || avgSpeed < vehicle.slowSpeedCutoff || section[j].speedPixels < 0)
                 {
@@ -1121,6 +1126,20 @@ namespace AgOpenGPS
                 {
                     section[j].sectionOnRequest = true;
                     section[j].sectionOffRequest = false;
+                    continue;
+                }
+
+                // Tree planting: auto sections only turn on for a short pulse at each line,
+                // coverage is ignored, outside the boundary or in the headland they stay off
+                if (isTreePulseMode)
+                {
+                    bool isAllowed = !(bnd.bndList.Count > 0 && !section[j].isInBoundary)
+                        && !(bnd.isHeadlandOn && bnd.isSectionControlledByHeadland && section[j].isInHeadlandArea);
+
+                    section[j].isTreePulseControlled = isAllowed;
+                    section[j].isSectionRequiredOn = isAllowed && ABLine.isTreePlantRelayPulseOn;
+                    section[j].sectionOnRequest = section[j].isSectionRequiredOn;
+                    section[j].sectionOffRequest = !section[j].sectionOnRequest;
                     continue;
                 }
 
@@ -1306,6 +1325,10 @@ namespace AgOpenGPS
                         section[j].isMappingOn = false;
                     }
                 }
+
+                // Tree planting: paint only where the implement actually crosses the line
+                if (section[j].isTreePulseControlled)
+                    section[j].isMappingOn = ABLine.isTreePlantMappingPulseOn;
             }
 
             //Checks the workswitch or steerSwitch if required

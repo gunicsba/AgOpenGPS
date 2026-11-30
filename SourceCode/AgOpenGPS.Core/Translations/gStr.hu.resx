@@ -1997,4 +1997,16 @@ Ne feledje: a CPD, a minimális PWM és az előretekintés kritikus beállítás
   <data name="gsTreePlantEnableFirst" xml:space="preserve">
     <value>Előbb kapcsold be a faültetést</value>
   </data>
+  <data name="gsTreePlantSectionControl" xml:space="preserve">
+    <value>Szakaszvezérlés a vonalaknál</value>
+  </data>
+  <data name="gsTreePlantPulseTime" xml:space="preserve">
+    <value>Idő (mp)</value>
+  </data>
+  <data name="gsTreePlantPulseDistance" xml:space="preserve">
+    <value>Távolság (m)</value>
+  </data>
+  <data name="gsTreePlantPulseLength" xml:space="preserve">
+    <value>Bekapcsolás hossza</value>
+  </data>
 </root>

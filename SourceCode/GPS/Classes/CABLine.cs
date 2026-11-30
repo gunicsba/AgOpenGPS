@@ -93,6 +93,12 @@ namespace AgOpenGPS
         // Angle scale constant for steer angle output (degrees per meter)
         private const double treePlantAngleScaleConst = 20.0;
 
+        // Section pulse at the lines: the relay pulse starts look ahead seconds before the line,
+        // the mapping pulse starts when the implement reaches the line, both last the same length
+        public bool isTreePlantRelayPulseOn, isTreePlantMappingPulseOn;
+        private readonly TreePlantPulse relayPulse = new TreePlantPulse();
+        private readonly TreePlantPulse mappingPulse = new TreePlantPulse();
+
         //Color tramColor = Color.YellowGreen;
 
         //pointers to mainform controls
@@ -623,6 +629,113 @@ namespace AgOpenGPS
                     treePlantRefIndex = i;
                     break;
                 }
+            }
+        }
+
+        /// <summary>
+        /// Rebuild the lines from the saved tool profile after a field is opened.
+        /// </summary>
+        public void RestoreTreePlantLines()
+        {
+            ClearTreePlantLines();
+
+            int refIdx = Properties.ToolSettings.Default.setTool_treePlantTramRefIndex;
+            if (refIdx < 0 || refIdx >= mf.trk.gArr.Count || mf.trk.gArr[refIdx].mode != TrackMode.AB) return;
+
+            BuildTreePlantLines(refIdx,
+                Properties.ToolSettings.Default.setTool_treePlantGridSpacing,
+                Properties.ToolSettings.Default.setTool_treePlantNumLines,
+                mf.trk.gArr);
+        }
+
+        public void ClearTreePlantLines()
+        {
+            treePlantLines.Clear();
+            treePlantRefTrack = null;
+            treePlantGridSpacing = 0;
+            isTreePlantRelayPulseOn = isTreePlantMappingPulseOn = false;
+            relayPulse.Reset();
+            mappingPulse.Reset();
+        }
+
+        /// <summary>
+        /// Distance along the travel direction to the next line that is still ahead, 0 .. spacing.
+        /// </summary>
+        public double TreePlantNextLineDistance
+        {
+            get
+            {
+                double ahead = treePlantAheadDistance;
+                if (ahead < 0 && treePlantGridSpacing > 0) ahead += treePlantGridSpacing;
+                return ahead;
+            }
+        }
+
+        /// <summary>
+        /// Run once per fix. Starts a pulse each time a line comes into reach.
+        /// The relay pulse is early by the section look ahead, the mapping pulse is on the line itself.
+        /// </summary>
+        public void UpdateTreePlantPulse(bool isMovingForward)
+        {
+            var set = Properties.ToolSettings.Default;
+            if (!set.setTool_treePlantSectionPulse || treePlantLines.Count == 0 || treePlantGridSpacing <= 0)
+            {
+                isTreePlantRelayPulseOn = isTreePlantMappingPulseOn = false;
+                relayPulse.Reset();
+                mappingPulse.Reset();
+                return;
+            }
+
+            double speed = Math.Abs(mf.avgSpeed) / 3.6; // m/s
+            double hz = mf.gpsHz > 0 ? mf.gpsHz : 10;
+            double step = speed / hz; // meters travelled in one fix
+            double next = TreePlantNextLineDistance;
+
+            // never reach further than most of a spacing, or the pulse would never re-arm
+            double maxReach = treePlantGridSpacing * 0.8;
+            double relayReach = Math.Min(speed * mf.tool.lookAheadOnSetting + step, maxReach);
+            double mappingReach = Math.Min(step, maxReach);
+
+            double decrement = set.setTool_treePlantPulseByDistance ? step : 1.0 / hz;
+            double length = set.setTool_treePlantPulseLength;
+
+            isTreePlantRelayPulseOn = relayPulse.Update(isMovingForward, next <= relayReach, length, decrement);
+            isTreePlantMappingPulseOn = mappingPulse.Update(isMovingForward, next <= mappingReach, length, decrement);
+        }
+
+        private class TreePlantPulse
+        {
+            private bool isArmed = true;
+            private double remaining;
+
+            public void Reset()
+            {
+                isArmed = true;
+                remaining = 0;
+            }
+
+            public bool Update(bool isMovingForward, bool isLineInReach, double length, double decrement)
+            {
+                if (isMovingForward)
+                {
+                    // fire once per line, re-arm when the line has been passed
+                    if (isLineInReach && isArmed)
+                    {
+                        isArmed = false;
+                        remaining = length;
+                    }
+                    else if (!isLineInReach)
+                    {
+                        isArmed = true;
+                    }
+                }
+
+                if (remaining > 0)
+                {
+                    remaining -= decrement;
+                    return true;
+                }
+                return false;
             }
         }
 

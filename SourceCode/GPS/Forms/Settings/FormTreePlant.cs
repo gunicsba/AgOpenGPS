@@ -21,6 +21,7 @@ namespace AgOpenGPS
 
             nudGridSpacing.Controls[0].Enabled = false;
             nudNumLines.Controls[0].Enabled = false;
+            nudPulseLength.Controls[0].Enabled = false;
 
             // Translations
             Text = gStr.gsTreePlanting;
@@ -30,6 +31,8 @@ namespace AgOpenGPS
             lblNumLines.Text = gStr.gsTreePlantLinesPerSide;
             btnBuild.Text = gStr.gsTreePlantBuildLines;
             groupBoxShift.Text = gStr.gsTreePlantShift;
+            groupBoxPulse.Text = gStr.gsTreePlantSectionControl;
+            lblPulseLength.Text = gStr.gsTreePlantPulseLength;
 
             // Same pictures as the side shift (nudge) buttons, turned by 90 degrees
             btnShiftFwd.Image = RotatedImage(Properties.Resources.SnapLeft);
@@ -85,6 +88,10 @@ namespace AgOpenGPS
             nudGridSpacing.ValueChanged += nud_ValueChanged;
             nudNumLines.ValueChanged += nud_ValueChanged;
 
+            nudPulseLength.Value = Math.Max(nudPulseLength.Minimum, Math.Min(nudPulseLength.Maximum,
+                (decimal)Properties.ToolSettings.Default.setTool_treePlantPulseLength));
+            nudPulseLength.ValueChanged += nudPulseLength_ValueChanged;
+
             // Enable/disable controls based on track availability
             bool hasTracks = gTemp.Count > 0;
             btnSelectCurve.Enabled = hasTracks;
@@ -94,6 +101,38 @@ namespace AgOpenGPS
             UpdateTrackLabel();
             UpdateToggleButtons();
             UpdateShiftLabel();
+            UpdatePulseButtons();
+        }
+
+        private void btnSectionPulse_Click(object sender, EventArgs e)
+        {
+            Properties.ToolSettings.Default.setTool_treePlantSectionPulse = !Properties.ToolSettings.Default.setTool_treePlantSectionPulse;
+            Properties.ToolSettings.Default.Save();
+            UpdatePulseButtons();
+        }
+
+        private void btnPulseUnit_Click(object sender, EventArgs e)
+        {
+            Properties.ToolSettings.Default.setTool_treePlantPulseByDistance = !Properties.ToolSettings.Default.setTool_treePlantPulseByDistance;
+            Properties.ToolSettings.Default.Save();
+            UpdatePulseButtons();
+        }
+
+        private void nudPulseLength_ValueChanged(object sender, EventArgs e)
+        {
+            Properties.ToolSettings.Default.setTool_treePlantPulseLength = (double)nudPulseLength.Value;
+            Properties.ToolSettings.Default.Save();
+        }
+
+        private void UpdatePulseButtons()
+        {
+            bool isOn = Properties.ToolSettings.Default.setTool_treePlantSectionPulse;
+            btnSectionPulse.BackColor = isOn ? System.Drawing.Color.LightGreen : System.Drawing.Color.LightGray;
+            btnSectionPulse.Text = isOn ? gStr.gsOn : gStr.gsOff;
+
+            btnPulseUnit.Text = Properties.ToolSettings.Default.setTool_treePlantPulseByDistance
+                ? gStr.gsTreePlantPulseDistance
+                : gStr.gsTreePlantPulseTime;
         }
 
         // Shift step is the same as the side shift (nudge) step, stored in cm
@@ -173,6 +212,14 @@ namespace AgOpenGPS
             int numLines = (int)nudNumLines.Value;
 
             mf.ABLine.BuildTreePlantLines(indx, gridSpacing, numLines, gTemp);
+
+            // Show the new lines straight away
+            if (mf.ABLine.treePlantLines.Count > 0 && !mf.isTreePlantModeOn)
+            {
+                mf.isTreePlantModeOn = true;
+                Properties.ToolSettings.Default.setTool_isTreePlantMode = true;
+                UpdateToggleButtons();
+            }
 
             // Save the reference index
             Properties.ToolSettings.Default.setTool_treePlantTramRefIndex = mf.ABLine.treePlantRefIndex;

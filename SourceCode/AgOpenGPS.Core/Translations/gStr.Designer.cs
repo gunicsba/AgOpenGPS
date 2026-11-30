@@ -5517,5 +5517,41 @@ namespace AgOpenGPS.Core.Translations {
                 return ResourceManager.GetString("gsTreePlantEnableFirst", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Section control at the lines.
+        /// </summary>
+        public static string gsTreePlantSectionControl {
+            get {
+                return ResourceManager.GetString("gsTreePlantSectionControl", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Time (s).
+        /// </summary>
+        public static string gsTreePlantPulseTime {
+            get {
+                return ResourceManager.GetString("gsTreePlantPulseTime", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Distance (m).
+        /// </summary>
+        public static string gsTreePlantPulseDistance {
+            get {
+                return ResourceManager.GetString("gsTreePlantPulseDistance", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to On length.
+        /// </summary>
+        public static string gsTreePlantPulseLength {
+            get {
+                return ResourceManager.GetString("gsTreePlantPulseLength", resourceCulture);
+            }
+        }
     }
 }
