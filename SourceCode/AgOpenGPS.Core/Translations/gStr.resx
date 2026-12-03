@@ -2007,4 +2007,10 @@ Remember: CPD, Min PWM, and Look Ahead are critical settings. </value>
   <data name="gsTreePlantPulseLength" xml:space="preserve">
     <value>On length</value>
   </data>
+  <data name="gsSwapBoundaries" xml:space="preserve">
+    <value>Swap Boundaries</value>
+  </data>
+  <data name="gsSwapBoundariesQuestion" xml:space="preserve">
+    <value>Make the selected inner boundary the outer one? The current outer becomes an inner boundary. Headland and boundary tram lines are removed and must be rebuilt.</value>
+  </data>
 </root>

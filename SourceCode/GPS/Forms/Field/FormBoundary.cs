@@ -38,6 +38,7 @@ namespace AgOpenGPS
             Thru.Text = gStr.gsDriveThru;
             Area.Text = gStr.gsArea;
             btnDelete.Enabled = false;
+            btnMakeOuter.Enabled = false;
         }
 
         private void FormBoundary_Load(object sender, EventArgs e)
@@ -202,6 +203,54 @@ namespace AgOpenGPS
 
                 //btnDeleteAll.Enabled = fenceSelected == -1;
             }
+            btnMakeOuter.Enabled = fenceSelected > 0;
+            UpdateChart();
+        }
+
+        private void btnMakeOuter_Click(object sender, EventArgs e)
+        {
+            int sel = fenceSelected;
+            var bnds = mf.bnd.bndList;
+            if (sel < 1 || sel >= bnds.Count) return;
+
+            DialogResult result = FormDialog.ShowQuestion(
+                gStr.gsSwapBoundaries,
+                gStr.gsSwapBoundariesQuestion);
+            if (result != DialogResult.OK) return;
+
+            // Swap places: index 0 is what makes a boundary the outer one
+            CBoundaryList oldOuter = bnds[0];
+            bnds[0] = bnds[sel];
+            bnds[sel] = oldOuter;
+
+            // The outer can never be drive thru, the demoted one starts as a normal inner
+            bnds[0].isDriveThru = false;
+            bnds[sel].isDriveThru = false;
+
+            // Fix the winding (outer CW, inner CCW) and rebuild the point spacing and ear points
+            foreach (int idx in new[] { 0, sel })
+            {
+                bnds[idx].CalculateFenceArea(idx, cleanIntersections: false);
+                bnds[idx].FixFenceLine(idx);
+            }
+
+            // The headland belonged to the old outer, drop it
+            foreach (CBoundaryList b in bnds) b.hdLine?.Clear();
+            mf.bnd.isHeadlandOn = false;
+            mf.FileSaveHeadland();
+
+            // Boundary tram lines were made from the old outer
+            mf.tram.tramBndOuterArr?.Clear();
+            mf.tram.tramBndInnerArr?.Clear();
+            mf.FileSaveTram();
+
+            fenceSelected = -1;
+            btnDelete.Enabled = false;
+            btnMakeOuter.Enabled = false;
+
+            mf.FileSaveBoundary();
+            mf.fd.UpdateFieldBoundaryGUIAreas();
+            mf.bnd.BuildTurnLines();
             UpdateChart();
         }
 
@@ -215,6 +264,7 @@ namespace AgOpenGPS
             if (result == DialogResult.OK)
             {
                 btnDelete.Enabled = false;
+                btnMakeOuter.Enabled = false;
 
                 if (mf.bnd.bndList.Count > fenceSelected)
                 {
@@ -244,6 +294,7 @@ namespace AgOpenGPS
             UpdateChart();
             mf.bnd.BuildTurnLines();
             btnDelete.Enabled = false;
+            btnMakeOuter.Enabled = false;
         }
 
         private void btnOpenGoogleEarth_Click(object sender, EventArgs e)

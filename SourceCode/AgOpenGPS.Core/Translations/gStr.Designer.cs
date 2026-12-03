@@ -5553,5 +5553,23 @@ namespace AgOpenGPS.Core.Translations {
                 return ResourceManager.GetString("gsTreePlantPulseLength", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Swap Boundaries.
+        /// </summary>
+        public static string gsSwapBoundaries {
+            get {
+                return ResourceManager.GetString("gsSwapBoundaries", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Make the selected inner boundary the outer one? The current .
+        /// </summary>
+        public static string gsSwapBoundariesQuestion {
+            get {
+                return ResourceManager.GetString("gsSwapBoundariesQuestion", resourceCulture);
+            }
+        }
     }
 }

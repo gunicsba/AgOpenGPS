@@ -2009,4 +2009,10 @@ Ne feledje: a CPD, a minimális PWM és az előretekintés kritikus beállítás
   <data name="gsTreePlantPulseLength" xml:space="preserve">
     <value>Bekapcsolás hossza</value>
   </data>
+  <data name="gsSwapBoundaries" xml:space="preserve">
+    <value>Határok felcserélése</value>
+  </data>
+  <data name="gsSwapBoundariesQuestion" xml:space="preserve">
+    <value>Legyen a kijelölt belső határ a külső? A jelenlegi külső határ belsővé válik. A forgó és a határ menti tram vonalak törlődnek, ezeket újra kell építeni.</value>
+  </data>
 </root>
