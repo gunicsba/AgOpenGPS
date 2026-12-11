@@ -20,7 +20,9 @@ namespace AgOpenGPS
         private int lastGuidanceLineDeviation;
         private DateTimeOffset guidanceLineDeviationTime;
         private int lastActualSpeed;
-        private DateTimeOffset actualSpeedTime;
+        private readonly Stopwatch actualSpeedClock = Stopwatch.StartNew();
+        private TimeSpan actualSpeedTime;
+        private bool actualSpeedSent;
         private int lastTotalDistance;
         private DateTimeOffset totalDistanceTime;
         // ISO 11783-11 has no DDI for the size of a field, so this one is from its proprietary range.
@@ -131,16 +133,17 @@ namespace AgOpenGPS
 
         public void SetActualSpeed(int speed)
         {
-            if (speed == lastActualSpeed)
+            TimeSpan now = actualSpeedClock.Elapsed;
+            TimeSpan sinceLastSend = now - actualSpeedTime;
+            if (actualSpeedSent
+                && (sinceLastSend < TimeSpan.FromMilliseconds(100)
+                    || (speed == lastActualSpeed && sinceLastSend < TimeSpan.FromSeconds(1))))
             {
                 return;
             }
-            if (DateTimeOffset.Now - actualSpeedTime < TimeSpan.FromMilliseconds(100))
-            {
-                return;
-            }
+            actualSpeedSent = true;
             lastActualSpeed = speed;
-            actualSpeedTime = DateTimeOffset.Now;
+            actualSpeedTime = now;
             SendProcessData(397, speed);
         }
 
