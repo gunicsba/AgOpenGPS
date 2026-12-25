@@ -49,6 +49,7 @@
 - **GPS_Out 1.2.5** – az RMC és VTG mondatban kitölti az NMEA módjelzőt, a koordinátákat 8 tizedessel küldi, szimulációban pedig az AgOpenGPS sebességét használja. *Köszönet: Richard Klasens és SK21, #1254.*
 - **`$PASHR` mondat** – az AgIO beolvassa belőle az irányt és a dőlést (pl. Trimble, Hemisphere vevők). *Köszönet: aortner, #1222.*
 - **Licenc** – a programmal szállított licencszöveg GPLv3 helyett Apache 2.0, a hivatalos AgOpenGPS-szel egyezően (#1238).
+- **Hibakereső értékek elrejtése** – a Beállítások > Megjelenítés alatt a „Debug Values” gombbal elrejthető a GPS-lépés távolsága (bal felül), az irányszög (jobb felül) és a rács léptéke (bal alul, „x5”). Alapból látszanak, ahogy eddig. *Köszönet: Richard Klasens, #1230.*
 - **Magyar fordítások** – az Easy Drive szövegei, az új beállítások, a kormányzás varázsló és a telepítő magyarul is elérhető.
 
 ## Javítások
@@ -126,6 +127,7 @@ Marek (#1221), aortner (#1219), Richard Klasens, valamint a Weblate fordítók �
 - **GPS_Out 1.2.5** – fills in the NMEA mode indicator in RMC and VTG, sends coordinates with 8 decimals and uses the speed of AgOpenGPS in simulation. *Thanks: Richard Klasens and SK21, #1254.*
 - **`$PASHR` sentence** – AgIO reads heading and roll from it (e.g. Trimble and Hemisphere receivers). *Thanks: aortner, #1222.*
 - **License** – the license text shipped with the program is Apache 2.0 instead of GPLv3, the same as in the official AgOpenGPS (#1238).
+- **Hide the debug values** – the "Debug Values" button in Settings > Display hides the GPS step distance (top left), the heading (top right) and the grid scale (bottom left, "x5"). They are shown by default, as before. *Thanks: Richard Klasens, #1230.*
 - **Hungarian translations** – the Easy Drive texts, the new settings, the Steer Wizard and the installer.
 
 ## Fixes
