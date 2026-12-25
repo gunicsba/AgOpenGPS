@@ -1,4 +1,4 @@
-# AgOpenGPS – tracksForTC közösségi build / community build
+# AgOpenGPS 6.9.0 – közösségi build / community build
 
 > [!WARNING]
 > **NEM HIVATALOS közösségi build – UNOFFICIAL community build.** Nem az AgOpenGPS csapat adta ki, a hibákat itt jelezd. · Not released by the AgOpenGPS team, report problems on this fork.
@@ -88,10 +88,11 @@
 ## Ismert korlátok
 - A spirál forduló, a lefedettség-alapú automatikus kihagyás és az eltolás-alapú fordulóvonal **még nem járt éles terepen**, csak szimulátorban lett kipróbálva. Kérjük, jelezd a tapasztalatokat.
 - A „megművelt nyomok" jelölései csak a memóriában élnek; újraindítás után a festett terület alapján épülnek újra.
+- A hivatalos fejlesztői ág új NTRIP-kliense (#1246, #1255) szándékosan **nincs benne**, a régi, javított NTRIP maradt.
 - Az Irány beállításoknál nincs külön VTG választógomb, ehhez a profilban kell VTG-re állítani a forrást.
 
 ## Köszönet
-Marek (#1221), aortner (#1219), Richard Klasens, valamint a Weblate fordítók és az AgOpenGPS közösség.
+Marek (#1221), aortner (#1219, #1222), Richard Klasens, Sujan Dumaru (#1261, #1262, #1265), MST6170 (#1244), Claniel (#1267), SK21, valamint a Weblate fordítók és az AgOpenGPS közösség.
 
 </details>
 
@@ -164,11 +165,12 @@ Marek (#1221), aortner (#1219), Richard Klasens, valamint a Weblate fordítók �
 - **U-turn settings:** after upgrading every tool starts with the current (shared) U-turn values, so nothing changes. After that they can be set per tool.
 
 ## Known limitations
+- The new NTRIP client of the official develop branch (#1246, #1255) is **left out** on purpose; the old, fixed NTRIP client stays.
 - The spiral turn, the coverage based auto-skip and the offset based turn line have **not been through real field trials**, only the simulator. Please report your experience.
 - The "worked tracks" marks live in memory only; after a restart they are rebuilt from the painted area.
 - There is no VTG radio button in the Heading settings; to use VTG the source has to be set in the profile.
 
 ## Credits
-Marek (#1221), aortner (#1219), Richard Klasens, plus the Weblate translators and the AgOpenGPS community.
+Marek (#1221), aortner (#1219, #1222), Richard Klasens, Sujan Dumaru (#1261, #1262, #1265), MST6170 (#1244), Claniel (#1267), SK21, plus the Weblate translators and the AgOpenGPS community.
 
 </details>
