@@ -54,6 +54,12 @@
 - **NTRIP kapcsolat** – az ügyfél már nem fogadja el csendben az elutasított kapcsolatot: ellenőrzi a caster válaszát, felismeri azt a casztert, amely „200 OK"-t küld de RTCM adat nélkül lezár, újraoldja a caster nevét (dinamikus DNS), és látható hibaüzenetet ad. *Köszönet: aortner, #1219.*
 - **NTRIP – késleltetett adatfolyamú mountpointok (pl. Centipede NEAR / legközelebbi bázis)** – a figyelő (watchdog) most már akkor is nullázódik, amikor a caster elfogadja a kapcsolatot, így az a mountpoint, amely csak a GGA után kezd RTCM adatot küldeni, nem esik végtelen újracsatlakozási körbe. *Köszönet: aortner.*
 - **NTRIP internet nélkül** – a caster nevének feloldása (DNS) a háttérben fut. Internet nélkül eddig az újracsatlakozási kísérletek néhány másodpercre megakaszthatták az AgIO-t, és vele az összes modulkommunikációt – erre az időre az automata kormányzás is leállt.
+- **Pontok kijelölése nagyított nézetben** – a határ-, rács- és művelőút-szerkesztőben nagyításkor a kattintás rossz helyre került. *Köszönet: MST6170, #1244.*
+- **Automata nyomválasztás** – kanyarban és párhuzamos nyomoknál már nem választ rossz nyomot; az eszköz eltolását és a nyom eltolását is figyelembe veszi. *Köszönet: Richard Klasens, #1253.*
+- **Vezetővonal a kormányzás kikapcsolása után** – az AB vonal és a görbe azonnal újraszámolódik; eddig az előző nyomon ragadhatott. *Köszönet: Richard Klasens.*
+- **Automatikus mentés hibája** – ha a mentés nem sikerül, a vezetővonal frissítése már nem áll le, és a napló megmutatja, melyik lépés hibázott. *Köszönet: Richard Klasens.*
+- **Hibás jármű- és eszközprofil** – a napló megmutatja, miért nem tölthető be a profil. *Köszönet: Richard Klasens, #1229.*
+- **ISOXML import** – a tábla belső határai (kihagyott területek) importáláskor megmaradnak. *Köszönet: Claniel, #1267.*
 - **ISOBUS sebesség** – az AgOpenGPS az aktuális sebességet másodpercenként akkor is újraküldi a TC-nek, ha nem változik, így egy elveszett csomag vagy a TC újraindítása után is helyes marad. *Köszönet: Sujan Dumaru, #1261.*
 - **AgIO – UDP fogadás** – az egyszerre érkező UDP-csomagok már nem keveredhetnek össze, és egyetlen fogadási hiba után sem áll le a fogadás. *Köszönet: Sujan Dumaru, #1262.*
 - **Új tábla létező névvel** – az Új tábla és a KML-ből ablak most már a feladat megnyitása előtt ellenőrzi, hogy foglalt-e a név. Eddig a „már létezik” üzenet után a meglévő tábla határa és vonalai elveszhettek vagy felülíródhattak. *Köszönet: Sujan Dumaru, #1265.*
@@ -122,6 +128,12 @@ Marek (#1221), aortner (#1219), Richard Klasens, valamint a Weblate fordítók �
 - **NTRIP connection** – the client no longer silently accepts a rejected connection: it checks the caster's response, detects casters that answer "200 OK" but close without RTCM data, re-resolves the caster name (dynamic DNS) and shows a visible error message. *Thanks: aortner, #1219.*
 - **NTRIP – delayed-stream mount points (e.g. Centipede NEAR / nearest base)** – the watchdog is now reset when the caster accepts the connection, so a mount point that only starts sending RTCM after it gets a GGA no longer falls into an endless reconnect loop. *Thanks: aortner.*
 - **NTRIP without internet** – the caster name (DNS) is now looked up in the background. Without internet, reconnect attempts could freeze AgIO for a few seconds, and with it all module communication – autosteer stopped for that time.
+- **Selecting points when zoomed in** – in the boundary, grid and tramline editors a click landed in the wrong place when zoomed in. *Thanks: MST6170, #1244.*
+- **Auto track** – it no longer picks the wrong track in corners and on parallel tracks, and takes the tool offset and the nudge into account. *Thanks: Richard Klasens, #1253.*
+- **Guidance line after switching autosteer off** – the AB line and the curve are recalculated at once; before, they could stay on the previous pass. *Thanks: Richard Klasens.*
+- **Failed autosave** – when a save fails, the guidance line no longer stops updating, and the log shows which step failed. *Thanks: Richard Klasens.*
+- **Broken vehicle and tool profiles** – the log shows why a profile could not be loaded. *Thanks: Richard Klasens, #1229.*
+- **ISOXML import** – inner boundaries (areas left out of the field) are kept on import. *Thanks: Claniel, #1267.*
 - **ISOBUS speed** – AgOpenGPS resends the actual speed to the TC once a second even when it does not change, so it stays right after a lost packet or a TC restart. *Thanks: Sujan Dumaru, #1261.*
 - **AgIO – UDP receive** – UDP packets that arrive at the same time can no longer get mixed up, and receiving no longer stops after a single error. *Thanks: Sujan Dumaru, #1262.*
 - **New field with an existing name** – the New field and From KML dialogs now check whether the name is taken before they open the job. Before, the boundary and the lines of the existing field could be lost or overwritten after the "directory exists" message. *Thanks: Sujan Dumaru, #1265.*
