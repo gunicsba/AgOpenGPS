@@ -1995,4 +1995,22 @@ Remember: CPD, Min PWM, and Look Ahead are critical settings. </value>
   <data name="gsTreePlantEnableFirst" xml:space="preserve">
     <value>Turn on tree planting first</value>
   </data>
+  <data name="gsTreePlantSectionControl" xml:space="preserve">
+    <value>Section control at the lines</value>
+  </data>
+  <data name="gsTreePlantPulseTime" xml:space="preserve">
+    <value>Time (s)</value>
+  </data>
+  <data name="gsTreePlantPulseDistance" xml:space="preserve">
+    <value>Distance (m)</value>
+  </data>
+  <data name="gsTreePlantPulseLength" xml:space="preserve">
+    <value>On length</value>
+  </data>
+  <data name="gsSwapBoundaries" xml:space="preserve">
+    <value>Swap Boundaries</value>
+  </data>
+  <data name="gsSwapBoundariesQuestion" xml:space="preserve">
+    <value>Make the selected inner boundary the outer one? The current outer becomes an inner boundary. Headland and boundary tram lines are removed and must be rebuilt.</value>
+  </data>
 </root>
