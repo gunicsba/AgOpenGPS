@@ -26,6 +26,16 @@ namespace AgOpenGPS
                 Properties.Settings.Default.setGPS_SimLongitude);
         }
 
+        /// <summary>
+        /// How much a vehicle with this wheelbase turns while it drives this far, radians
+        /// </summary>
+        public static double HeadingChange(double distance, double steerAngleDegrees, double wheelbase)
+        {
+            //not set
+            if (wheelbase < 1) wheelbase = 2;
+            return distance * Math.Tan(glm.toRadians(steerAngleDegrees)) / wheelbase;
+        }
+
         public void DoSimTick(double _st)
         {
             steerAngle = _st;
@@ -63,8 +73,8 @@ namespace AgOpenGPS
 
             mf.mc.actualSteerAngleDegrees = steerangleAve;
 
-            double temp = stepDistance * Math.Tan(steerangleAve * 0.0165329252) / 2;
-            headingTrue += temp;
+            //like the vehicle that is set. It was always one of about 2 metres, so it turned more than guidance expected
+            headingTrue += HeadingChange(stepDistance, steerangleAve, mf.vehicle.VehicleConfig.Wheelbase);
             if (headingTrue > glm.twoPI) headingTrue -= glm.twoPI;
             if (headingTrue < 0) headingTrue += glm.twoPI;
 

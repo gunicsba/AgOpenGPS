@@ -3028,7 +3028,7 @@ namespace AgOpenGPS
                 mf.vehicle.modeActualXTE = (distanceFromCurrentLine);
 
                 //Convert to centimeters
-                mf.guidanceLineDistanceOff = (short)Math.Round(distanceFromCurrentLine * 1000.0, MidpointRounding.AwayFromZero);
+                mf.guidanceLineDistanceOff = CGuidance.ToMillimeters(distanceFromCurrentLine);
                 mf.guidanceLineSteerAngle = (short)(steerAngleYT * 100);
                 return true;
             }

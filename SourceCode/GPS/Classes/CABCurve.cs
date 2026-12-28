@@ -1028,7 +1028,7 @@ namespace AgOpenGPS
                     mf.vehicle.modeActualHeadingError = glm.toDegrees(steerHeadingError);
 
                     //Convert to centimeters
-                    mf.guidanceLineDistanceOff = (short)Math.Round(distanceFromCurrentLinePivot * 1000.0, MidpointRounding.AwayFromZero);
+                    mf.guidanceLineDistanceOff = CGuidance.ToMillimeters(distanceFromCurrentLinePivot);
                     mf.guidanceLineSteerAngle = (short)(steerAngleCu * 100);
                 }
             }

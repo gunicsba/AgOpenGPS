@@ -547,7 +547,7 @@ namespace AgOpenGPS
                 mf.vehicle.modeActualXTE = (distanceFromCurrentLinePivot);
 
                 //fill in the autosteer variables
-                mf.guidanceLineDistanceOff = (short)Math.Round(distanceFromCurrentLinePivot * 1000.0, MidpointRounding.AwayFromZero);
+                mf.guidanceLineDistanceOff = CGuidance.ToMillimeters(distanceFromCurrentLinePivot);
                 mf.guidanceLineSteerAngle = (short)(steerAngleCT * 100);
             }
             else
