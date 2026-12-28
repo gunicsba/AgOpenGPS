@@ -1,4 +1,4 @@
-//Please, if you use this, share the improvements
+﻿//Please, if you use this, share the improvements
 
 using AgLibrary.Logging;
 using AgOpenGPS.Core.AgShare;
@@ -522,6 +522,69 @@ namespace AgOpenGPS
 
         public bool isCancelJobMenu;
 
+
+        // Direct Easy Drive shortcut on the main screen.
+        private void btnEasyDriveQuick_Click(object sender, EventArgs e)
+        {
+            if (!isGPSPositionInitialized)
+                return;
+
+            if (isEasyDriveMode)
+            {
+                if (!isEasyDriveABCreated)
+                    return;
+
+                if (this.OwnedForms.Any(owned => !(owned is FormWebCam)))
+                {
+                    TimedMessageBox(2000, gStr.gsWindowsStillOpen, gStr.gsCloseAllWindowsFirst);
+                    return;
+                }
+
+                CloseTopMosts();
+                Form quickAB = Application.OpenForms["FormQuickAB"];
+                if (quickAB == null)
+                {
+                    quickAB = new FormQuickAB(this, true);
+                    quickAB.Show(this);
+                }
+                else quickAB.Focus();
+
+                this.Activate();
+                return;
+            }
+
+            if (isJobStarted)
+                return;
+
+            // Avoid starting a new temporary job while another tool window is open.
+            if (this.OwnedForms.Any(owned => !(owned is FormWebCam)))
+            {
+                TimedMessageBox(2000, gStr.gsWindowsStillOpen, gStr.gsCloseAllWindowsFirst);
+                return;
+            }
+
+            CloseTopMosts();
+
+            using (var easyDriveForm = new FormEasyDrive(this))
+            {
+                if (easyDriveForm.ShowDialog(this) == DialogResult.OK)
+                {
+                    Form quickAB = Application.OpenForms["FormQuickAB"];
+                    if (quickAB == null)
+                    {
+                        quickAB = new FormQuickAB(this, true);
+                        quickAB.Show(this);
+                    }
+                    else
+                    {
+                        quickAB.Focus();
+                    }
+                }
+            }
+
+            this.Activate();
+        }
+
         private void btnJobMenu_Click(object sender, EventArgs e)
         {
             // Remember current state before opening the Job dialog
@@ -594,7 +657,7 @@ namespace AgOpenGPS
                             Form fc = Application.OpenForms["FormQuickAB"];
                             if (fc == null)
                             {
-                                Form formAB = new FormQuickAB(this);
+                                Form formAB = new FormQuickAB(this, true);
                                 formAB.Show(this);
                             }
                         }
@@ -687,6 +750,7 @@ namespace AgOpenGPS
                     tool.isToolTrailing = Properties.ToolSettings.Default.setTool_isToolTrailing;
                     tool.isToolTBT = Properties.ToolSettings.Default.setTool_isToolTBT;
                     tool.isToolFrontFixed = Properties.ToolSettings.Default.setTool_isToolFront;
+                    tool.LoadFrontTool();
                     tool.offset = Properties.ToolSettings.Default.setVehicle_toolOffset;
                     tool.overlap = Properties.ToolSettings.Default.setVehicle_toolOverlap;
                     tool.isSectionsNotZones = Properties.ToolSettings.Default.setTool_isSectionsNotZones;
@@ -756,6 +820,8 @@ namespace AgOpenGPS
             {
                 if (triStrip[j].isDrawing) triStrip[j].TurnMappingOff();
             }
+            if (frontStrip.isDrawing) frontStrip.TurnMappingOff();
+            frontSection.isMappingOn = false;
 
             // Start AgShare upload (if enabled)
             agShareUploadTask = Task.CompletedTask;
@@ -2316,6 +2382,7 @@ namespace AgOpenGPS
                             triStrip[j].isDrawing = false;  // Reset drawing state to prevent ISOBUS race condition
                             triStrip[j].numTriangles = 0;
                         }
+                        ClearFrontStrip();
                         patchSaveList?.Clear();
 
                         //delete all worked Lanes too

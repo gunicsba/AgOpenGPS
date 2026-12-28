@@ -419,6 +419,8 @@ namespace AgOpenGPS
                 //find the right side pixel position
                 tool.rpXPosition = 250 + (int)(Math.Round(tool.farLeftPosition * 10, 0, MidpointRounding.AwayFromZero));
                 tool.rpWidth = (int)(Math.Round(tool.width * 10, 0, MidpointRounding.AwayFromZero));
+
+                ApplyFrontTool();
             }
         }
 
@@ -427,6 +429,8 @@ namespace AgOpenGPS
             double leftside = tool.width / -2.0;
             double defaultSectionWidth = Properties.ToolSettings.Default.setTool_sectionWidthMulti;
             double offset = Properties.ToolSettings.Default.setVehicle_toolOffset;
+            //the width can be the one of both implements together
+            if (tool.isFrontToo || tool.isOffsetOfBoth) leftside = tool.numOfSections * defaultSectionWidth / -2.0;
             section[0].positionLeft = leftside + offset;
 
             for (int i = 0; i < tool.numOfSections - 1; i++)
@@ -456,6 +460,8 @@ namespace AgOpenGPS
             //find the right side pixel position
             tool.rpXPosition = 250 + (int)(Math.Round(tool.farLeftPosition * 10, 0, MidpointRounding.AwayFromZero));
             tool.rpWidth = (int)(Math.Round(tool.width * 10, 0, MidpointRounding.AwayFromZero));
+
+            ApplyFrontTool();
         }
 
         private void BuildMachineByte()

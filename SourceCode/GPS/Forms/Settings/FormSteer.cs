@@ -28,6 +28,7 @@ namespace AgOpenGPS
         {
             mf = callingForm as FormGPS;
             InitializeComponent();
+            BuildAssistTab();
             nudMaxCounts.Controls[0].Enabled = false;
 
             nudSnapDistance.Controls[0].Enabled = false;
@@ -103,7 +104,7 @@ namespace AgOpenGPS
             labelSendAndSave.Text = gStr.gsSendAndSave;
 
             this.Width = 388;
-            this.Height = 490;
+            this.Height = 490 + TabRowHeight;
         }
 
         private void FormSteer_Load(object sender, EventArgs e)
@@ -132,6 +133,8 @@ namespace AgOpenGPS
                 tabControl1.TabPages.Remove(tabStan);
                 this.tabControl1.ItemSize = new System.Drawing.Size(89, 48);
             }
+
+            ArrangeTabs();
 
             Location = Properties.Settings.Default.setWindow_steerSettingsLocation;
             //WAS Zero, CPD
@@ -333,6 +336,8 @@ namespace AgOpenGPS
             // Start Smart WAS Calibration data collection
             mf.smartWAS.Reset();
             mf.smartWAS.Start();
+
+            LoadAssistTab();
         }
 
         private void FormSteer_FormClosing(object sender, FormClosingEventArgs e)
@@ -438,6 +443,8 @@ namespace AgOpenGPS
             lblAV_Set.Text = mf.setAngVel.ToString("N1");
 
             lblPWMDisplay.Text = mf.mc.pwmDisplay.ToString();
+
+            UpdateAssistStatus();
 
             counter++;
 
@@ -669,6 +676,7 @@ namespace AgOpenGPS
 
                 this.tabControl1.ItemSize = new System.Drawing.Size(89, 48);
             }
+            ArrangeTabs();
         }
 
         #endregion
@@ -893,6 +901,8 @@ namespace AgOpenGPS
 
         private void hsbarSteerAngleSensorZero_ValueChanged(object sender, EventArgs e)
         {
+            //the learned angle was measured with the old zero
+            mf.steerAssist.ResetAll();
             lblSteerAngleSensorZero.Text = (hsbarWasOffset.Value / (double)(hsbarCountsPerDegree.Value)).ToString("N2");
             toSend = true;
             counter = 0;
@@ -1003,12 +1013,12 @@ namespace AgOpenGPS
             if (windowSizeState++ > 0) windowSizeState = 0;
             if (windowSizeState == 1)
             {
-                this.Size = new System.Drawing.Size(918, 673);
+                this.Size = new System.Drawing.Size(918, 673 + TabRowHeight);
                 btnExpand.Image = Properties.Resources.ArrowLeft;
             }
             else if (windowSizeState == 0)
             {
-                this.Size = new System.Drawing.Size(392, 492);
+                this.Size = new System.Drawing.Size(392, 492 + TabRowHeight);
                 btnExpand.Image = Properties.Resources.ArrowRight;
             }
         }
@@ -1245,6 +1255,8 @@ namespace AgOpenGPS
                 Properties.ToolSettings.Default.purePursuitIntegralGainAB = 0;
 
                 Properties.VehicleSettings.Default.setAS_sideHillComp = 0;
+
+                ResetAssistSettings();
 
                 Properties.ToolSettings.Default.setAS_uTurnCompensation = 1;
 

@@ -39,6 +39,18 @@ namespace AgOpenGPS.Properties
         public double setAS_minSteerSpeed = 0;
         public bool setAS_isSteerInReverse = false;
 
+        // Adaptive steering, see CSteerAssist. Strength 100 is neutral, 0 is off for the others
+        public bool setAssist_isOn = false;
+        public double setAssist_level = 100;
+        public double setAssist_learnGain = 100;
+        public double setAssist_growthGain = 50;
+        public double setAssist_inertiaGain = 60;
+        public double setAssist_driftGain = 0;
+        public double setAssist_steerStrength = 120;
+        public double setAssist_pullGain = 100;
+        public double setAssist_calmHold = 3.0;
+        public double setAssist_maxCorrection = 6;
+
         // IMU settings
         public double setIMU_rollZero = 0.0;
         public double setIMU_rollFilter = 0.0;
@@ -74,6 +86,18 @@ namespace AgOpenGPS.Properties
 
         public LoadResult Load(string vehicleFileName)
         {
+            // A profile without these must not take them over from the vehicle used before
+            setAssist_isOn = false;
+            setAssist_level = 100;
+            setAssist_learnGain = 100;
+            setAssist_growthGain = 50;
+            setAssist_inertiaGain = 60;
+            setAssist_driftGain = 0;
+            setAssist_steerStrength = 120;
+            setAssist_pullGain = 100;
+            setAssist_calmHold = 3.0;
+            setAssist_maxCorrection = 6;
+
             string path = Path.Combine(RegistrySettings.vehiclesDirectory, vehicleFileName + ".xml");
             var result = XmlSettingsHandler.LoadXMLFile(path, this);
             bool loadedFromBackup = false;

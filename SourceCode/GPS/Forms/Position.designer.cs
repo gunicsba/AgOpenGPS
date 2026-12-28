@@ -25,6 +25,10 @@ namespace AgOpenGPS
 
         // autosteer variables for sending serial
         public short guidanceLineDistanceOff, guidanceLineSteerAngle;
+
+        //steer angle as calculated by guidance, before the adaptive correction
+        public short guidanceLineSteerAngleRaw;
+        private bool isSteerAngleCorrected = false;
         public double avGuidanceSteerAngle;
 
         // tree planting mode
@@ -158,6 +162,599 @@ namespace AgOpenGPS
         //public int jumpCounter = 0;
 
         public double camSmoothFactor = ((double)(Properties.Settings.Default.setDisplay_camSmooth) * 0.004) + 0.2;
+
+        /// <summary>
+        /// Find out how far beside the line the vehicle has to drive for the implement.
+        /// </summary>
+        private void UpdateToolGuide()
+        {
+            Properties.ToolSettings settings = Properties.ToolSettings.Default;
+            double dt = timeSliceOfLastFix;
+            double speed = Math.Abs(avgSpeed) / 3.6;
+
+            //the place beside the line on a side slope is left to the normal guidance
+            steerAssist.slopeShift = 0;
+            steerAssist.SetRoll(ahrs.imuRoll == 88888 ? 0 : ahrs.imuRoll, dt);
+            UpdateToolSlip(speed, dt);
+
+            bool isTrack = !ct.isContourBtnOn && trk.gArr != null && trk.idx >= 0 && trk.idx < trk.gArr.Count;
+
+            //straight AB lines have their own switch, curves and boundaries do not depend on it
+            //contour has no implement guidance at all
+            bool isOn = isTrack && (trk.gArr[trk.idx].mode == TrackMode.AB
+                ? settings.setToolGuide_isOnAB : settings.setToolGuide_isOn);
+
+            //the lowest value of the sliders is normal guidance, from there on it gets stronger little by little
+            toolWeight = isOn ? Math.Min(1.0, settings.setToolGuide_holdOff * 0.01) * Math.Min(1.0, settings.setToolGuide_maxShift / 0.2) : 0;
+            if (toolWeight < 0.005) isOn = false;
+
+            //only while it comes to the line, for every line. A mounted implement goes there together with the vehicle
+            //on curves only together with the implement guidance
+            bool isApproachOn = settings.setApproach_isOn && settings.setApproach_past > 0.005 && tool.isToolTrailing && isTrack
+                && (isOn || trk.gArr[trk.idx].mode == TrackMode.AB);
+            isImplementSteering = isOn || isApproachOn;
+            if (!isOn)
+            {
+                //switched off or another line in the middle of a corner: never go on with the wheels at the limit
+                toolPilot.Stop();
+                cornerTurn.Stop();
+                cornerReturn = 0;
+            }
+            if (!isImplementSteering) toolGuide.Off(speed, Math.Min(dt, 0.5));
+            curveAmount = isTrack && trk.gArr[trk.idx].mode != TrackMode.AB ? GetCurveAmount() : 0;
+            toolGuide.isApproach = false;
+
+            if ((!isOn && !isApproachOn && !settings.setToolGuide_isShown) || !isTrack || isReverse || yt.isYouTurnTriggered || dt > 0.5
+                || recPath.isDrivingRecordedPath || recPath.isFollowingDubinsToPath
+                || (isTreePlantModeOn && isTreePlantAngleOutputOn))
+            {
+                toolGuide.isMeasured = false;
+                toolGuide.Release(speed, Math.Min(dt, 0.5));
+                toolApproach.Arm();
+                cornerTurn.Stop();
+                cornerReturn = 0;
+                toolPilot.Stop();
+                return;
+            }
+
+            //trailing lengths are stored negative, behind the hitch point
+            double hitch = -tool.GetHitchLengthFromVehiclePivot();
+            double trail = tool.isToolTrailing ? Math.Abs(tool.trailingHitchLength) : 0;
+            double tank = tool.isToolTrailing && tool.isToolTBT ? Math.Abs(tool.tankTrailingHitchLength) : 0;
+            double behindAxle = tool.isToolTrailing ? tool.trailingToolToPivotLength : 0;
+
+            toolGuide.holdOff = settings.setToolGuide_holdOff;
+            toolGuide.lead = settings.setToolGuide_lead;
+            toolGuide.maxShift = settings.setToolGuide_maxShift;
+
+            toolGuide.ClearLine();
+            if (trk.gArr[trk.idx].mode == TrackMode.AB)
+            {
+                vec3 from = ABLine.isHeadingSameWay ? ABLine.currentLinePtA : ABLine.currentLinePtB;
+                vec3 to = ABLine.isHeadingSameWay ? ABLine.currentLinePtB : ABLine.currentLinePtA;
+                toolGuide.AddPoint(from.easting, from.northing);
+                toolGuide.AddPoint(to.easting, to.northing);
+            }
+            else AddCurveToToolGuide(Math.Abs(hitch) + trail + tank + Math.Max(0, behindAxle) + 15.0);
+
+            if (isOn)
+            {
+                //all of the implement guidance, also the way to the line
+                toolApproach.Arm();
+                UpdateToolPilot(settings, hitch, tank, trail, behindAxle, speed, dt);
+                return;
+            }
+
+            //once after steering is switched on, after a turn or for another line
+            //the way is made for the place of the implement, so that has to be known first
+            if (!isApproachOn || !isBtnAutoSteerOn || vehicle.isInFreeDriveMode || (toolKnown < 0.6 && !toolApproach.isActive)) toolApproach.Arm();
+            else if (toolGuide.Measure(pivotAxlePos.easting, pivotAxlePos.northing, toolPos.easting, toolPos.northing,
+                hitch + trail + tank + behindAxle))
+            {
+                bool wasApproach = toolApproach.isActive;
+                double wheelbase = vehicle.VehicleConfig.Wheelbase;
+                double ahead = isStanleyUsed ? 4.0 : vehicle.CalmDistance;
+                toolApproach.maxPast = settings.setApproach_past;
+                toolApproach.maxAngle = settings.setApproach_maxAngle;
+                toolApproach.isToolOnLine = isOn;
+                toolApproach.behindAxle = behindAxle;
+                toolApproach.Update(toolGuide, pivotAxlePos.easting, pivotAxlePos.northing, fixHeading,
+                    toolPos.easting, toolPos.northing, hitch, mc.actualSteerAngleDegrees, wheelbase, vehicle.maxSteerAngle,
+                    ahead, speed, dt);
+
+                //begin or end, the path of the vehicle is a new one
+                if (wasApproach != toolApproach.isActive)
+                {
+                    toolGuide.Release(speed, dt);
+                    if (wasApproach) toolGuide.Engage();
+                }
+
+                if (toolApproach.isActive)
+                {
+                    //the real distances are for the screen
+                    double vehicleDistance = toolGuide.vehicleDistance;
+                    double toolDistance = toolGuide.toolDistance;
+
+                    //the way is already made for the vehicle, so there is no implement to think of
+                    toolApproach.Replace(toolGuide);
+                    toolGuide.isApproach = true;
+                    toolGuide.slip = 0;
+                    toolGuide.holdOff = 100;
+                    toolGuide.lead = 0;
+                    toolGuide.maxShift = 0.5;
+                    toolGuide.steerTime = timerSim.Enabled ? 0.1 : 0.4;
+                    toolGuide.Update(pivotAxlePos.easting, pivotAxlePos.northing, fixHeading,
+                        pivotAxlePos.easting, pivotAxlePos.northing, 0, 0, 0, 0, 0, 0, ahead,
+                        wheelbase, vehicle.maxSteerAngle, speed, dt);
+
+                    toolGuide.vehicleDistance = vehicleDistance;
+                    toolGuide.toolDistance = toolDistance;
+                    toolGuide.isMeasured = true;
+
+                    if (!toolGuide.isActive || Math.Abs(toolGuide.pathDistance) > 1.0)
+                    {
+                        toolApproach.Stop();
+                        toolGuide.Release(speed, dt);
+                    }
+                    toolGuide.NotLost();
+                    return;
+                }
+            }
+
+            //only the distance on the screen
+            toolGuide.Measure(pivotAxlePos.easting, pivotAxlePos.northing, toolPos.easting, toolPos.northing, hitch + trail + tank + behindAxle);
+            toolGuide.Release(speed, dt);
+        }
+
+        /// <summary>
+        /// The implement on the line: the next metres are calculated with every position, see CToolPilot
+        /// </summary>
+        private void UpdateToolPilot(Properties.ToolSettings settings, double hitch, double tank, double trail, double behindAxle, double speed, double dt)
+        {
+            double length = hitch + tank + trail + behindAxle;
+            toolGuide.Release(speed, dt);
+            toolGuide.shift = 0;
+            toolGuide.cornerAmount = 0;
+
+            bool isCorner = UpdateCornerTurn(settings, length, speed, dt);
+            if (isCorner || !toolGuide.Measure(pivotAxlePos.easting, pivotAxlePos.northing, toolPos.easting, toolPos.northing, length)
+                || !isBtnAutoSteerOn || vehicle.isInFreeDriveMode || speed < 0.3)
+            {
+                toolPilot.Stop();
+                return;
+            }
+
+            //far from the line, or nearly across it, the normal guidance comes nearer first
+            toolGuide.TangentAt(toolGuide.vehicleAlong);
+            double off = fixHeading - Math.Atan2(toolGuide.tangentEast, toolGuide.tangentNorth);
+            off = Math.Abs(Math.Atan2(Math.Sin(off), Math.Cos(off)));
+            double far = Math.Abs(toolGuide.vehicleDistance);
+            if (far > (toolPilot.isActive ? 12.0 : 8.0) || off > (toolPilot.isActive ? 2.0 : 1.6))
+            {
+                toolPilot.Stop();
+                return;
+            }
+
+            //with the slider for corners on normal, the normal guidance goes through a corner that can not be driven
+            double wheelbase = vehicle.VehicleConfig.Wheelbase;
+            double mostSteer = Math.Max(10, Math.Min(60, vehicle.maxSteerAngle));
+            if (settings.setToolGuide_cornerOver < 0.005
+                && toolGuide.IsSharp(wheelbase / Math.Tan(glm.toRadians(mostSteer * 0.8)), Math.Max(0, length) + 3.0, 8.0))
+            {
+                toolPilot.Stop();
+                return;
+            }
+
+            toolGuide.LearnTurn(mc.actualSteerAngleDegrees, fixHeading, wheelbase, isChangingDirection ? 0 : speed, dt);
+
+            toolPilot.maxShift = Math.Max(0.1, settings.setToolGuide_maxShift);
+            toolPilot.calmness = 1.5;
+            //after a corner the vehicle pulls the implement back as sharply as possible, until it is on the line
+            if (cornerReturn > 0)
+            {
+                cornerReturn -= speed * dt;
+                if (Math.Abs(toolGuide.toolDistance + toolSlip) < 0.1 && far < 0.3) cornerReturn = 0;
+                toolPilot.maxShift = Math.Max(1.5, toolPilot.maxShift);
+                toolPilot.calmness = 1.0;
+            }
+            //after reversing nobody knows where the implement is, so first the vehicle goes to the line
+            toolPilot.toolWeight = Math.Max(0.1, Math.Min(1.0, toolKnown * 1.2));
+            toolPilot.behindAxle = behindAxle;
+            toolPilot.tankLength = tank;
+            toolPilot.tankEast = tankPos.easting;
+            toolPilot.tankNorth = tankPos.northing;
+            toolPilot.slip = toolSlip;
+            toolPilot.straightFrom = cornerTurn.cornerFrom;
+            //never away from the corner before it, also when the corner is not sharp enough for a turn of its own
+            toolPilot.sharpRadius = 1.25 * wheelbase / Math.Tan(glm.toRadians(mostSteer * 0.8));
+            toolPilot.Update(toolGuide, pivotAxlePos.easting, pivotAxlePos.northing, fixHeading, toolPos.easting, toolPos.northing,
+                hitch, trail, mc.actualSteerAngleDegrees, Math.Max(0.7, Math.Min(1.2, toolGuide.turnRatio)), wheelbase, vehicle.maxSteerAngle,
+                timerSim.Enabled ? 45.0 : 20.0, timerSim.Enabled ? 0.0 : 0.15, speed, dt);
+        }
+
+        //metres to go with a sharp return to the line after a corner
+        private double cornerReturn = 0;
+
+        /// <summary>
+        /// A corner sharper than the vehicle can drive: turn before it is there. True while it drives its own way through the corner
+        /// </summary>
+        private bool UpdateCornerTurn(Properties.ToolSettings settings, double length, double speed, double dt)
+        {
+            if (trk.gArr[trk.idx].mode == TrackMode.AB || settings.setToolGuide_cornerOver < 0.005 || !isBtnAutoSteerOn
+                || vehicle.isInFreeDriveMode || toolApproach.isActive || speed < 0.3
+                || (cornerTurn.isActive && cornerTurnPath != curve.howManyPathsAway)
+                || !toolGuide.Measure(pivotAxlePos.easting, pivotAxlePos.northing, toolPos.easting, toolPos.northing, length))
+            {
+                cornerTurn.Stop();
+                cornerTurn.cornerFrom = -1;
+                cornerReturn = 0;
+                return false;
+            }
+
+            bool wasCorner = cornerTurn.isActive;
+            double wheelbase = vehicle.VehicleConfig.Wheelbase;
+            double mostSteer = Math.Max(10, Math.Min(60, vehicle.maxSteerAngle));
+            //what the vehicle really does with the wheels at the limit, tires slip
+            cornerTurn.radius = wheelbase / Math.Tan(glm.toRadians(mostSteer * 0.9)) / Math.Max(0.7, Math.Min(1.1, toolGuide.turnRatio));
+            cornerTurn.maxPast = settings.setToolGuide_cornerOver;
+            cornerTurn.Update(toolGuide, pivotAxlePos.easting, pivotAxlePos.northing, fixHeading,
+                wheelbase / Math.Tan(glm.toRadians(mostSteer * 0.8)),
+                speed * (timerSim.Enabled ? 0.1 : 0.4),
+                glm.toRadians(timerSim.Enabled ? 48.0 : 24.0) / wheelbase / speed,
+                //not the distance of the normal guidance, that gets long and lazy far from the line
+                timerSim.Enabled ? Math.Max(3.6, speed * 1.5) : Math.Max(4.0, speed * 2.0), wheelbase, vehicle.maxSteerAngle, speed * dt);
+
+            if (cornerTurn.isActive)
+            {
+                cornerTurnPath = curve.howManyPathsAway;
+                cornerReturn = 0;
+                //on the way back to the line, so that the next corner is seen in time
+                if (!cornerTurn.isTurning) ContinueCurveAt(cornerTurn.exitEast, cornerTurn.exitNorth);
+                toolGuide.Release(speed, dt);
+                toolGuide.shift = 0;
+                return true;
+            }
+
+            if (wasCorner)
+            {
+                cornerReturn = 40.0;
+                //the nearest point of the line was still looked for before the corner
+                ContinueCurveAt(cornerTurn.exitEast, cornerTurn.exitNorth);
+                toolGuide.Release(speed, dt);
+                toolGuide.ClearLine();
+                AddCurveToToolGuide(Math.Abs(length) + 15.0);
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// Guidance looks for the nearest point only near the last one, so tell it where the vehicle comes back to the line
+        /// </summary>
+        private void ContinueCurveAt(double easting, double northing)
+        {
+            int points = curve.curList.Count;
+            if (points < 5) return;
+            bool isClosed = trk.gArr[trk.idx].mode > TrackMode.Curve;
+            int middle = Math.Max(0, Math.Min(points - 1, curve.currentLocationIndex));
+            int around = Math.Min(40, points / 2);
+            double nearest = double.MaxValue;
+            //not everywhere, another part of the line can be as near
+            for (int i = middle - around; i <= middle + around; i++)
+            {
+                int index = i;
+                if (index < 0 || index >= points)
+                {
+                    if (!isClosed) continue;
+                    index = (index + points) % points;
+                }
+                double size = glm.DistanceSquared(northing, easting, curve.curList[index].northing, curve.curList[index].easting);
+                if (size >= nearest) continue;
+                nearest = size;
+                curve.currentLocationIndex = index;
+            }
+        }
+
+        /// <summary>
+        /// On a side slope the vehicle points uphill while it goes straight, what is behind it is lower than calculated.
+        /// All of a mounted implement, only the hitch point of a trailed one. How that slides itself is not known
+        /// </summary>
+        private void UpdateToolSlip(double speed, double dt)
+        {
+            if (ahrs.imuHeading == 99999 || ahrs.imuRoll == 88888)
+            {
+                slopeSlip.Reset();
+                toolSlip = 0;
+                shownSlip = 0;
+                return;
+            }
+
+            double turn = glm.toDegrees(fixHeading - lastSlipHeading);
+            lastSlipHeading = fixHeading;
+            if (turn > 180) turn -= 360;
+            else if (turn < -180) turn += 360;
+            double turnRate = dt > 0.01 ? turn / dt : 0;
+
+            slopeSlip.Update(glm.toDegrees(imuGPS_Offset), steerAssist.Roll(), turnRate,
+                isReverse || isChangingDirection ? 0 : speed, dt);
+
+            double behind = -tool.GetHitchLengthFromVehiclePivot();
+            double wanted = slopeSlip.Shift(steerAssist.Roll(), behind);
+            toolSlip += Math.Max(-0.02, Math.Min(0.02, (wanted - toolSlip) * Math.Min(1, dt / 2.0)));
+
+            //the screen follows the moment only when it really slides, else it would never be calm
+            double shown = slopeSlip.isSliding ? slopeSlip.ShiftNow(behind) : toolSlip;
+            shownSlip += (shown - shownSlip) * Math.Min(1, dt);
+        }
+
+        private double calmSteerAngle = 0;
+        private bool isCalmSteering = false;
+
+        /// <summary>
+        /// Implement guidance, the way to the line and normal guidance take over from each other, and each one can want
+        /// a very different angle. The wheels go there evenly, never with a jerk. Only when the implement is guided
+        /// </summary>
+        private void CalmSteering(double dt)
+        {
+            if (!isImplementSteering || !isBtnAutoSteerOn || isReverse || yt.isYouTurnTriggered || vehicle.isInFreeDriveMode
+                || guidanceLineDistanceOff == 32000 || recPath.isDrivingRecordedPath || recPath.isFollowingDubinsToPath
+                || (isTreePlantModeOn && isTreePlantAngleOutputOn))
+            {
+                isCalmSteering = false;
+                return;
+            }
+
+            double wanted = guidanceLineSteerAngle * 0.01;
+            if (!isCalmSteering)
+            {
+                //begin where the wheels are
+                calmSteerAngle = Math.Max(-vehicle.maxSteerAngle, Math.Min(vehicle.maxSteerAngle, mc.actualSteerAngleDegrees));
+                isCalmSteering = true;
+            }
+
+            dt = Math.Max(0.01, Math.Min(0.5, dt));
+            double most = (cornerTurn.isActive || toolPilot.isActive ? 45.0 : (toolApproach.isActive ? 18.0 : 25.0)) * dt;
+            double change = (wanted - calmSteerAngle) * Math.Min(1.0, dt / 0.1);
+            calmSteerAngle += Math.Max(-most, Math.Min(most, change));
+            guidanceLineSteerAngle = (short)(calmSteerAngle * 100);
+            isSteerAngleCorrected = true;
+        }
+
+        //0 is normal guidance, 1 all of the implement guidance
+        public double toolWeight = 0;
+        private bool isImplementSteering = false;
+
+        //how sure the calculated place of a trailed implement is, 0 after reversing, 1 after some lengths of the drawbar forward
+        public double toolKnown = 0;
+
+        //0 is a straight part of the line, 1 a curve
+        public double curveAmount = 0;
+
+        /// <summary>
+        /// How much the direction of the line changes from just behind the vehicle to 12 metres in front of it
+        /// </summary>
+        private double GetCurveAmount()
+        {
+            List<vec3> line = curve.curList;
+            int points = line.Count;
+            if (points < 20) return 0;
+
+            bool isClosed = trk.gArr[trk.idx].mode > TrackMode.Curve;
+            int way = curve.isHeadingSameWay ? 1 : -1;
+            int start = curve.currentLocationIndex - (3 * way);
+            double last = 0, total = 0, least = 0, most = 0;
+            bool isFirst = true;
+            for (int i = 0; i < 5; i++)
+            {
+                int a = start + (i * 3 * way);
+                int b = a + (3 * way);
+                if (isClosed)
+                {
+                    a = ((a % points) + points) % points;
+                    b = ((b % points) + points) % points;
+                }
+                if (a < 0 || b < 0 || a >= points || b >= points) continue;
+
+                double heading = Math.Atan2(line[b].easting - line[a].easting, line[b].northing - line[a].northing);
+                if (!isFirst)
+                {
+                    double turn = heading - last;
+                    if (turn > Math.PI) turn -= glm.twoPI;
+                    else if (turn < -Math.PI) turn += glm.twoPI;
+                    total += turn;
+                    least = Math.Min(least, total);
+                    most = Math.Max(most, total);
+                }
+                last = heading;
+                isFirst = false;
+            }
+            return Math.Max(0, Math.Min(1, (glm.toDegrees(most - least) - 4.0) / 8.0));
+        }
+
+        /// <summary>
+        /// The curve around the vehicle in driving direction. Boundary tracks are closed, they go on at the start
+        /// </summary>
+        private void AddCurveToToolGuide(double behind)
+        {
+            List<vec3> line = curve.curList;
+            int points = line.Count;
+            if (points < 5) return;
+
+            bool isClosed = trk.gArr[trk.idx].mode > TrackMode.Curve;
+            int way = curve.isHeadingSameWay ? 1 : -1;
+            int middle = Math.Max(0, Math.Min(points - 1, curve.currentLocationIndex));
+
+            //back to where the implement is, and a bit more
+            int first = middle;
+            int steps = 0;
+            double length = 0;
+            while (length < behind && steps < points / 2 && steps < CToolGuide.MaxPoints / 2)
+            {
+                int previous = first - way;
+                if (previous < 0 || previous >= points)
+                {
+                    if (!isClosed) break;
+                    previous = (previous + points) % points;
+                }
+                length += glm.Distance(line[first], line[previous]);
+                first = previous;
+                steps++;
+            }
+
+            //and forward
+            length = 0;
+            int index = first;
+            toolGuide.AddPoint(line[index].easting, line[index].northing);
+            if (index == middle) toolGuide.MarkHere();
+            for (int i = 0; i < CToolGuide.MaxPoints - 2 && i < points - 1; i++)
+            {
+                int following = index + way;
+                if (following < 0 || following >= points)
+                {
+                    if (!isClosed) break;
+                    following = (following + points) % points;
+                }
+                if (i >= steps) length += glm.Distance(line[index], line[following]);
+                index = following;
+                toolGuide.AddPoint(line[index].easting, line[index].northing);
+                if (index == middle) toolGuide.MarkHere();
+                if (length > 45.0) break;
+            }
+        }
+
+        /// <summary>
+        /// The same position as seen from a line that is moved for the implement
+        /// </summary>
+        private vec3 ShiftForTool(vec3 position)
+        {
+            position.easting -= Math.Cos(fixHeading) * toolGuide.shift;
+            position.northing += Math.Sin(fixHeading) * toolGuide.shift;
+            return position;
+        }
+
+        /// <summary>
+        /// Adaptive correction of the calculated steer angle, does nothing when it is switched off
+        /// </summary>
+        private void ApplySteerAssist()
+        {
+            Properties.VehicleSettings settings = Properties.VehicleSettings.Default;
+
+            if (!settings.setAssist_isOn)
+            {
+                steerAssist.ResetAll();
+                if (steerAutoTune.state == CSteerAutoTune.StateMeasuring) steerAutoTune.Cancel();
+                if (guidanceLineDistanceOff != 32000 && !yt.isYouTurnTriggered) ShowCorrectedDistance();
+                return;
+            }
+
+            //what lasts is one slider, for the distance and for the zero of the wheel angle sensor
+            steerAssist.learnGain = settings.setAssist_learnGain * Math.Min(1.0, settings.setAssist_pullGain * 0.01);
+            //one factor for strength, inertia and growing error
+            double level = settings.setAssist_level * 0.01;
+            steerAssist.growthGain = settings.setAssist_growthGain * level;
+            steerAssist.inertiaGain = settings.setAssist_inertiaGain * level;
+            steerAssist.steerStrength = 100 + ((settings.setAssist_steerStrength - 100) * level);
+            //the side hill setting already takes care of slopes with the roll angle, never do it twice
+            steerAssist.driftGain = 0;
+
+            //the integral of guidance does the same job, never both
+            double integral = isStanleyUsed ? vehicle.stanleyIntegralGainAB : vehicle.purePursuitIntegralGain;
+            steerAssist.pullGain = integral == 0 ? settings.setAssist_pullGain : 0;
+
+            steerAssist.maxCorrection = settings.setAssist_maxCorrection;
+
+            double speed = Math.Abs(avgSpeed) / 3.6;
+
+            double roll = ahrs.imuRoll == 88888 ? 0 : ahrs.imuRoll;
+
+            //speed 0 makes it wait
+            steerAssist.Learn(mc.actualSteerAngleDegrees, fixHeading, isReverse || isChangingDirection ? 0 : speed,
+                vehicle.VehicleConfig.Wheelbase, timeSliceOfLastFix);
+
+            if (!isBtnAutoSteerOn || isReverse || vehicle.isInFreeDriveMode
+                || recPath.isDrivingRecordedPath || recPath.isFollowingDubinsToPath
+                || (isTreePlantModeOn && isTreePlantAngleOutputOn)
+                || guidanceLineDistanceOff == 32000
+                || (ct.isContourBtnOn && ct.ctList.Count < 9))
+            {
+                steerAssist.ResetLine();
+                courseCheck.Reset();
+                steerAutoTune.Pause(!isBtnAutoSteerOn ? CSteerAutoTune.WaitSteerOff
+                    : (isReverse ? CSteerAutoTune.WaitReverse
+                    : (guidanceLineDistanceOff == 32000 ? CSteerAutoTune.WaitNoLine : CSteerAutoTune.WaitOtherMode)));
+                if (guidanceLineDistanceOff != 32000 && !yt.isYouTurnTriggered) ShowCorrectedDistance();
+                return;
+            }
+
+            //the heading is a bit wrong after a corner, the positions of the rear axle show how much
+            courseCheck.Update(pivotAxlePos.easting, pivotAxlePos.northing, fixHeading, speed, timeSliceOfLastFix);
+
+            double angle = guidanceLineSteerAngle * 0.01;
+
+            //the implement guidance already sees what comes, corrections on top would work against it
+            if (yt.isYouTurnTriggered || cornerTurn.isActive || toolPilot.isActive)
+            {
+                angle = steerAssist.CorrectLearnedOnly(angle, vehicle.maxSteerAngle);
+                steerAutoTune.Pause(yt.isYouTurnTriggered ? CSteerAutoTune.WaitTurn : CSteerAutoTune.WaitOtherMode);
+            }
+            else
+            {
+                //how strong guidance reacts to a heading error
+                double headingGain = isStanleyUsed ? vehicle.stanleyHeadingErrorGain
+                    : 2.0 * vehicle.VehicleConfig.Wheelbase / Math.Max(2.0, vehicle.goalDistance);
+
+                //contour does not supply a heading error
+                double distance = vehicle.modeActualXTE;
+                double headingError = vehicle.modeActualHeadingError;
+                //in a curve a stronger angle would only cut it
+                steerAssist.shapeAngle = angle * curveAmount;
+
+                //with an implement the vehicle has its own path beside the line
+                if (toolGuide.isActive)
+                {
+                    distance = toolGuide.pathDistance;
+                    headingError = toolGuide.pathHeading;
+                    steerAssist.shapeAngle = toolGuide.pathAngle;
+                }
+
+                //on a slope the vehicle really goes a bit sideways. The heading fusion takes care of that, leave it alone
+                if (!ct.isContourBtnOn)
+                {
+                    double course = courseCheck.error * steerAssist.flat * Math.Min(1.0, settings.setAssist_level * 0.01);
+                    angle = Math.Max(-vehicle.maxSteerAngle, Math.Min(vehicle.maxSteerAngle, angle - (headingGain * course)));
+                    headingError += course;
+                }
+
+                angle = steerAssist.Correct(angle, distance, headingError, !ct.isContourBtnOn,
+                    headingGain, speed, vehicle.maxSteerAngle, timeSliceOfLastFix);
+
+                //another look ahead is used in corners, that would mix up the measurement
+                if (toolGuide.cornerAmount > 0.2) steerAutoTune.Pause(CSteerAutoTune.WaitCorner);
+                else steerAutoTune.Add(angle, mc.actualSteerAngleDegrees, mc.pwmDisplay, distance, roll, speed,
+                    steerAssist.authority, timeSliceOfLastFix);
+
+                ShowCorrectedDistance();
+            }
+
+            guidanceLineSteerAngle = (short)(angle * 100);
+            isSteerAngleCorrected = true;
+        }
+
+        /// <summary>
+        /// Show 0 when the vehicle is where it should be on this side slope.
+        /// With implement guidance it is the real distance of the vehicle from the line, the implement has its own display
+        /// </summary>
+        private void ShowCorrectedDistance()
+        {
+            if (toolGuide.isActive)
+            {
+                //uphill because of the side slip is where it has to be, so that is not an error
+                double distance = Math.Max(-30, Math.Min(30, toolGuide.vehicleDistance + toolGuide.slip));
+                guidanceLineDistanceOff = (short)(distance * 1000);
+                return;
+            }
+
+            guidanceLineDistanceOff = (short)(guidanceLineDistanceOff - (steerAssist.slopeOffset * 1000));
+        }
 
         public void UpdateFixPosition()
         {
@@ -851,8 +1448,16 @@ namespace AgOpenGPS
             //preset the values
             guidanceLineDistanceOff = 32000;
 
+            //when guidance finds no line it leaves the angle as it is, so never leave a corrected angle to be corrected again
+            if (isSteerAngleCorrected)
+            {
+                guidanceLineSteerAngle = guidanceLineSteerAngleRaw;
+                isSteerAngleCorrected = false;
+            }
+
             if (ct.isContourBtnOn)
             {
+                UpdateToolGuide();
                 ct.DistanceFromContourLine(pivotAxlePos, steerAxlePos);
             }
             else
@@ -876,14 +1481,18 @@ namespace AgOpenGPS
                     if (trk.gArr[trk.idx].mode == TrackMode.AB)
                     {
                         ABLine.BuildCurrentABLineList(pivotAxlePos);
-                        ABLine.GetCurrentABLine(pivotAxlePos, steerAxlePos);
+                        UpdateToolGuide();
+                        ABLine.GetCurrentABLine(ShiftForTool(pivotAxlePos), ShiftForTool(steerAxlePos));
                     }
                     else
                     {
                         curve.BuildCurveCurrentList(pivotAxlePos);
-                        curve.GetCurrentCurveLine(pivotAxlePos, steerAxlePos);
+                        UpdateToolGuide();
+                        curve.GetCurrentCurveLine(ShiftForTool(pivotAxlePos), ShiftForTool(steerAxlePos));
                     }
                 }
+                //no line any more: stops all of the implement guidance
+                else UpdateToolGuide();
             }
 
             // autosteer at full speed of updates
@@ -910,6 +1519,27 @@ namespace AgOpenGPS
                 // Still calculate distance for display even when angle output is off
                 ABLine.CalculateTreePlantDistance();
             }
+
+            //the implement is guided: use the angle for the path of the vehicle, not for the line
+            if ((toolGuide.isActive || toolPilot.isActive) && guidanceLineDistanceOff != 32000 && !yt.isYouTurnTriggered)
+            {
+                double toolAngle = toolPilot.isActive ? toolPilot.steerAngle : toolGuide.steerAngle;
+                if (ahrs.imuRoll != 88888) toolAngle += ahrs.imuRoll * -gyd.sideHillCompFactor;
+                toolAngle = Math.Max(-vehicle.maxSteerAngle, Math.Min(vehicle.maxSteerAngle, toolAngle));
+                if (!toolGuide.isApproach) toolAngle = (toolAngle * toolWeight) + (guidanceLineSteerAngle * 0.01 * (1.0 - toolWeight));
+                guidanceLineSteerAngle = (short)(toolAngle * 100);
+            }
+
+            //in a sharp corner the wheels go to the limit, whatever the line says
+            if (cornerTurn.isActive && isBtnAutoSteerOn && !yt.isYouTurnTriggered)
+            {
+                if (guidanceLineDistanceOff == 32000) guidanceLineDistanceOff = 0;
+                guidanceLineSteerAngle = (short)(cornerTurn.steerAngle * 100);
+            }
+
+            guidanceLineSteerAngleRaw = guidanceLineSteerAngle;
+            ApplySteerAssist();
+            CalmSteering(timeSliceOfLastFix);
 
             // If Drive button off - normal autosteer 
             if (!vehicle.isInFreeDriveMode)
@@ -1225,6 +1855,7 @@ namespace AgOpenGPS
 
             //calculate lookahead at full speed, no sentence misses
             CalculateSectionLookAhead(toolPos.northing, toolPos.easting, cosSectionHeading, sinSectionHeading);
+            UpdateFrontPoints();
 
             //To prevent drawing high numbers of triangles, determine and test before drawing vertex
             sectionTriggerDistance = glm.Distance(pn.fix, prevSectionPos);
@@ -1363,6 +1994,12 @@ namespace AgOpenGPS
                     (Math.Sin(toolPivotPos.heading) * (tool.trailingHitchLength - tool.trailingToolToPivotLength));
                 toolPos.northing = tankPos.northing + 
                     (Math.Cos(toolPivotPos.heading) * (tool.trailingHitchLength - tool.trailingToolToPivotLength));
+
+                //backwards the calculated angle of the drawbar gets more and more wrong, forward it comes right by itself
+                double drawbar = Math.Max(1.0, Math.Abs(tool.trailingHitchLength) + (tool.isToolTBT ? Math.Abs(tool.tankTrailingHitchLength) : 0));
+                double part = Math.Min(1.0, Math.Abs(avgSpeed) / 3.6 * Math.Min(0.5, timeSliceOfLastFix) / drawbar);
+                if (isReverse) toolKnown = Math.Max(0, toolKnown - part);
+                else toolKnown += (1.0 - toolKnown) * part;
             }
 
             //rigidly connected to vehicle
@@ -1375,6 +2012,7 @@ namespace AgOpenGPS
                 toolPos.heading = hitchHeading;
                 toolPos.easting = hitchPos.easting;
                 toolPos.northing = hitchPos.northing;
+                toolKnown = 1;
             }
 
             #endregion
@@ -1633,6 +2271,12 @@ namespace AgOpenGPS
                     triStrip[j].AddMappingPoint(j);
                     patchCounter++;
                 }
+            }
+
+            if (frontStrip.isDrawing)
+            {
+                frontStrip.AddMappingPoint(0);
+                patchCounter++;
             }
         }
 

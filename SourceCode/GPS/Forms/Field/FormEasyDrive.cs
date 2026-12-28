@@ -8,11 +8,27 @@ namespace AgOpenGPS
     public partial class FormEasyDrive : Form
     {
         private readonly FormGPS mf;
+        private CheckBox chkTrailing;
 
         public FormEasyDrive(FormGPS callingForm)
         {
             mf = callingForm;
             InitializeComponent();
+
+            chkTrailing = new CheckBox
+            {
+                Name = "chkTrailing",
+                Text = "Vontatott munkaeszköz",
+                AutoSize = false,
+                Font = new System.Drawing.Font("Tahoma", 15F, System.Drawing.FontStyle.Bold),
+                Location = new System.Drawing.Point(20, 330),
+                Size = new System.Drawing.Size(360, 38),
+                Checked = mf.tool.isToolTrailing
+            };
+            Controls.Add(chkTrailing);
+            btnStart.Location = new System.Drawing.Point(20, 385);
+            btnCancel.Location = new System.Drawing.Point(210, 385);
+            ClientSize = new System.Drawing.Size(400, 485);
 
             lblInfo.Text = gStr.gsEasyDriveInfo;
             lblWidth.Text = gStr.gsWorkWidth;
@@ -30,11 +46,9 @@ namespace AgOpenGPS
                 nudWidth.DecimalPlaces = 1;
                 nudWidth.Minimum = 0.5m;
                 nudWidth.Maximum = 100m;
-                nudWidth.Value = 6.0m;
                 nudPivotDistance.DecimalPlaces = 2;
                 nudPivotDistance.Minimum = 0m;
                 nudPivotDistance.Maximum = 20m;
-                nudPivotDistance.Value = 1.00m;
             }
             else
             {
@@ -43,12 +57,26 @@ namespace AgOpenGPS
                 nudWidth.DecimalPlaces = 1;
                 nudWidth.Minimum = 1m;
                 nudWidth.Maximum = 330m;
-                nudWidth.Value = 20.0m;
                 nudPivotDistance.DecimalPlaces = 1;
                 nudPivotDistance.Minimum = 0m;
                 nudPivotDistance.Maximum = 66m;
-                nudPivotDistance.Value = 3.3m;
             }
+
+            double displayWidth = mf.tool.width;
+            double displayHitch = Math.Abs(mf.tool.hitchLength);
+            if (mf.isMetric)
+            {
+                displayWidth = Math.Max(0.5, Math.Min(100.0, displayWidth));
+                displayHitch = Math.Max(0.0, Math.Min(20.0, displayHitch));
+            }
+            else
+            {
+                displayWidth = Math.Max(1.0, Math.Min(330.0, displayWidth / 0.3048));
+                displayHitch = Math.Max(0.0, Math.Min(66.0, displayHitch / 0.3048));
+            }
+            nudWidth.Value = Math.Min(nudWidth.Maximum, Math.Max(nudWidth.Minimum, (decimal)displayWidth));
+            nudPivotDistance.Value = Math.Min(nudPivotDistance.Maximum, Math.Max(nudPivotDistance.Minimum, (decimal)displayHitch));
+            chkTrailing.Checked = mf.tool.isToolTrailing;
 
             nudWidth.Controls[0].Enabled = false;
             nudPivotDistance.Controls[0].Enabled = false;
@@ -81,25 +109,39 @@ namespace AgOpenGPS
                 pivotDistance = (double)nudPivotDistance.Value * 0.3048;
             }
 
-            // Configure tool in memory (rigid, 1 section)
-            mf.tool.isSectionsNotZones = true;
-            mf.tool.numOfSections = 1;
-            mf.tool.isToolRearFixed = true;
-            mf.tool.isToolTrailing = false;
-            mf.tool.isToolTBT = false;
-            mf.tool.isToolFrontFixed = false;
-            mf.tool.hitchLength = -pivotDistance;
-            mf.tool.trailingHitchLength = 0;
-            mf.tool.tankTrailingHitchLength = 0;
-            mf.tool.trailingToolToPivotLength = 0;
-            mf.tool.offset = 0;
-            mf.tool.overlap = 0;
+            // Apply edits to the in-memory active implement. Preserve its section
+            // count, hitch layout, offset, overlap and section-control timings.
+            double oldWidth = mf.tool.width;
+            if (oldWidth > 0.001 && width > 0.001)
+            {
+                double scale = width / oldWidth;
+                int sectionCount = Math.Max(0, Math.Min(mf.tool.numOfSections, mf.section.Length));
+                for (int i = 0; i < sectionCount; i++)
+                {
+                    mf.section[i].positionLeft *= scale;
+                    mf.section[i].positionRight *= scale;
+                }
+            }
 
-            // Set single section spanning full width
-            double halfWidth = width / 2.0;
-            mf.section[0].positionLeft = -halfWidth;
-            mf.section[0].positionRight = halfWidth;
+            //the width here is the one of both implements together
+            if (chkTrailing.Checked) mf.tool.isFrontToo = false;
+            if (mf.tool.isFrontToo && oldWidth > 0.001 && width > 0.001)
+            {
+                mf.tool.frontWidth *= width / oldWidth;
+                mf.tool.frontOffset *= width / oldWidth;
+            }
+            mf.tool.width = width;
+            mf.tool.halfWidth = width / 2.0;
             mf.SectionCalcWidths();
+
+            // Keep the profile's hitch direction/sign.
+            double hitchSign = Math.Abs(mf.tool.hitchLength) > 0.001
+                ? Math.Sign(mf.tool.hitchLength)
+                : -1.0;
+            mf.tool.hitchLength = hitchSign * pivotDistance;
+
+            // Toggle only the trailing flag; retain all trailing geometry dimensions.
+            mf.tool.isToolTrailing = chkTrailing.Checked;
 
             // Define local plane at current GPS position
             mf.pn.DefineLocalPlane(mf.AppModel.CurrentLatLon, false);
@@ -109,6 +151,7 @@ namespace AgOpenGPS
             mf.JobNew();
 
             mf.isEasyDriveMode = true;
+            mf.isEasyDriveABCreated = false;
 
             DialogResult = DialogResult.OK;
             Close();

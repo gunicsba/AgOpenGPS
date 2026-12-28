@@ -74,6 +74,7 @@ namespace AgOpenGPS
         public bool isJobStarted => AppModel.Fields.ActiveField != null;
 
         public bool isEasyDriveMode;
+        public bool isEasyDriveABCreated;
         public bool isEasyDriveRequested;
 
         public string displayFieldName => AppModel.Fields.ActiveField != null ? AppModel.Fields.ActiveField.Name : gStr.gsNone;
@@ -278,6 +279,53 @@ namespace AgOpenGPS
         /// </summary>
         public CSmartWAS smartWAS;
 
+        /// <summary>
+        /// Adaptive correction on top of the calculated steer angle
+        /// </summary>
+        public CSteerAssist steerAssist = new CSteerAssist();
+
+        /// <summary>
+        /// Measures during work and suggests settings for the adaptive correction
+        /// </summary>
+        public CSteerAutoTune steerAutoTune = new CSteerAutoTune();
+
+        /// <summary>
+        /// Puts the implement on the line instead of the vehicle
+        /// </summary>
+        public CToolGuide toolGuide = new CToolGuide();
+
+        /// <summary>
+        /// Brings a trailed implement to the line
+        /// </summary>
+        public CToolApproach toolApproach = new CToolApproach();
+
+        /// <summary>
+        /// Begins to turn before a corner that is too sharp
+        /// </summary>
+        public CCornerTurn cornerTurn = new CCornerTurn();
+        private int cornerTurnPath = 0;
+
+        /// <summary>
+        /// Calculates the next metres with vehicle and implement, and steers so the implement stays on the line
+        /// </summary>
+        public CToolPilot toolPilot = new CToolPilot();
+
+        /// <summary>
+        /// Difference between the used heading and the way the vehicle really goes
+        /// </summary>
+        public CCourseCheck courseCheck = new CCourseCheck();
+
+        /// <summary>
+        /// How much the vehicle goes crosswise on side slopes
+        /// </summary>
+        public CSlopeSlip slopeSlip = new CSlopeSlip();
+
+        //how far the implement is to the right of its calculated place, metres
+        public double toolSlip = 0;
+        //the same for the screen, also with a sudden slide
+        public double shownSlip = 0;
+        private double lastSlipHeading = 0;
+
         #endregion // Class Props and instances
 
         //The method assigned to the PowerModeChanged event call
@@ -351,6 +399,7 @@ namespace AgOpenGPS
             {
                 new CPatches(this)
             };
+            frontStrip = new CPatches(this) { isFront = true };
 
             //our NMEA parser
             pn = new CNMEA(this);
@@ -1374,6 +1423,7 @@ namespace AgOpenGPS
 
             triStrip?.Clear();
             triStrip.Add(new CPatches(this));
+            ClearFrontStrip();
 
             //clear the flags
             flagPts.Clear();

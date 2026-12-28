@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Windows.Forms;
@@ -13,6 +13,7 @@ namespace AgOpenGPS
     {
         //access to the main GPS form and all its variables
         private readonly FormGPS mf;
+        private readonly bool isEasyDriveQuickMode;
 
         private double aveLineHeading;
 
@@ -24,9 +25,10 @@ namespace AgOpenGPS
         //used throughout to acces the master Track list
         private int idx;
 
-        public FormQuickAB(Form _mf)
+        public FormQuickAB(Form _mf, bool easyDriveQuickMode = false)
         {
             mf = _mf as FormGPS;
+            isEasyDriveQuickMode = easyDriveQuickMode;
             InitializeComponent();
 
             //translate all the controls
@@ -54,6 +56,54 @@ namespace AgOpenGPS
             panelAPlus.Visible = false;
 
             this.Size = new System.Drawing.Size(270, 360);
+
+            if (isEasyDriveQuickMode)
+            {
+                // Easy Drive uses only a single large A/B touch target.
+                panelChoose.Visible = false;
+                panelCurve.Visible = false;
+                panelName.Visible = false;
+                panelAPlus.Visible = false;
+                panelABLine.Visible = true;
+
+                this.Text = "Easy Drive - AB";
+                this.FormBorderStyle = FormBorderStyle.FixedDialog;
+                this.ControlBox = false;
+                this.MinimizeBox = false;
+                this.MaximizeBox = false;
+                this.StartPosition = FormStartPosition.CenterParent;
+                this.ClientSize = new System.Drawing.Size(250, 230);
+
+                panelABLine.Location = new System.Drawing.Point(0, 0);
+                panelABLine.Size = new System.Drawing.Size(250, 230);
+                panelABLine.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+
+                labelABLine.Visible = false;
+                btnRefSideAB.Visible = false;
+                btnCancel_ABLine.Visible = false;
+                btnEnter_AB.Visible = false;
+
+                btnALine.Location = new System.Drawing.Point(10, 10);
+                btnALine.Size = new System.Drawing.Size(230, 210);
+                btnALine.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+                btnALine.Image = null;
+                btnALine.Text = "A";
+                btnALine.Font = new System.Drawing.Font("Tahoma", 76F, System.Drawing.FontStyle.Bold);
+                btnALine.BackColor = System.Drawing.Color.FromArgb(35, 105, 190);
+                btnALine.ForeColor = System.Drawing.Color.White;
+                btnALine.Visible = true;
+
+                btnBLine.Location = new System.Drawing.Point(10, 10);
+                btnBLine.Size = new System.Drawing.Size(230, 210);
+                btnBLine.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+                btnBLine.Image = null;
+                btnBLine.Text = "B";
+                btnBLine.Font = new System.Drawing.Font("Tahoma", 76F, System.Drawing.FontStyle.Bold);
+                btnBLine.BackColor = System.Drawing.Color.FromArgb(220, 125, 25);
+                btnBLine.ForeColor = System.Drawing.Color.White;
+                btnBLine.Visible = false;
+                btnBLine.BringToFront();
+            }
 
             Location = Properties.Settings.Default.setWindow_QuickABLocation;
 
@@ -292,6 +342,12 @@ namespace AgOpenGPS
 
             btnBLine.Enabled = true;
             btnALine.Enabled = false;
+            if (isEasyDriveQuickMode)
+            {
+                btnALine.Visible = false;
+                btnBLine.Visible = true;
+                btnBLine.BringToFront();
+            }
             mf.Activate();
         }
 
@@ -311,6 +367,16 @@ namespace AgOpenGPS
 
             mf.ABLine.desLineEndB.easting = mf.ABLine.desPtA.easting + (Math.Sin(mf.ABLine.desHeading) * 1000);
             mf.ABLine.desLineEndB.northing = mf.ABLine.desPtA.northing + (Math.Cos(mf.ABLine.desHeading) * 1000);
+
+            if (isEasyDriveQuickMode)
+            {
+                // Complete the AB line immediately; skip the line-type and naming screens.
+                btnEnter_AB_Click(sender, e);
+                textBox1.Text = "Easy Drive AB";
+                btnAdd_Click(sender, e);
+                return;
+            }
+
             mf.Activate();
         }
 
@@ -507,6 +573,7 @@ namespace AgOpenGPS
             mf.curve.desList?.Clear();
 
             if (!mf.isEasyDriveMode) mf.FileSaveTracks();
+            else mf.isEasyDriveABCreated = true;
 
             if (mf.isBtnAutoSteerOn)
             {
@@ -518,8 +585,14 @@ namespace AgOpenGPS
 
             mf.ABLine.isMakingABLine = false;
             mf.curve.desList?.Clear();
-            mf.trk.idx = idx;
 
+            // Activate the newly created AB line and invalidate cached guidance.
+            mf.trk.idx = idx;
+            mf.trk.isAutoTrack = false;
+            mf.ABLine.isABValid = false;
+            mf.curve.isCurveValid = false;
+
+            // FormGPS owns the guidance labels; its normal update cycle refreshes them.
             Close();
         }
 
