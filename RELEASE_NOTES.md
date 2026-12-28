@@ -30,6 +30,11 @@
 - **Kattintható nyomszámok (0–9)** – a Beállítások > Megjelenítés alatt bekapcsolható („Pass Numbers”). A jármű mindkét oldalán a szomszédos nyomokra 0–9 számokat rajzol, 10 méterenként, 60 m-re előre és hátra. A szám ugyanaz, mint a kihagyás-mezőben (0 = a szomszédos nyom). Egy számra koppintva a kihagyás erre az értékre áll, és a tervezett forduló azonnal frissül; a másik oldalon lévő számra koppintva a forduló iránya is átvált. A következő forduló oldala világosabb, a kiválasztott kihagyás sárga. Váltakozó vagy munkált nyomok módban a 0 visszakapcsol normál kihagyásra.
 - **Távolság a tábla széléig fordulósáv nélkül** – ha a „Fordulósáv távolság” be van kapcsolva, de nincs fordulósáv (vagy ki van kapcsolva), a számláló most is látszik: bekapcsolt U-kanyarnál a fordulóvonalig („Turn:”), egyébként a tábla határáig („Edge:”) mér. A hangjelzés ugyanúgy működik.
 
+### Easy Drive
+- **Easy Drive gomb a főképernyőn** – az EASY DRIVE gomb a bal oldali sáv alján van, nem kell a menüben keresni. A szélesség megadása után indulhat a munka, tábla létrehozása nélkül.
+- **Gyors AB egyenes** – egyetlen nagy A/B gomb: A pont, B pont (legalább 1 m után), és kész a vonal. Easy Drive közben a főképernyő gombja „+", azzal bármikor új AB egyenes vehető fel. Görbe és A+ a nyomok menüjéből készíthető.
+- **Megmarad a betöltött munkaeszköz** – az Easy Drive a betöltött eszközprofillal indul (szakaszok vagy zónák, eltolás, átfedés). A szélesség, a forgópont távolság és a vontatott mód az induló ablakban, csak erre az alkalomra módosítható.
+
 ### Egyéb
 - **Irány szűrő (VTG)** – új csúszka az Irány beállításoknál (egyantennás csoport), 0–98%. Azt adja meg, hogy az előző irányból mennyi marad meg: 0% = az új értéket használja változtatás nélkül, 30% = 30% régi + 70% új. Körkörösen számol (359° és 1° átlaga ≈ 0°), és megállás után újraindul. **Sorvezetős** (lightbar) traktoroknál a hepehupás talajon ugráló irányt nyugtatja. Alapértéke 0, tehát semmi sem változik, amíg nem használod. Csak a VTG-alapú irányra hat.
 <img width="1232" height="692" alt="image" src="https://github.com/user-attachments/assets/0381f00a-f12b-4088-9dea-6ec93666d2be" />
@@ -112,6 +117,11 @@ Marek (#1221), aortner (#1219, #1222), Richard Klasens, Sujan Dumaru (#1261, #12
 - **Implement offset in the turn line** – an offset implement sticks out on one side of the vehicle. The turn line now moves depending on the turn direction (vehicle width is taken from the track width setting), so the side that sticks out stays away from the fence.
 - **Clickable pass numbers (0–9)** – turn on in Settings > Display ("Pass Numbers"). Draws the numbers 0–9 on the neighbouring passes on both sides of the vehicle, every 10 m, 60 m forward and back. The number is the same as in the skip box (0 = the next pass). Tapping a number sets the skip to it and the planned turn updates at once; tapping a number on the other side also switches the turn direction. The side of the next turn is brighter and the selected skip is yellow. In alternate or worked-tracks mode, tapping 0 switches back to normal skipping.
 - **Distance to the field edge without a headland** – with "Headland Distance" on but no headland (or headland off), the counter is now shown too: it measures to the turn line ("Turn:") when U-turn is on, otherwise to the field boundary ("Edge:"). The warning sound works the same way.
+
+### Easy Drive
+- **Easy Drive button on the main screen** – the EASY DRIVE button is at the bottom of the left panel, no need to look for it in the menu. Enter the width and work can start, without making a field.
+- **Quick AB line** – one large A/B button: point A, point B (after at least 1 m), and the line is there. During Easy Drive the button on the main screen is "+", to make a new AB line at any time. Curves and A+ are in the tracks menu.
+- **The loaded implement is kept** – Easy Drive starts with the loaded implement profile (sections or zones, offset, overlap). Width, hitch length and trailing mode can be changed in the start window, for this time only.
 
 ### Other
 - **Heading filter (VTG)** – a new slider in the Heading settings (single antenna group), 0–98%. It sets how much of the previous heading is kept: 0% uses the new value as it is, 30% is 30% old + 70% new. It works around the circle (the average of 359° and 1° is about 0°) and starts fresh after standing still. It calms the jumping heading of lightbar tractors on bumpy fields. Default is 0, so nothing changes until you use it. It only affects the VTG based heading.

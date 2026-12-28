@@ -1445,6 +1445,9 @@ HASZNÁLAT SAJÁT FELELŐSSÉGRE.</value>
   <data name="gsTrailingHitch" xml:space="preserve">
     <value>Vonóhorog</value>
   </data>
+  <data name="gsTrailingImplement" xml:space="preserve">
+    <value>Vontatott munkaeszköz</value>
+  </data>
   <data name="gsType" xml:space="preserve">
     <value>Típus</value>
   </data>
