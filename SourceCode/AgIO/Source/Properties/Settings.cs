@@ -77,6 +77,8 @@ namespace AgIO.Properties
         public bool isobus_isOn = false;
         public int isobus_canAdapterIndex = 0;
         public int isobus_canChannelIndex = 0;
+        //IP address or host name, for the CAN adapters that connect over the network
+        public string isobus_canAddress = "";
 
         public LoadResult Load()
         {

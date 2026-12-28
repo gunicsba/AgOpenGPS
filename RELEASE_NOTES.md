@@ -1,4 +1,4 @@
-# AgOpenGPS – tracksForTC közösségi build / community build
+# AgOpenGPS 6.9.0 – közösségi build / community build
 
 > [!WARNING]
 > **NEM HIVATALOS közösségi build – UNOFFICIAL community build.** Nem az AgOpenGPS csapat adta ki, a hibákat itt jelezd. · Not released by the AgOpenGPS team, report problems on this fork.
@@ -45,6 +45,12 @@
 - **Faültetés mód** – új „Faültetés” menüpont a Tábla eszközök menüben. Egy kiválasztott AB vonalhoz párhuzamos vonalhálót épít a megadott rácstávolsággal (alapértéke 4,8 m) és oldalanként megadott számú vonallal, a tábla határára vágva. A szem gombbal ki- és bekapcsolható. Bekapcsolva a térképen a legközelebbi vonalon célkör és a munkaeszköztől odamutató vonal látszik, a térkép bal szélén pedig egy függőleges sorvezető mutatja, milyen messze van menetirányban a következő vonal (LED-enként 5 cm, a távolság számmal mindig látszik): zöld ▲ = még előtted, narancs ▼ = már elhagytad. Az „Előre / hátra tolás” gombokkal a háló menetirányban tolható (lépésköz a vonaleltolással azonos), a középre igazítás gombbal a legközelebbi vonal pontosan a munkaeszközre kerül (a fák nullázása). A „szögkimenet” bekapcsolásával a távolság kormányszögként megy ki a modul felé (PGN). A beállításokat és a tolást a munkaeszköz-profil tárolja. A legenerált vonalak azonnal megjelennek, és a tábla újranyitásakor maguktól visszajönnek.
 - **Faültetés – szakaszvezérlés a vonalaknál** – a Faültetés ablakban bekapcsolható: az Auto állású szakaszok minden vonalnál egyszer, rövid időre bekapcsolnak (pl. ültetőgép, jelölő). A bekapcsolás hossza másodpercben vagy méterben adható meg, átkapcsolható. A relé a szokásos előretekintés idejével a vonal előtt kapcsol, a festés a térképen ott jelenik meg, ahol a munkaeszköz ténylegesen áthalad a vonalon. A határon kívül, a fordulósávban, tolatáskor és a minimális sebesség alatt nem kapcsol; a lefedettséget ebben a módban nem nézi.
 - **Határ importálása a földhivatali térképről (OENY / HRSZ)** – a Határ ablakban a „HRSZ (OENY)” gombbal a traktor helye körüli földrészletek (helyrajzi számok) betölthetők, és a kiválasztottakból tábla határ lesz; a szomszédos parcellák egy határrá olvadnak össze. Az OENY korábbi letöltési módját a szerver letiltotta, ezért a program most a traktor alatti parcellától indulva a szomszédokat kérdezi le, amíg a keresési méret felén belül van, majd a kimaradt lyukak közepét is. A parcellák már keresés közben megjelennek a térképen, és ki is jelölhetők, a háttérben halványan az OENY ortofotó látszik. Az OENY a határt kb. 2 m-rel kitolva adja vissza; a program ezt visszahúzza, így a határ néhány cm-re egyezik a földhivatali adattal. Sok keresés után az OENY egy percre korlátozhatja a lekérdezéseket – ilyenkor a program kiírja, és magától kivárja.
+- **AgIO ISOBUS – új CAN adapterek és állapotjelző** – az ISOBUS fülön új adapterek: CandleLight, Kvaser, Proemion (CANlink Wi-Fi) és CANsub. A Proemion és a CANsub hálózaton csatlakozik, ezeknél a csatornalista helyén egy **Cím** (Address) mező van: IP-cím vagy hostnév, Proemionnál opcionálisan `:port`, CANsubnál `@csatorna` (1–4). Az AgIO főablakában a Machine gomb alá ISOBUS gomb került „TC” felirattal: zöld, amíg az AOG-TaskController fut, piros, ha az ISOBUS be van kapcsolva, de a TC nem fut. Rákoppintva megnyílik az ISOBUS ablak. Az új adapterekhez olyan AOG-TaskController kell, amelyik már ismeri őket.
+- **ISOBUS – a tábla mérete a Task Controllernek** – az AgOpenGPS elküldi a TC-nek a megnyitott tábla méretét (külső határ mínusz a belső határok), hogy a gazdálkodási program a feladatot a táblához tudja kötni. A használatához olyan AOG-TaskController kell, amelyik már feldolgozza. *Köszönet: Sujan Dumaru, #1265.*
+- **GPS_Out 1.2.5** – az RMC és VTG mondatban kitölti az NMEA módjelzőt, a koordinátákat 8 tizedessel küldi, szimulációban pedig az AgOpenGPS sebességét használja. *Köszönet: Richard Klasens és SK21, #1254.*
+- **`$PASHR` mondat** – az AgIO beolvassa belőle az irányt és a dőlést (pl. Trimble, Hemisphere vevők). *Köszönet: aortner, #1222.*
+- **Licenc** – a programmal szállított licencszöveg GPLv3 helyett Apache 2.0, a hivatalos AgOpenGPS-szel egyezően (#1238).
+- **Hibakereső értékek elrejtése** – a Beállítások > Megjelenítés alatt a „Debug Values” gombbal elrejthető a GPS-lépés távolsága (bal felül), az irányszög (jobb felül) és a rács léptéke (bal alul, „x5”). Alapból látszanak, ahogy eddig. *Köszönet: Richard Klasens, #1230.*
 - **Magyar fordítások** – az Easy Drive szövegei, az új beállítások, a kormányzás varázsló és a telepítő magyarul is elérhető.
 
 ## Javítások
@@ -53,6 +59,15 @@
 - **NTRIP kapcsolat** – az ügyfél már nem fogadja el csendben az elutasított kapcsolatot: ellenőrzi a caster válaszát, felismeri azt a casztert, amely „200 OK"-t küld de RTCM adat nélkül lezár, újraoldja a caster nevét (dinamikus DNS), és látható hibaüzenetet ad. *Köszönet: aortner, #1219.*
 - **NTRIP – késleltetett adatfolyamú mountpointok (pl. Centipede NEAR / legközelebbi bázis)** – a figyelő (watchdog) most már akkor is nullázódik, amikor a caster elfogadja a kapcsolatot, így az a mountpoint, amely csak a GGA után kezd RTCM adatot küldeni, nem esik végtelen újracsatlakozási körbe. *Köszönet: aortner.*
 - **NTRIP internet nélkül** – a caster nevének feloldása (DNS) a háttérben fut. Internet nélkül eddig az újracsatlakozási kísérletek néhány másodpercre megakaszthatták az AgIO-t, és vele az összes modulkommunikációt – erre az időre az automata kormányzás is leállt.
+- **Pontok kijelölése nagyított nézetben** – a határ-, rács- és művelőút-szerkesztőben nagyításkor a kattintás rossz helyre került. *Köszönet: MST6170, #1244.*
+- **Automata nyomválasztás** – kanyarban és párhuzamos nyomoknál már nem választ rossz nyomot; az eszköz eltolását és a nyom eltolását is figyelembe veszi. *Köszönet: Richard Klasens, #1253.*
+- **Vezetővonal a kormányzás kikapcsolása után** – az AB vonal és a görbe azonnal újraszámolódik; eddig az előző nyomon ragadhatott. *Köszönet: Richard Klasens.*
+- **Automatikus mentés hibája** – ha a mentés nem sikerül, a vezetővonal frissítése már nem áll le, és a napló megmutatja, melyik lépés hibázott. *Köszönet: Richard Klasens.*
+- **Hibás jármű- és eszközprofil** – a napló megmutatja, miért nem tölthető be a profil. *Köszönet: Richard Klasens, #1229.*
+- **ISOXML import** – a tábla belső határai (kihagyott területek) importáláskor megmaradnak. *Köszönet: Claniel, #1267.*
+- **ISOBUS sebesség** – az AgOpenGPS az aktuális sebességet másodpercenként akkor is újraküldi a TC-nek, ha nem változik, így egy elveszett csomag vagy a TC újraindítása után is helyes marad. *Köszönet: Sujan Dumaru, #1261.*
+- **AgIO – UDP fogadás** – az egyszerre érkező UDP-csomagok már nem keveredhetnek össze, és egyetlen fogadási hiba után sem áll le a fogadás. *Köszönet: Sujan Dumaru, #1262.*
+- **Új tábla létező névvel** – az Új tábla és a KML-ből ablak most már a feladat megnyitása előtt ellenőrzi, hogy foglalt-e a név. Eddig a „már létezik” üzenet után a meglévő tábla határa és vonalai elveszhettek vagy felülíródhattak. *Köszönet: Sujan Dumaru, #1265.*
 - **Hamis „Field Origin" távolság-figyelmeztetés** a tábla bezárása után. *Köszönet: Richard Klasens.*
 - **ISOBUS nyomok PGN U-kanyarnál** – bekapcsolt U-kanyarnál a PGN már a forduló indításakor a következő nyom számát küldte, miközben a munkaeszköz még az aktuális nyomon dolgozott. Most a forduló végéig az aktuális nyomot küldi, és csak utána vált a következőre. Megszakított fordulónál az eredeti nyom marad.
 - **Régi (v5) táblák AB- és görbe vonalai** – a v5 a vonalakat az `ABLines.txt` és `CurveLines.txt` fájlban tárolta. A 6.3/6.4 még átalakította ezeket, a későbbi verziók azonban nem, így egy v5-ös tábla vonalak nélkül nyílt meg. Indításkor (a profilok automatikus átalakítása után) a program most minden ilyen táblát átalakít `TrackLines.txt`-re, és a tábla megnyitásakor is. A régi fájlok megmaradnak.
@@ -74,10 +89,11 @@
 ## Ismert korlátok
 - A spirál forduló, a lefedettség-alapú automatikus kihagyás és az eltolás-alapú fordulóvonal **még nem járt éles terepen**, csak szimulátorban lett kipróbálva. Kérjük, jelezd a tapasztalatokat.
 - A „megművelt nyomok" jelölései csak a memóriában élnek; újraindítás után a festett terület alapján épülnek újra.
+- A hivatalos fejlesztői ág új NTRIP-kliense (#1246, #1255) szándékosan **nincs benne**, a régi, javított NTRIP maradt.
 - Az Irány beállításoknál nincs külön VTG választógomb, ehhez a profilban kell VTG-re állítani a forrást.
 
 ## Köszönet
-Marek (#1221), aortner (#1219), Richard Klasens, valamint a Weblate fordítók és az AgOpenGPS közösség.
+Marek (#1221), aortner (#1219, #1222), Richard Klasens, Sujan Dumaru (#1261, #1262, #1265), MST6170 (#1244), Claniel (#1267), SK21, valamint a Weblate fordítók és az AgOpenGPS közösség.
 
 </details>
 
@@ -109,6 +125,12 @@ Marek (#1221), aortner (#1219), Richard Klasens, valamint a Weblate fordítók �
 - **Tree planting mode** – a new "Tree Planting" item in the Field Tools menu. From a chosen AB line it builds a grid of parallel lines at the given spacing (4.8 m by default) with the given number of lines per side, clipped to the field boundary. The eye button shows or hides it. When on, the map shows a target circle on the nearest line and a line pointing to it from the implement, and a vertical lightbar on the left edge shows how far the next line is along the travel direction (5 cm per LED, the distance is always shown as a number): green ▲ = still ahead, orange ▼ = passed. The "Forward / Back Shift" buttons move the grid along the travel direction (same step as the side shift), and the snap button puts the nearest line exactly on the implement to zero the tree positions. With "Angle Output" on, the distance is sent to the module as the steer angle (PGN). The settings and the shift are stored in the tool profile. Built lines show up straight away and come back by themselves when the field is reopened.
 - **Tree planting – section control at the lines** – can be turned on in the Tree Planting window: auto sections turn on once at every line for a short time (e.g. a planter or marker). The on length is set in seconds or meters, switchable. The relay turns on ahead of the line by the usual look ahead time, and the map is painted where the implement actually crosses the line. It stays off outside the boundary, in the headland, when reversing and below the minimum speed; coverage is ignored in this mode.
 - **Boundary import from the Hungarian cadastral map (OENY / HRSZ)** – the "HRSZ (OENY)" button in the Boundary window loads the land parcels around the tractor, and the selected ones become the field boundary; neighbouring parcels are merged into one boundary. OENY has disabled its old download service, so the program now starts from the parcel under the tractor and asks for its neighbours while they are within half the search size, then also aims at any gap left uncovered. Parcels appear on the map while the search runs and can be selected right away, with the OENY orthophoto faded in the background. OENY returns each border pushed out by about 2 m; the program pulls it back, so the boundary matches the cadastral data to a few cm. After many searches OENY may throttle requests for a minute – the program says so and waits it out.
+- **AgIO ISOBUS – more CAN adapters and a status button** – the ISOBUS tab offers CandleLight, Kvaser, Proemion (CANlink Wi-Fi) and CANsub. Proemion and CANsub connect over the network, so for them the channel list is replaced by an **Address** field: IP address or host name, with an optional `:port` for Proemion or `@channel` (1–4) for CANsub. The AgIO main window has an ISOBUS button with a "TC" label under the Machine button: green while AOG-TaskController runs, red when ISOBUS is on but the TC is not running. Tapping it opens the ISOBUS form. The new adapters need an AOG-TaskController build that knows them.
+- **ISOBUS – field size for the Task Controller** – AgOpenGPS sends the size of the open field (outer boundary minus the inner ones) to the TC, so farm software can match a task to its field. It needs an AOG-TaskController build that uses it. *Thanks: Sujan Dumaru, #1265.*
+- **GPS_Out 1.2.5** – fills in the NMEA mode indicator in RMC and VTG, sends coordinates with 8 decimals and uses the speed of AgOpenGPS in simulation. *Thanks: Richard Klasens and SK21, #1254.*
+- **`$PASHR` sentence** – AgIO reads heading and roll from it (e.g. Trimble and Hemisphere receivers). *Thanks: aortner, #1222.*
+- **License** – the license text shipped with the program is Apache 2.0 instead of GPLv3, the same as in the official AgOpenGPS (#1238).
+- **Hide the debug values** – the "Debug Values" button in Settings > Display hides the GPS step distance (top left), the heading (top right) and the grid scale (bottom left, "x5"). They are shown by default, as before. *Thanks: Richard Klasens, #1230.*
 - **Hungarian translations** – the Easy Drive texts, the new settings, the Steer Wizard and the installer.
 
 ## Fixes
@@ -117,6 +139,15 @@ Marek (#1221), aortner (#1219), Richard Klasens, valamint a Weblate fordítók �
 - **NTRIP connection** – the client no longer silently accepts a rejected connection: it checks the caster's response, detects casters that answer "200 OK" but close without RTCM data, re-resolves the caster name (dynamic DNS) and shows a visible error message. *Thanks: aortner, #1219.*
 - **NTRIP – delayed-stream mount points (e.g. Centipede NEAR / nearest base)** – the watchdog is now reset when the caster accepts the connection, so a mount point that only starts sending RTCM after it gets a GGA no longer falls into an endless reconnect loop. *Thanks: aortner.*
 - **NTRIP without internet** – the caster name (DNS) is now looked up in the background. Without internet, reconnect attempts could freeze AgIO for a few seconds, and with it all module communication – autosteer stopped for that time.
+- **Selecting points when zoomed in** – in the boundary, grid and tramline editors a click landed in the wrong place when zoomed in. *Thanks: MST6170, #1244.*
+- **Auto track** – it no longer picks the wrong track in corners and on parallel tracks, and takes the tool offset and the nudge into account. *Thanks: Richard Klasens, #1253.*
+- **Guidance line after switching autosteer off** – the AB line and the curve are recalculated at once; before, they could stay on the previous pass. *Thanks: Richard Klasens.*
+- **Failed autosave** – when a save fails, the guidance line no longer stops updating, and the log shows which step failed. *Thanks: Richard Klasens.*
+- **Broken vehicle and tool profiles** – the log shows why a profile could not be loaded. *Thanks: Richard Klasens, #1229.*
+- **ISOXML import** – inner boundaries (areas left out of the field) are kept on import. *Thanks: Claniel, #1267.*
+- **ISOBUS speed** – AgOpenGPS resends the actual speed to the TC once a second even when it does not change, so it stays right after a lost packet or a TC restart. *Thanks: Sujan Dumaru, #1261.*
+- **AgIO – UDP receive** – UDP packets that arrive at the same time can no longer get mixed up, and receiving no longer stops after a single error. *Thanks: Sujan Dumaru, #1262.*
+- **New field with an existing name** – the New field and From KML dialogs now check whether the name is taken before they open the job. Before, the boundary and the lines of the existing field could be lost or overwritten after the "directory exists" message. *Thanks: Sujan Dumaru, #1265.*
 - **False "Field Origin" distance warning** after closing a field. *Thanks: Richard Klasens.*
 - **ISOBUS Tracks PGN during U-turns** – with U-turn enabled, the PGN switched to the next track number as soon as the turn was triggered, while the implement was still working the current pass. It now keeps sending the current pass until the turn completes, then switches to the next one. A cancelled turn keeps the original pass.
 - **AB and curve lines of old (v5) fields** – v5 stored lines in `ABLines.txt` and `CurveLines.txt`. 6.3/6.4 still converted them, but later versions did not, so a v5 field opened without any lines. On startup (after the automatic profile conversion) every such field is now converted to `TrackLines.txt`, and also when the field is opened. The old files are kept.
@@ -136,11 +167,12 @@ Marek (#1221), aortner (#1219), Richard Klasens, valamint a Weblate fordítók �
 - **U-turn settings:** after upgrading every tool starts with the current (shared) U-turn values, so nothing changes. After that they can be set per tool.
 
 ## Known limitations
+- The new NTRIP client of the official develop branch (#1246, #1255) is **left out** on purpose; the old, fixed NTRIP client stays.
 - The spiral turn, the coverage based auto-skip and the offset based turn line have **not been through real field trials**, only the simulator. Please report your experience.
 - The "worked tracks" marks live in memory only; after a restart they are rebuilt from the painted area.
 - There is no VTG radio button in the Heading settings; to use VTG the source has to be set in the profile.
 
 ## Credits
-Marek (#1221), aortner (#1219), Richard Klasens, plus the Weblate translators and the AgOpenGPS community.
+Marek (#1221), aortner (#1219, #1222), Richard Klasens, Sujan Dumaru (#1261, #1262, #1265), MST6170 (#1244), Claniel (#1267), SK21, plus the Weblate translators and the AgOpenGPS community.
 
 </details>

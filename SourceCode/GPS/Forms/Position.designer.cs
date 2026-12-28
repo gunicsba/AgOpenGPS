@@ -858,17 +858,17 @@ namespace AgOpenGPS
             else
             {
                 //auto track routine
-                if (trk.isAutoTrack && !isBtnAutoSteerOn && trk.autoTrack3SecTimer >= 1)
+                if (trk.isAutoTrack && !isBtnAutoSteerOn)
                 {
-                    trk.autoTrack3SecTimer = 0;
                     int lastIndex = trk.idx;
-                    trk.idx = trk.FindClosestRefTrack(steerAxlePos);
+                    trk.idx = trk.UpdateAutoTrack(pivotAxlePos, isReverse, avgSpeed);
                     if (lastIndex != trk.idx)
                     {
                         curve.isCurveValid = false;
                         ABLine.isABValid = false;
                     }
                 }
+                else trk.isAutoTrackHoldingPass = false;
 
                 //like normal
                 if (trk.gArr != null && trk.gArr.Count > 0 && trk.idx >= 0 && trk.idx < trk.gArr.Count)
@@ -891,8 +891,10 @@ namespace AgOpenGPS
             //if the whole path driving driving process is green
             if (recPath.isDrivingRecordedPath) recPath.UpdatePosition();
 
-            // Outside the free drive check, listeners need the track context in both modes
+            // Outside the free drive check, listeners need the track context and field size in both modes
             isobus.SendGuidanceTrackContext();
+            // The stored area can be out of date once the last boundary is gone
+            if (isJobStarted) isobus.SetFieldArea(bnd.bndList.Count > 0 ? (int)fd.areaBoundaryOuterLessInner : 0);
 
             // Tree planting mode: override steer angle with tramline distance (only when angle output is ON)
             if (isTreePlantModeOn && isTreePlantAngleOutputOn && ABLine.treePlantLines.Count > 0)
