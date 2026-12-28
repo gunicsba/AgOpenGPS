@@ -14,6 +14,12 @@ namespace AgOpenGPS
         //access to the main GPS form and all its variables
         private readonly FormGPS mf;
 
+        //Easy Drive: one large button, first A then B, and the line is there
+        private readonly bool isEasyDriveAB;
+        //metres from A before B can be pressed, a double tap would give a line in a random direction
+        private const double EasyDriveMinLength = 1.0;
+        private static readonly System.Drawing.Color easyDriveBColor = System.Drawing.Color.FromArgb(220, 125, 25);
+
         private double aveLineHeading;
 
         private vec2 ptAa = new vec2();
@@ -24,9 +30,10 @@ namespace AgOpenGPS
         //used throughout to acces the master Track list
         private int idx;
 
-        public FormQuickAB(Form _mf)
+        public FormQuickAB(Form _mf, bool isEasyDrive = false)
         {
             mf = _mf as FormGPS;
+            isEasyDriveAB = isEasyDrive;
             InitializeComponent();
 
             //translate all the controls
@@ -54,6 +61,7 @@ namespace AgOpenGPS
             panelAPlus.Visible = false;
 
             this.Size = new System.Drawing.Size(270, 360);
+            if (isEasyDriveAB) SetEasyDriveLayout();
 
             Location = Properties.Settings.Default.setWindow_QuickABLocation;
 
@@ -65,6 +73,36 @@ namespace AgOpenGPS
                 Top = 0;
                 Left = 0;
             }
+        }
+
+        private void SetEasyDriveLayout()
+        {
+            this.Text = "Easy Drive - AB";
+            panelChoose.Visible = false;
+            panelABLine.Visible = true;
+            panelABLine.Bounds = new System.Drawing.Rectangle(0, 0, ClientSize.Width, ClientSize.Height);
+
+            labelABLine.Visible = false;
+            btnRefSideAB.Visible = false;
+            btnEnter_AB.Visible = false;
+
+            int cancelHeight = btnCancel_ABLine.Height;
+            var large = new System.Drawing.Rectangle(8, 8, ClientSize.Width - 16, ClientSize.Height - cancelHeight - 24);
+            btnCancel_ABLine.Location = new System.Drawing.Point((ClientSize.Width - btnCancel_ABLine.Width) / 2, large.Bottom + 8);
+
+            SetEasyDriveButton(btnALine, "A", System.Drawing.Color.FromArgb(35, 105, 190), large);
+            SetEasyDriveButton(btnBLine, "B", System.Drawing.Color.Silver, large);
+            btnBLine.Visible = false;
+        }
+
+        private static void SetEasyDriveButton(Button button, string text, System.Drawing.Color color, System.Drawing.Rectangle bounds)
+        {
+            button.Bounds = bounds;
+            button.Image = null;
+            button.Text = text;
+            button.Font = new System.Drawing.Font("Tahoma", 76F, System.Drawing.FontStyle.Bold);
+            button.BackColor = color;
+            button.ForeColor = System.Drawing.Color.White;
         }
 
         private void FormQuickAB_FormClosing(object sender, FormClosingEventArgs e)
@@ -292,6 +330,12 @@ namespace AgOpenGPS
 
             btnBLine.Enabled = true;
             btnALine.Enabled = false;
+            if (isEasyDriveAB)
+            {
+                btnBLine.Enabled = false;
+                btnALine.Visible = false;
+                btnBLine.Visible = true;
+            }
             mf.Activate();
         }
 
@@ -311,6 +355,18 @@ namespace AgOpenGPS
 
             mf.ABLine.desLineEndB.easting = mf.ABLine.desPtA.easting + (Math.Sin(mf.ABLine.desHeading) * 1000);
             mf.ABLine.desLineEndB.northing = mf.ABLine.desPtA.northing + (Math.Cos(mf.ABLine.desHeading) * 1000);
+
+            if (isEasyDriveAB)
+            {
+                //the line is complete, no questions about side and name
+                btnEnter_AB_Click(sender, e);
+                btnAdd_Click(sender, e);
+
+                //use the new line at once, not the one auto track would choose
+                mf.trk.isAutoTrack = false;
+                mf.btnAutoTrack.Image = Properties.Resources.AutoTrackOff;
+                mf.ABLine.isABValid = false;
+            }
             mf.Activate();
         }
 
@@ -368,6 +424,12 @@ namespace AgOpenGPS
 
             mf.ABLine.desLineEndB.easting = mf.ABLine.desPtA.easting + (Math.Sin(mf.ABLine.desHeading) * 1000);
             mf.ABLine.desLineEndB.northing = mf.ABLine.desPtA.northing + (Math.Cos(mf.ABLine.desHeading) * 1000);
+
+            if (isEasyDriveAB && !btnBLine.Enabled && glm.Distance(mf.ABLine.desPtA, mf.ABLine.desPtB) >= EasyDriveMinLength)
+            {
+                btnBLine.BackColor = easyDriveBColor;
+                btnBLine.Enabled = true;
+            }
         }
 
         #region A Plus

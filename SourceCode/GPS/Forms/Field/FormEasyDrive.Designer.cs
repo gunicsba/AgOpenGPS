@@ -22,6 +22,7 @@ namespace AgOpenGPS
             this.lblPivot = new System.Windows.Forms.Label();
             this.nudWidth = new AgOpenGPS.NudlessNumericUpDown();
             this.nudPivotDistance = new AgOpenGPS.NudlessNumericUpDown();
+            this.chkTrailing = new System.Windows.Forms.CheckBox();
             this.btnStart = new System.Windows.Forms.Button();
             this.btnCancel = new System.Windows.Forms.Button();
             this.lblUnitWidth = new System.Windows.Forms.Label();
@@ -110,6 +111,15 @@ namespace AgOpenGPS
             this.lblUnitPivot.Text = "m";
             this.lblUnitPivot.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             //
+            // chkTrailing
+            //
+            this.chkTrailing.Font = new System.Drawing.Font("Tahoma", 15F, System.Drawing.FontStyle.Bold);
+            this.chkTrailing.Location = new System.Drawing.Point(20, 330);
+            this.chkTrailing.Name = "chkTrailing";
+            this.chkTrailing.Size = new System.Drawing.Size(360, 45);
+            this.chkTrailing.TabIndex = 4;
+            this.chkTrailing.Text = "Trailing implement";
+            //
             // btnStart
             //
             this.btnStart.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(200)))), ((int)(((byte)(230)))), ((int)(((byte)(201)))));
@@ -119,7 +129,7 @@ namespace AgOpenGPS
             this.btnStart.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnStart.Font = new System.Drawing.Font("Tahoma", 20F, System.Drawing.FontStyle.Bold);
             this.btnStart.Image = global::AgOpenGPS.Properties.Resources.OK64;
-            this.btnStart.Location = new System.Drawing.Point(20, 350);
+            this.btnStart.Location = new System.Drawing.Point(20, 385);
             this.btnStart.Name = "btnStart";
             this.btnStart.Size = new System.Drawing.Size(170, 80);
             this.btnStart.TabIndex = 2;
@@ -138,7 +148,7 @@ namespace AgOpenGPS
             this.btnCancel.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnCancel.Font = new System.Drawing.Font("Tahoma", 20F, System.Drawing.FontStyle.Bold);
             this.btnCancel.Image = global::AgOpenGPS.Properties.Resources.Cancel64;
-            this.btnCancel.Location = new System.Drawing.Point(210, 350);
+            this.btnCancel.Location = new System.Drawing.Point(210, 385);
             this.btnCancel.Name = "btnCancel";
             this.btnCancel.Size = new System.Drawing.Size(170, 80);
             this.btnCancel.TabIndex = 3;
@@ -152,7 +162,7 @@ namespace AgOpenGPS
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.None;
             this.BackColor = System.Drawing.Color.Gainsboro;
             this.CancelButton = this.btnCancel;
-            this.ClientSize = new System.Drawing.Size(400, 450);
+            this.ClientSize = new System.Drawing.Size(400, 485);
             this.ControlBox = false;
             this.Controls.Add(this.lblInfo);
             this.Controls.Add(this.lblWidth);
@@ -161,6 +171,7 @@ namespace AgOpenGPS
             this.Controls.Add(this.lblPivot);
             this.Controls.Add(this.nudPivotDistance);
             this.Controls.Add(this.lblUnitPivot);
+            this.Controls.Add(this.chkTrailing);
             this.Controls.Add(this.btnStart);
             this.Controls.Add(this.btnCancel);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedToolWindow;
@@ -182,6 +193,7 @@ namespace AgOpenGPS
         private System.Windows.Forms.Label lblInfo;
         private System.Windows.Forms.Label lblWidth;
         private System.Windows.Forms.Label lblPivot;
+        private System.Windows.Forms.CheckBox chkTrailing;
         private AgOpenGPS.NudlessNumericUpDown nudWidth;
         private AgOpenGPS.NudlessNumericUpDown nudPivotDistance;
         private System.Windows.Forms.Button btnStart;
