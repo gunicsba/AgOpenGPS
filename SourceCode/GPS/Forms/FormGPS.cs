@@ -963,6 +963,7 @@ namespace AgOpenGPS
 
         private void FinishShutdown(int choice)
         {
+            StopSteerLog();
             SaveFormGPSWindowSettings();
 
             double minutesSinceStart = ((DateTime.Now - Process.GetCurrentProcess().StartTime).TotalSeconds) / 60;

@@ -1,0 +1,44 @@
+# Steer log
+
+Turn on in Settings > Display, "Steer Log" (LOG button). Off by default. Every start makes two files in the `Logs` folder of the AgOpenGPS documents folder:
+
+- `Steer_<date>_<time>_cycles.csv`: one line for every GPS cycle
+- `Steer_<date>_<time>_settings.csv`: all settings at the start, then every change
+
+Comma separated, decimal point, UTF-8. `time_utc` and `t_s` (seconds since the start) are the same clock in both files. An empty value means it was not there, for example no IMU or no line. About 15 MB in an hour at 10 Hz; old files are not deleted.
+
+The files are written by a thread of their own and flushed about every second. If the disk is too slow, lines are dropped and counted instead of holding up the steering. The count is in the event log.
+
+## Settings file
+
+`what` is `start` or `change`. Groups: `Vehicle`, `Tool` and `Program` are all fields of the settings classes, `Profile` is the loaded profile, `Live` is what guidance and the steer module use at this moment (a slider works at once, the setting follows when it is saved). Changes are looked for every half second.
+
+Never written: the AgShare key and the place of the simulator. The cycles have only local coordinates in metres, no latitude and longitude. The name of the last field is in the settings.
+
+## Cycle file
+
+| Column | Meaning |
+| --- | --- |
+| `cycle_ms` | whole cycle with drawing, as measured, not smoothed and not limited |
+| `guidance_ms` | line and steer angle calculation |
+| `until_sent_ms` | from the start of the cycle until the steer command was sent |
+| `log_ms` | what the log itself took in the cycle before, not part of `cycle_ms` |
+| `gps_interval_ms` | since the cycle before |
+| `fix_e`, `fix_n` | position as it came, before the roll correction, metres |
+| `altitude`, `fix_quality`, `satellites`, `hdop`, `age_s` | from the receiver |
+| `speed_kmh`, `avg_speed_kmh` | |
+| `gps_heading`, `imu_heading`, `imu_offset`, `heading` | degrees, `heading` is the one that is used |
+| `roll`, `pitch`, `yaw_rate`, `roll_shift_m` | `roll` after zero and filter |
+| `reverse` | 1 is yes, as in all yes/no columns |
+| `pivot_*`, `steer_*`, `tank_*`, `tool_*` | rear axle, front axle, tank and tool, metres and degrees |
+| `steer_on`, `steer_switch`, `work_switch` | the switches are the state of the input |
+| `free_drive`, `uturn`, `contour`, `stanley` | what is active |
+| `track`, `track_mode`, `path`, `same_way` | selected track, its `TrackMode`, how many passes away, driving in its direction |
+| `distance_mm`, `heading_error` | from the line, as guidance calculated it |
+| `look_ahead_m`, `goal_e`, `goal_n`, `radius_m` | Pure Pursuit only |
+| `integral_m` | |
+| `angle_wanted`, `angle_sent` | degrees, they differ in the dead zone |
+| `status_sent`, `dead_zone` | |
+| `angle_actual`, `pwm`, `sensor` | from the steer module |
+
+Cycles that end early (first fixes, no heading yet) have no line.

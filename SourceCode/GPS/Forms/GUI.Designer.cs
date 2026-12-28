@@ -560,6 +560,7 @@ namespace AgOpenGPS
 
             isHeadlandDistanceOn = Settings.Default.isHeadlandDistanceOn;
             isPassNumbersOn = Settings.Default.setDisplay_isPassNumbersOn;
+            isSteerLogOn = Settings.Default.setDisplay_isSteerLogOn;
 
             panelNavigation.Location = new System.Drawing.Point(90, 100);
             panelDrag.Location = new System.Drawing.Point(87, 268);

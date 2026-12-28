@@ -167,6 +167,9 @@ namespace AgOpenGPS
             swFrame.Reset();
             swFrame.Start();
 
+            //as it came, the roll correction changes it
+            steerLogFix = new vec2(pn.fix.easting, pn.fix.northing);
+
             //get Hz from timeslice
             nowHz = 1 / timeSliceOfLastFix;
             if (nowHz > 70) nowHz = 70;
@@ -848,6 +851,8 @@ namespace AgOpenGPS
 
             #region AutoSteer
 
+            steerLogGuidanceFrom = swFrame.ElapsedTicks;
+
             //preset the values
             guidanceLineDistanceOff = 32000;
 
@@ -885,6 +890,8 @@ namespace AgOpenGPS
                     }
                 }
             }
+
+            steerLogGuidanceTo = swFrame.ElapsedTicks;
 
             // autosteer at full speed of updates
 
@@ -1065,6 +1072,7 @@ namespace AgOpenGPS
 
             //out serial to autosteer module  //indivdual classes load the distance and heading deltas 
             SendPgnToLoop(p_254.pgn);
+            steerLogSent = swFrame.ElapsedTicks;
 
             //for average cross track error
             if (guidanceLineDistanceOff < 29000)
@@ -1213,6 +1221,8 @@ namespace AgOpenGPS
 
             //stop the timer and calc how long it took to do calcs and draw
             frameTimeRough = (double)(swFrame.ElapsedTicks * 1000) / (double)System.Diagnostics.Stopwatch.Frequency;
+
+            LogSteerCycle(frameTimeRough);
 
             if (frameTimeRough > 80) frameTimeRough = 80;
             frameTime = frameTime * 0.90 + frameTimeRough * 0.1;

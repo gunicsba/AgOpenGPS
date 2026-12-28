@@ -450,7 +450,9 @@ namespace AgOpenGPS
             this.chkboxDebug = new System.Windows.Forms.CheckBox();
             this.lblHeadlandDist = new System.Windows.Forms.Label();
             this.chkboxHeadlandDist = new System.Windows.Forms.CheckBox();
+            this.chkboxSteerLog = new System.Windows.Forms.CheckBox();
             this.chkboxPassNumbers = new System.Windows.Forms.CheckBox();
+            this.lblSteerLog = new System.Windows.Forms.Label();
             this.lblPassNumbers = new System.Windows.Forms.Label();
             this.labelLineSmoothOnOff = new System.Windows.Forms.Label();
             this.labelSectionLinesOnOff = new System.Windows.Forms.Label();
@@ -7953,6 +7955,8 @@ namespace AgOpenGPS
             this.tabDisplay.Controls.Add(this.chkboxDebug);
             this.tabDisplay.Controls.Add(this.lblHeadlandDist);
             this.tabDisplay.Controls.Add(this.chkboxHeadlandDist);
+            this.tabDisplay.Controls.Add(this.lblSteerLog);
+            this.tabDisplay.Controls.Add(this.chkboxSteerLog);
             this.tabDisplay.Controls.Add(this.lblPassNumbers);
             this.tabDisplay.Controls.Add(this.chkboxPassNumbers);
             this.tabDisplay.Controls.Add(this.labelLineSmoothOnOff);
@@ -8036,6 +8040,37 @@ namespace AgOpenGPS
             this.lblHeadlandDist.TabIndex = 541;
             this.lblHeadlandDist.Text = "Headland Dist.";
             this.lblHeadlandDist.TextAlign = System.Drawing.ContentAlignment.TopCenter;
+            // 
+            // lblSteerLog
+            // 
+            this.lblSteerLog.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
+            this.lblSteerLog.BackColor = System.Drawing.Color.Transparent;
+            this.lblSteerLog.ForeColor = System.Drawing.Color.Black;
+            this.lblSteerLog.Location = new System.Drawing.Point(735, 354);
+            this.lblSteerLog.Name = "lblSteerLog";
+            this.lblSteerLog.Size = new System.Drawing.Size(100, 16);
+            this.lblSteerLog.TabIndex = 545;
+            this.lblSteerLog.Text = "Steer Log";
+            this.lblSteerLog.TextAlign = System.Drawing.ContentAlignment.TopCenter;
+            // 
+            // chkboxSteerLog
+            // 
+            this.chkboxSteerLog.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
+            this.chkboxSteerLog.Appearance = System.Windows.Forms.Appearance.Button;
+            this.chkboxSteerLog.BackColor = System.Drawing.Color.WhiteSmoke;
+            this.chkboxSteerLog.FlatAppearance.BorderColor = System.Drawing.Color.Black;
+            this.chkboxSteerLog.FlatAppearance.BorderSize = 2;
+            this.chkboxSteerLog.FlatAppearance.CheckedBackColor = System.Drawing.Color.LightGreen;
+            this.chkboxSteerLog.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.chkboxSteerLog.Font = new System.Drawing.Font("Tahoma", 18F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.chkboxSteerLog.ForeColor = System.Drawing.SystemColors.ControlText;
+            this.chkboxSteerLog.Location = new System.Drawing.Point(735, 282);
+            this.chkboxSteerLog.Name = "chkboxSteerLog";
+            this.chkboxSteerLog.Size = new System.Drawing.Size(100, 69);
+            this.chkboxSteerLog.TabIndex = 544;
+            this.chkboxSteerLog.Text = "LOG";
+            this.chkboxSteerLog.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            this.chkboxSteerLog.UseVisualStyleBackColor = false;
             // 
             // lblPassNumbers
             // 
@@ -9333,6 +9368,8 @@ namespace AgOpenGPS
         private System.Windows.Forms.PictureBox HitchLengthBlindBox;
         private System.Windows.Forms.Label lblHeadlandDist;
         private System.Windows.Forms.CheckBox chkboxHeadlandDist;
+        private System.Windows.Forms.CheckBox chkboxSteerLog;
+        private System.Windows.Forms.Label lblSteerLog;
         private System.Windows.Forms.CheckBox chkboxPassNumbers;
         private System.Windows.Forms.Label lblPassNumbers;
         private Forms.Config.ConfigSummaryControl configSummaryControl;
