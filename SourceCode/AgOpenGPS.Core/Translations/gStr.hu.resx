@@ -1959,7 +1959,7 @@ Ne feledje: a CPD, a minimális PWM és az előretekintés kritikus beállítás
     <value>Profilok megnyitása</value>
   </data>
   <data name="gsSteerLog" xml:space="preserve">
-    <value>Kormányzás napló</value>
+    <value>Kormánynapló</value>
   </data>
   <data name="gsTreePlanting" xml:space="preserve">
     <value>Faültetés</value>
