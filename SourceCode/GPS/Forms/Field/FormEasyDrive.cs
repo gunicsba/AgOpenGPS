@@ -8,6 +8,7 @@ namespace AgOpenGPS
     public partial class FormEasyDrive : Form
     {
         private readonly FormGPS mf;
+        private decimal shownWidth, shownPivotDistance;
 
         public FormEasyDrive(FormGPS callingForm)
         {
@@ -17,6 +18,7 @@ namespace AgOpenGPS
             lblInfo.Text = gStr.gsEasyDriveInfo;
             lblWidth.Text = gStr.gsWorkWidth;
             lblPivot.Text = gStr.gsHitchLength;
+            chkTrailing.Text = gStr.gsTrailingImplement;
             btnStart.Text = gStr.gsNext;
             this.Text = "Easy Drive";
         }
@@ -30,11 +32,9 @@ namespace AgOpenGPS
                 nudWidth.DecimalPlaces = 1;
                 nudWidth.Minimum = 0.5m;
                 nudWidth.Maximum = 100m;
-                nudWidth.Value = 6.0m;
                 nudPivotDistance.DecimalPlaces = 2;
                 nudPivotDistance.Minimum = 0m;
                 nudPivotDistance.Maximum = 20m;
-                nudPivotDistance.Value = 1.00m;
             }
             else
             {
@@ -43,15 +43,26 @@ namespace AgOpenGPS
                 nudWidth.DecimalPlaces = 1;
                 nudWidth.Minimum = 1m;
                 nudWidth.Maximum = 330m;
-                nudWidth.Value = 20.0m;
                 nudPivotDistance.DecimalPlaces = 1;
                 nudPivotDistance.Minimum = 0m;
                 nudPivotDistance.Maximum = 66m;
-                nudPivotDistance.Value = 3.3m;
             }
+
+            // Start with the loaded implement
+            double unitsPerMeter = mf.isMetric ? 1 : 1 / 0.3048;
+            SetValue(nudWidth, mf.tool.width * unitsPerMeter);
+            SetValue(nudPivotDistance, Math.Abs(mf.tool.hitchLength) * unitsPerMeter);
+            shownWidth = nudWidth.Value;
+            shownPivotDistance = nudPivotDistance.Value;
+            chkTrailing.Checked = mf.tool.isToolTrailing;
 
             nudWidth.Controls[0].Enabled = false;
             nudPivotDistance.Controls[0].Enabled = false;
+        }
+
+        private static void SetValue(NumericUpDown nud, double value)
+        {
+            nud.Value = Math.Max(nud.Minimum, Math.Min(nud.Maximum, (decimal)value));
         }
 
         private void nudWidth_Click(object sender, EventArgs e)
@@ -66,40 +77,24 @@ namespace AgOpenGPS
 
         private void btnStart_Click(object sender, EventArgs e)
         {
-            double width;
-            double pivotDistance;
+            // Change the loaded implement in memory, and only what was changed here
+            double metersPerUnit = mf.isMetric ? 1 : 0.3048;
 
-            if (mf.isMetric)
+            if (nudWidth.Value != shownWidth) mf.SectionScaleToWidth((double)nudWidth.Value * metersPerUnit);
+
+            if (chkTrailing.Checked != mf.tool.isToolTrailing)
             {
-                width = (double)nudWidth.Value;
-                pivotDistance = (double)nudPivotDistance.Value;
-            }
-            else
-            {
-                // Convert feet to meters for internal use
-                width = (double)nudWidth.Value * 0.3048;
-                pivotDistance = (double)nudPivotDistance.Value * 0.3048;
+                mf.tool.isToolTrailing = chkTrailing.Checked;
+                mf.tool.isToolRearFixed = !chkTrailing.Checked;
+                mf.tool.isToolFrontFixed = false;
+                mf.tool.isToolTBT = false;
             }
 
-            // Configure tool in memory (rigid, 1 section)
-            mf.tool.isSectionsNotZones = true;
-            mf.tool.numOfSections = 1;
-            mf.tool.isToolRearFixed = true;
-            mf.tool.isToolTrailing = false;
-            mf.tool.isToolTBT = false;
-            mf.tool.isToolFrontFixed = false;
-            mf.tool.hitchLength = -pivotDistance;
-            mf.tool.trailingHitchLength = 0;
-            mf.tool.tankTrailingHitchLength = 0;
-            mf.tool.trailingToolToPivotLength = 0;
-            mf.tool.offset = 0;
-            mf.tool.overlap = 0;
+            double pivotDistance = Math.Abs(mf.tool.hitchLength);
+            if (nudPivotDistance.Value != shownPivotDistance) pivotDistance = (double)nudPivotDistance.Value * metersPerUnit;
 
-            // Set single section spanning full width
-            double halfWidth = width / 2.0;
-            mf.section[0].positionLeft = -halfWidth;
-            mf.section[0].positionRight = halfWidth;
-            mf.SectionCalcWidths();
+            // Only a front implement is ahead of the pivot axle
+            mf.tool.hitchLength = mf.tool.isToolFrontFixed ? pivotDistance : -pivotDistance;
 
             // Define local plane at current GPS position
             mf.pn.DefineLocalPlane(mf.AppModel.CurrentLatLon, false);

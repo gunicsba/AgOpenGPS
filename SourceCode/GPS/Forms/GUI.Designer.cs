@@ -108,6 +108,7 @@ namespace AgOpenGPS
                 toolStripDropDownButton1.Enabled = false;
                 toolStripDropDownButton4.Enabled = false;
                 btnJobMenu.Enabled = false;
+                btnEasyDriveQuick.Enabled = false;
                 return;
             }
             else
@@ -118,6 +119,7 @@ namespace AgOpenGPS
                 toolStripDropDownButton4.Enabled = true;
                 //Job/Field button only enabled when GPS position is initialized to prevent opening FormJob with SIM coords while GNSS is still initializing
                 btnJobMenu.Enabled = isGPSPositionInitialized;
+                UpdateEasyDriveButton();
             }
 
             ////////////////////////////////////////////// 10 second ///////////////////////////////////////////////////////
