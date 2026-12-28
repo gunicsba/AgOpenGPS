@@ -1,11 +1,15 @@
 # Steer log
 
-Turn on in Settings > Display, "Steer Log" (LOG button). Off by default. Every start makes two files in the `Logs` folder of the AgOpenGPS documents folder:
+Turn on in Settings > Display, "Steer Log" (LOG button). Off by default. Every field gets its own log, two files in the `Logs` folder of the AgOpenGPS documents folder:
 
-- `Steer_<date>_<time>_cycles.csv`: one line for every GPS cycle
-- `Steer_<date>_<time>_settings.csv`: all settings at the start, then every change
+- `Steer_<field>_<date>_<time>_cycles.csv`: one line for every GPS cycle
+- `Steer_<field>_<date>_<time>_settings.csv`: all settings at the start, then every change
 
-Comma separated, decimal point, UTF-8. `time_utc` and `t_s` (seconds since the start) are the same clock in both files. An empty value means it was not there, for example no IMU or no line. About 15 MB in an hour at 10 Hz; old files are not deleted.
+When the field or the program is closed, or the log is turned off, both go into `Steer_<field>_<date>_<time>.zip`. Without an open field the name has no `<field>`. The csv files are deleted only when the zip is complete. What a crash or a power cut left behind is zipped at the next start.
+
+At the start of the program the oldest `Steer_*.zip` files are deleted while the `Logs` folder is larger than 1 GB. Other files are never deleted. Zipping and deleting are done in the background; when the program closes it waits for them, two minutes at most.
+
+Comma separated, decimal point, UTF-8. `time_utc` and `t_s` (seconds since the start) are the same clock in both files. An empty value means it was not there, for example no IMU or no line. About 15 MB in an hour at 10 Hz before zipping.
 
 The files are written by a thread of their own and flushed about every second. If the disk is too slow, lines are dropped and counted instead of holding up the steering. The count is in the event log.
 

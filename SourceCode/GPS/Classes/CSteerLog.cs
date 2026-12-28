@@ -24,6 +24,8 @@ namespace AgOpenGPS
         /// </summary>
         private static readonly string[] neverLogged = { "ApiKey", "Password", "SimLatitude", "SimLongitude" };
 
+        public const string CyclesEnding = "_cycles.csv", SettingsEnding = "_settings.csv";
+
         private const int mostWaiting = 5000;
 
         private class Line
@@ -132,8 +134,8 @@ namespace AgOpenGPS
             problem = "";
             Lost = 0;
             row.Clear();
-            cyclesFile = Path.Combine(directory, name + "_cycles.csv");
-            settingsFile = Path.Combine(directory, name + "_settings.csv");
+            cyclesFile = Path.Combine(directory, name + CyclesEnding);
+            settingsFile = Path.Combine(directory, name + SettingsEnding);
             waiting = new BlockingCollection<Line>(mostWaiting);
             IsOn = true;
             lastCheck = 0;
@@ -164,13 +166,22 @@ namespace AgOpenGPS
         /// </summary>
         public void Stop()
         {
-            if (!IsOn) return;
+            Finish()?.Join(3000);
+        }
+
+        /// <summary>
+        /// The same without waiting for the disk
+        /// </summary>
+        /// <returns>the files are closed when this thread ends, null when the log is not on</returns>
+        public Thread Finish()
+        {
+            if (!IsOn) return null;
 
             CheckSettings();
             IsOn = false;
             waiting.CompleteAdding();
-            writer.Join(3000);
             clock.Stop();
+            return writer;
         }
 
         #region One cycle, the values in the order of the columns
@@ -291,7 +302,8 @@ namespace AgOpenGPS
             }
             catch (Exception ex)
             {
-                problem = ex.Message;
+                //not when a new log has begun since
+                if (cycles == cyclesFile) problem = ex.Message;
             }
         }
     }

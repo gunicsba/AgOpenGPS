@@ -2,7 +2,8 @@ using AgLibrary.Logging;
 using AgOpenGPS.Properties;
 using System;
 using System.Diagnostics;
-using System.Globalization;
+using System.Threading;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 
 namespace AgOpenGPS
@@ -13,6 +14,11 @@ namespace AgOpenGPS
         public bool isSteerLogOn = false;
 
         private CSteerLog steerLog;
+        private string steerLogName = "";
+        private bool isSteerLogOfField = false;
+
+        //zipping and deleting in the background, one after the other
+        private Task steerLogArchiving = Task.CompletedTask;
 
         //taken in UpdateFixPosition
         private vec2 steerLogFix = new vec2(0, 0);
@@ -86,11 +92,19 @@ namespace AgOpenGPS
             }
 
             if (steerLog == null) MakeSteerLog();
+
+            //a field is opened, it gets a log of its own. JobClose ends it
+            if (steerLog.IsOn && isSteerLogOfField != isJobStarted) StopSteerLog();
+
             if (!steerLog.IsOn)
             {
-                steerLog.Start(RegistrySettings.logsDirectory,
-                    "Steer_" + DateTime.Now.ToString("yyyy-MM-dd_HH-mm-ss", CultureInfo.InvariantCulture),
-                    Application.ProductVersion);
+                //the last one is being zipped
+                if (isShuttingDown) return;
+
+                isSteerLogOfField = isJobStarted;
+                steerLogName = CSteerLogArchive.NewName(RegistrySettings.logsDirectory,
+                    isJobStarted ? currentFieldDirectory : "", DateTime.Now);
+                steerLog.Start(RegistrySettings.logsDirectory, steerLogName, Application.ProductVersion);
                 Log.EventWriter("Steer log started: " + steerLog.CyclesFile);
             }
 
@@ -213,14 +227,57 @@ namespace AgOpenGPS
         }
 
         /// <summary>
-        /// Close the files. Also when the program is closed
+        /// Close the files and zip them in the background. Also when the field or the program is closed
         /// </summary>
         private void StopSteerLog()
         {
             if (steerLog == null || !steerLog.IsOn) return;
 
-            steerLog.Stop();
+            string directory = RegistrySettings.logsDirectory, name = steerLogName;
+            Thread writer = steerLog.Finish();
             Log.EventWriter("Steer log stopped" + (steerLog.Lost > 0 ? ", lines lost: " + steerLog.Lost : ""));
+
+            steerLogArchiving = ArchiveAfter(steerLogArchiving, () =>
+            {
+                writer.Join();
+                return CSteerLogArchive.Zip(directory, name);
+            });
+        }
+
+        /// <summary>
+        /// At the start of the program: zip what a crash left behind, and keep the folder below its largest size
+        /// </summary>
+        private void CleanSteerLogs()
+        {
+            string directory = RegistrySettings.logsDirectory;
+            if (string.IsNullOrEmpty(directory)) return;
+
+            steerLogArchiving = ArchiveAfter(steerLogArchiving, () => CSteerLogArchive.ZipLeftovers(directory));
+            steerLogArchiving = ArchiveAfter(steerLogArchiving, () => CSteerLogArchive.Limit(directory, CSteerLogArchive.MostBytes));
+        }
+
+        //begins and ends on the thread of the form, the event log can only be used there
+        private static async Task ArchiveAfter(Task before, Func<string> work)
+        {
+            await before;
+            string result = await Task.Run(() =>
+            {
+                //the steering goes first
+                Thread.CurrentThread.Priority = ThreadPriority.BelowNormal;
+                try { return work(); }
+                finally { Thread.CurrentThread.Priority = ThreadPriority.Normal; }
+            });
+            if (result != "") Log.EventWriter(result);
+        }
+
+        /// <summary>
+        /// Before the program ends, Windows may be shut down right after it.
+        /// What is not ready in two minutes is done at the next start
+        /// </summary>
+        private async Task FinishSteerLog()
+        {
+            StopSteerLog();
+            await Task.WhenAny(steerLogArchiving, Task.Delay(120000));
         }
     }
 }

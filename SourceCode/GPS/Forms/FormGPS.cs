@@ -437,6 +437,8 @@ namespace AgOpenGPS
             }
             else Log.EventWriter("Terms Already Accepted");
 
+            CleanSteerLogs();
+
             this.MouseWheel += ZoomByMouseWheel;
 
             //The way we subscribe to the System Event to check when Power Mode has changed.
@@ -884,6 +886,8 @@ namespace AgOpenGPS
                     // System Log
                     Log.FileSaveSystemEvents();
 
+                    await FinishSteerLog();
+
                     // STEP 4: Finalizing
                     await Task.Delay(500);
                     savingForm.UpdateStep("Finalize", gStr.gsSaveAllDone, SavingStepState.Done);
@@ -943,6 +947,8 @@ namespace AgOpenGPS
                     // System Log
                     Log.FileSaveSystemEvents();
 
+                    await FinishSteerLog();
+
                     // Finalizing
                     await Task.Delay(500);
                     savingForm.UpdateStep("Finalize", gStr.gsSaveAllDone, SavingStepState.Done);
@@ -963,7 +969,6 @@ namespace AgOpenGPS
 
         private void FinishShutdown(int choice)
         {
-            StopSteerLog();
             SaveFormGPSWindowSettings();
 
             double minutesSinceStart = ((DateTime.Now - Process.GetCurrentProcess().StartTime).TotalSeconds) / 60;
@@ -1242,6 +1247,9 @@ namespace AgOpenGPS
         //close the current job
         public void JobClose()
         {
+            //zipped with the name of this field
+            StopSteerLog();
+
             recPath.resumeState = 0;
             btnResumePath.Image = Properties.Resources.pathResumeStart;
             recPath.currentPositonIndex = 0;
