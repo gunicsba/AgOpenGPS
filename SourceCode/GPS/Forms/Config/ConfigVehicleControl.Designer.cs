@@ -49,6 +49,8 @@
             this.rbtnBrandHNH = new System.Windows.Forms.RadioButton();
             this.panelTractorBrands = new System.Windows.Forms.Panel();
             this.rbtnBrandTJCB = new System.Windows.Forms.RadioButton();
+            this.rbtnBrandTMTZ = new System.Windows.Forms.RadioButton();
+            this.rbtnBrandTZetor = new System.Windows.Forms.RadioButton();
             this.rbtnBrandTAgOpenGPS = new System.Windows.Forms.RadioButton();
             this.rbtnBrandTCase = new System.Windows.Forms.RadioButton();
             this.rbtnBrandTClaas = new System.Windows.Forms.RadioButton();
@@ -403,6 +405,8 @@
             this.panelTractorBrands.AccessibleName = "";
             this.panelTractorBrands.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
             this.panelTractorBrands.Controls.Add(this.rbtnBrandTJCB);
+            this.panelTractorBrands.Controls.Add(this.rbtnBrandTMTZ);
+            this.panelTractorBrands.Controls.Add(this.rbtnBrandTZetor);
             this.panelTractorBrands.Controls.Add(this.rbtnBrandTAgOpenGPS);
             this.panelTractorBrands.Controls.Add(this.rbtnBrandTCase);
             this.panelTractorBrands.Controls.Add(this.rbtnBrandTClaas);
@@ -438,6 +442,40 @@
             this.rbtnBrandTJCB.UseVisualStyleBackColor = true;
             this.rbtnBrandTJCB.CheckedChanged += new System.EventHandler(this.rbtnTractorBrand_CheckedChanged);
             // 
+            // rbtnBrandTMTZ
+            // 
+            this.rbtnBrandTMTZ.Appearance = System.Windows.Forms.Appearance.Button;
+            this.rbtnBrandTMTZ.BackgroundImageLayout = System.Windows.Forms.ImageLayout.None;
+            this.rbtnBrandTMTZ.CheckAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.rbtnBrandTMTZ.FlatAppearance.BorderColor = System.Drawing.Color.Silver;
+            this.rbtnBrandTMTZ.FlatAppearance.CheckedBackColor = System.Drawing.Color.LightGreen;
+            this.rbtnBrandTMTZ.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.rbtnBrandTMTZ.Image = global::AgOpenGPS.ResourcesBrands.BrandImages.BrandMTZ;
+            this.rbtnBrandTMTZ.Location = new System.Drawing.Point(211, 6);
+            this.rbtnBrandTMTZ.Name = "rbtnBrandTMTZ";
+            this.rbtnBrandTMTZ.Size = new System.Drawing.Size(64, 64);
+            this.rbtnBrandTMTZ.TabIndex = 128;
+            this.rbtnBrandTMTZ.Tag = AgOpenGPS.Core.Models.TractorBrand.MTZ;
+            this.rbtnBrandTMTZ.UseVisualStyleBackColor = true;
+            this.rbtnBrandTMTZ.CheckedChanged += new System.EventHandler(this.rbtnTractorBrand_CheckedChanged);
+            // 
+            // rbtnBrandTZetor
+            // 
+            this.rbtnBrandTZetor.Appearance = System.Windows.Forms.Appearance.Button;
+            this.rbtnBrandTZetor.BackgroundImageLayout = System.Windows.Forms.ImageLayout.None;
+            this.rbtnBrandTZetor.CheckAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.rbtnBrandTZetor.FlatAppearance.BorderColor = System.Drawing.Color.Silver;
+            this.rbtnBrandTZetor.FlatAppearance.CheckedBackColor = System.Drawing.Color.LightGreen;
+            this.rbtnBrandTZetor.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.rbtnBrandTZetor.Image = global::AgOpenGPS.ResourcesBrands.BrandImages.BrandZetor;
+            this.rbtnBrandTZetor.Location = new System.Drawing.Point(13, 396);
+            this.rbtnBrandTZetor.Name = "rbtnBrandTZetor";
+            this.rbtnBrandTZetor.Size = new System.Drawing.Size(64, 64);
+            this.rbtnBrandTZetor.TabIndex = 129;
+            this.rbtnBrandTZetor.Tag = AgOpenGPS.Core.Models.TractorBrand.Zetor;
+            this.rbtnBrandTZetor.UseVisualStyleBackColor = true;
+            this.rbtnBrandTZetor.CheckedChanged += new System.EventHandler(this.rbtnTractorBrand_CheckedChanged);
+            // 
             // rbtnBrandTAgOpenGPS
             // 
             this.rbtnBrandTAgOpenGPS.Appearance = System.Windows.Forms.Appearance.Button;
@@ -464,7 +502,7 @@
             this.rbtnBrandTCase.FlatAppearance.BorderColor = System.Drawing.Color.Silver;
             this.rbtnBrandTCase.FlatAppearance.CheckedBackColor = System.Drawing.Color.LightGreen;
             this.rbtnBrandTCase.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.rbtnBrandTCase.Location = new System.Drawing.Point(13, 102);
+            this.rbtnBrandTCase.Location = new System.Drawing.Point(13, 84);
             this.rbtnBrandTCase.Name = "rbtnBrandTCase";
             this.rbtnBrandTCase.Size = new System.Drawing.Size(64, 64);
             this.rbtnBrandTCase.TabIndex = 114;
@@ -481,7 +519,7 @@
             this.rbtnBrandTClaas.FlatAppearance.CheckedBackColor = System.Drawing.Color.LightGreen;
             this.rbtnBrandTClaas.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.rbtnBrandTClaas.Image = global::AgOpenGPS.ResourcesBrands.BrandImages.BrandClaas;
-            this.rbtnBrandTClaas.Location = new System.Drawing.Point(112, 102);
+            this.rbtnBrandTClaas.Location = new System.Drawing.Point(112, 84);
             this.rbtnBrandTClaas.Name = "rbtnBrandTClaas";
             this.rbtnBrandTClaas.Size = new System.Drawing.Size(64, 64);
             this.rbtnBrandTClaas.TabIndex = 115;
@@ -498,7 +536,7 @@
             this.rbtnBrandTDeutz.FlatAppearance.CheckedBackColor = System.Drawing.Color.LightGreen;
             this.rbtnBrandTDeutz.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.rbtnBrandTDeutz.Image = global::AgOpenGPS.ResourcesBrands.BrandImages.BrandDeutz;
-            this.rbtnBrandTDeutz.Location = new System.Drawing.Point(211, 102);
+            this.rbtnBrandTDeutz.Location = new System.Drawing.Point(211, 84);
             this.rbtnBrandTDeutz.Name = "rbtnBrandTDeutz";
             this.rbtnBrandTDeutz.Size = new System.Drawing.Size(64, 64);
             this.rbtnBrandTDeutz.TabIndex = 116;
@@ -515,7 +553,7 @@
             this.rbtnBrandTFendt.FlatAppearance.CheckedBackColor = System.Drawing.Color.LightGreen;
             this.rbtnBrandTFendt.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.rbtnBrandTFendt.Image = global::AgOpenGPS.ResourcesBrands.BrandImages.BrandFendt;
-            this.rbtnBrandTFendt.Location = new System.Drawing.Point(13, 390);
+            this.rbtnBrandTFendt.Location = new System.Drawing.Point(13, 318);
             this.rbtnBrandTFendt.Name = "rbtnBrandTFendt";
             this.rbtnBrandTFendt.Size = new System.Drawing.Size(64, 64);
             this.rbtnBrandTFendt.TabIndex = 117;
@@ -532,7 +570,7 @@
             this.rbtnBrandTJDeere.FlatAppearance.CheckedBackColor = System.Drawing.Color.LightGreen;
             this.rbtnBrandTJDeere.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.rbtnBrandTJDeere.Image = global::AgOpenGPS.ResourcesBrands.BrandImages.BrandJohnDeere;
-            this.rbtnBrandTJDeere.Location = new System.Drawing.Point(211, 294);
+            this.rbtnBrandTJDeere.Location = new System.Drawing.Point(211, 240);
             this.rbtnBrandTJDeere.Name = "rbtnBrandTJDeere";
             this.rbtnBrandTJDeere.Size = new System.Drawing.Size(64, 64);
             this.rbtnBrandTJDeere.TabIndex = 118;
@@ -549,7 +587,7 @@
             this.rbtnBrandTKubota.FlatAppearance.CheckedBackColor = System.Drawing.Color.LightGreen;
             this.rbtnBrandTKubota.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.rbtnBrandTKubota.Image = global::AgOpenGPS.ResourcesBrands.BrandImages.BrandKubota;
-            this.rbtnBrandTKubota.Location = new System.Drawing.Point(211, 390);
+            this.rbtnBrandTKubota.Location = new System.Drawing.Point(211, 318);
             this.rbtnBrandTKubota.Name = "rbtnBrandTKubota";
             this.rbtnBrandTKubota.Size = new System.Drawing.Size(64, 64);
             this.rbtnBrandTKubota.TabIndex = 119;
@@ -566,7 +604,7 @@
             this.rbtnBrandTMassey.FlatAppearance.CheckedBackColor = System.Drawing.Color.LightGreen;
             this.rbtnBrandTMassey.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.rbtnBrandTMassey.Image = global::AgOpenGPS.ResourcesBrands.BrandImages.BrandMassey;
-            this.rbtnBrandTMassey.Location = new System.Drawing.Point(13, 198);
+            this.rbtnBrandTMassey.Location = new System.Drawing.Point(13, 162);
             this.rbtnBrandTMassey.Name = "rbtnBrandTMassey";
             this.rbtnBrandTMassey.Size = new System.Drawing.Size(64, 64);
             this.rbtnBrandTMassey.TabIndex = 120;
@@ -583,7 +621,7 @@
             this.rbtnBrandTNH.FlatAppearance.CheckedBackColor = System.Drawing.Color.LightGreen;
             this.rbtnBrandTNH.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.rbtnBrandTNH.Image = global::AgOpenGPS.ResourcesBrands.BrandImages.BrandNewHolland;
-            this.rbtnBrandTNH.Location = new System.Drawing.Point(112, 198);
+            this.rbtnBrandTNH.Location = new System.Drawing.Point(112, 162);
             this.rbtnBrandTNH.Name = "rbtnBrandTNH";
             this.rbtnBrandTNH.Size = new System.Drawing.Size(64, 64);
             this.rbtnBrandTNH.TabIndex = 121;
@@ -600,7 +638,7 @@
             this.rbtnBrandTSame.FlatAppearance.CheckedBackColor = System.Drawing.Color.LightGreen;
             this.rbtnBrandTSame.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.rbtnBrandTSame.Image = global::AgOpenGPS.ResourcesBrands.BrandImages.BrandSame;
-            this.rbtnBrandTSame.Location = new System.Drawing.Point(211, 198);
+            this.rbtnBrandTSame.Location = new System.Drawing.Point(211, 162);
             this.rbtnBrandTSame.Name = "rbtnBrandTSame";
             this.rbtnBrandTSame.Size = new System.Drawing.Size(64, 64);
             this.rbtnBrandTSame.TabIndex = 122;
@@ -617,7 +655,7 @@
             this.rbtnBrandTSteyr.FlatAppearance.CheckedBackColor = System.Drawing.Color.LightGreen;
             this.rbtnBrandTSteyr.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.rbtnBrandTSteyr.Image = global::AgOpenGPS.ResourcesBrands.BrandImages.BrandSteyr;
-            this.rbtnBrandTSteyr.Location = new System.Drawing.Point(112, 390);
+            this.rbtnBrandTSteyr.Location = new System.Drawing.Point(112, 318);
             this.rbtnBrandTSteyr.Name = "rbtnBrandTSteyr";
             this.rbtnBrandTSteyr.Size = new System.Drawing.Size(64, 64);
             this.rbtnBrandTSteyr.TabIndex = 123;
@@ -634,7 +672,7 @@
             this.rbtnBrandTValtra.FlatAppearance.CheckedBackColor = System.Drawing.Color.LightGreen;
             this.rbtnBrandTValtra.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.rbtnBrandTValtra.Image = global::AgOpenGPS.ResourcesBrands.BrandImages.BrandValtra;
-            this.rbtnBrandTValtra.Location = new System.Drawing.Point(112, 294);
+            this.rbtnBrandTValtra.Location = new System.Drawing.Point(112, 240);
             this.rbtnBrandTValtra.Name = "rbtnBrandTValtra";
             this.rbtnBrandTValtra.Size = new System.Drawing.Size(64, 64);
             this.rbtnBrandTValtra.TabIndex = 125;
@@ -651,7 +689,7 @@
             this.rbtnBrandTUrsus.FlatAppearance.CheckedBackColor = System.Drawing.Color.LightGreen;
             this.rbtnBrandTUrsus.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.rbtnBrandTUrsus.Image = global::AgOpenGPS.ResourcesBrands.BrandImages.BrandUrsus;
-            this.rbtnBrandTUrsus.Location = new System.Drawing.Point(13, 294);
+            this.rbtnBrandTUrsus.Location = new System.Drawing.Point(13, 240);
             this.rbtnBrandTUrsus.Name = "rbtnBrandTUrsus";
             this.rbtnBrandTUrsus.Size = new System.Drawing.Size(64, 64);
             this.rbtnBrandTUrsus.TabIndex = 124;
@@ -797,6 +835,8 @@
         private System.Windows.Forms.RadioButton rbtnBrandHNH;
         private System.Windows.Forms.Panel panelTractorBrands;
         private System.Windows.Forms.RadioButton rbtnBrandTJCB;
+        private System.Windows.Forms.RadioButton rbtnBrandTMTZ;
+        private System.Windows.Forms.RadioButton rbtnBrandTZetor;
         private System.Windows.Forms.RadioButton rbtnBrandTAgOpenGPS;
         private System.Windows.Forms.RadioButton rbtnBrandTCase;
         private System.Windows.Forms.RadioButton rbtnBrandTClaas;
