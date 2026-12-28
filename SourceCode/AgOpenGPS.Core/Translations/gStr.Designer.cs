@@ -5411,6 +5411,15 @@ namespace AgOpenGPS.Core.Translations {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Steer Log.
+        /// </summary>
+        public static string gsSteerLog {
+            get {
+                return ResourceManager.GetString("gsSteerLog", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Tree Planting.
         /// </summary>
         public static string gsTreePlanting {
