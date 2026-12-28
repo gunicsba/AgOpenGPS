@@ -88,6 +88,8 @@ namespace AgOpenGPS
             mf.tool.isToolTrailing = false;
             mf.tool.isToolTBT = false;
             mf.tool.isToolFrontFixed = false;
+            mf.tool.isFrontToo = false;
+            mf.tool.isOffsetOfBoth = false;
             mf.tool.hitchLength = -pivotDistance;
             mf.tool.trailingHitchLength = 0;
             mf.tool.tankTrailingHitchLength = 0;

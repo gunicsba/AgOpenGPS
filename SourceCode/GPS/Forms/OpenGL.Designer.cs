@@ -147,12 +147,13 @@ namespace AgOpenGPS
 
                     GL.LineWidth(2);
 
-                    for (int j = 0; j < triStrip.Count; j++)
+                    List<CPatches> painted = PaintStrips;
+                    for (int j = 0; j < painted.Count; j++)
                     {
                         //every time the section turns off and on is a new patch //check if in frustum or not
                         bool isDraw;
 
-                        int patches = triStrip[j].patchList.Count;
+                        int patches = painted[j].patchList.Count;
 
                         if (patches > 0)
                         {
@@ -164,7 +165,7 @@ namespace AgOpenGPS
                             if (camera.camSetDistance < -5000) mipmap = 16;
 
                             //for every new chunk of patch
-                            foreach (var triList in triStrip[j].patchList)
+                            foreach (var triList in painted[j].patchList)
                             {
                                 //check for even
                                 if (triList.Count % 2 == 0)
@@ -341,6 +342,8 @@ namespace AgOpenGPS
                             }
                         }
                     }
+
+                    DrawFrontFollowUp();
 
                     if (tram.displayMode != 0) tram.DrawTram();
 
@@ -909,6 +912,8 @@ namespace AgOpenGPS
                 }
             }
 
+            DrawFrontInBackBuffer();
+
             //draw 245 green for the tram tracks
 
             if (tool.isDisplayTramControl && tram.displayMode != 0 && (trk.idx > -1))
@@ -1123,6 +1128,16 @@ namespace AgOpenGPS
             for (int j = 0; j < tool.numOfSections; j++)
             {
                 section[j].isTreePulseControlled = false;
+
+                //the front implement works here
+                if (section[j].isBehindFront)
+                {
+                    section[j].isSectionRequiredOn = false;
+                    section[j].sectionOnRequest = false;
+                    section[j].sectionOffRequest = true;
+                    section[j].isMappingOn = false;
+                    continue;
+                }
 
                 //Off or too slow or going backwards
                 if (section[j].sectionBtnState == btnStates.Off || avgSpeed < vehicle.slowSpeedCutoff || section[j].speedPixels < 0)
@@ -1350,6 +1365,8 @@ namespace AgOpenGPS
                     section[j].isMappingOn = ABLine.isTreePlantMappingPulseOn;
             }
 
+            UpdateFrontTool();
+
             //Checks the workswitch or steerSwitch if required
             if (ahrs.isAutoSteerAuto || mc.isRemoteWorkSystemOn)
                 mc.CheckWorkAndSteerSwitch();
@@ -1361,7 +1378,7 @@ namespace AgOpenGPS
             {
                 for (int j = 0; j < tool.numOfSections; j++)
                 {
-                    if (isobus.IsSectionOn(j))
+                    if (isobus.IsSectionOn(j) && !section[j].isBehindFront)
                         section[j].isMappingOn = true;
                     else
                         section[j].isMappingOn = false;
@@ -1563,15 +1580,16 @@ namespace AgOpenGPS
                 //draw patches
                 int count2;
 
-                for (int j = 0; j < triStrip.Count; j++)
+                List<CPatches> painted = PaintStrips;
+                for (int j = 0; j < painted.Count; j++)
                 {
                     //every time the section turns off and on is a new patch
-                    int patchCount = triStrip[j].patchList.Count;
+                    int patchCount = painted[j].patchList.Count;
 
                     if (patchCount > 0)
                     {
                         //for every new chunk of patch
-                        foreach (var triList in triStrip[j].patchList)
+                        foreach (var triList in painted[j].patchList)
                         {
                             //draw the triangle in each triangle strip
                             GL.Begin(PrimitiveType.TriangleStrip);
@@ -3203,7 +3221,7 @@ namespace AgOpenGPS
             }
             else
             {
-                foreach (CPatches patches in triStrip)
+                foreach (CPatches patches in PaintStrips)
                 {
                     //for every new chunk of patch
                     foreach (List<vec3> triList in patches.patchList)

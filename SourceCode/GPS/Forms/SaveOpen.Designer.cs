@@ -737,13 +737,14 @@ namespace AgOpenGPS
             string secPts = "";
             int cntr = 0;
 
-            for (int j = 0; j < triStrip.Count; j++)
+            List<CPatches> painted = PaintStrips;
+            for (int j = 0; j < painted.Count; j++)
             {
-                int patches = triStrip[j].patchList.Count;
+                int patches = painted[j].patchList.Count;
 
                 if (patches > 0)
                 {
-                    foreach (var triList in triStrip[j].patchList)
+                    foreach (var triList in painted[j].patchList)
                     {
                         if (triList.Count > 0)
                         {

@@ -38,8 +38,13 @@ namespace AgOpenGPS
                 rbtnTrailing.Visible = true;
                 rbtnFixedRear.Visible = true;
                 rbtnFront.Visible = true;
+                rbtnFrontRear.Visible = true;
 
-                if (Properties.ToolSettings.Default.setTool_isToolFront)
+                if (IsFrontRear)
+                {
+                    rbtnFrontRear.Checked = true;
+                }
+                else if (Properties.ToolSettings.Default.setTool_isToolFront)
                 {
                     rbtnTBT.Checked = false;
                     rbtnTrailing.Checked = false;
@@ -76,11 +81,14 @@ namespace AgOpenGPS
                 rbtnTrailing.Visible = false;
                 rbtnFixedRear.Visible = false;
                 rbtnFront.Visible = false;
-
+                rbtnFrontRear.Visible = false;
             }
         }
         private void tabTConfig_Leave(object sender, EventArgs e)
         {
+            Properties.ToolSettings.Default.setTool_isFrontToo =
+                rbtnFrontRear.Checked && mf.vehicle.VehicleConfig.Type != VehicleType.Harvester;
+
             if (mf.vehicle.VehicleConfig.Type != VehicleType.Harvester)
             {
                 if (rbtnFront.Checked)
@@ -104,7 +112,7 @@ namespace AgOpenGPS
                     Properties.ToolSettings.Default.setTool_isToolTrailing = true;
                     Properties.ToolSettings.Default.setTool_isToolRearFixed = false;
                 }
-                else if (rbtnFixedRear.Checked)
+                else if (rbtnFixedRear.Checked || rbtnFrontRear.Checked)
                 {
                     Properties.ToolSettings.Default.setTool_isToolFront = false;
                     Properties.ToolSettings.Default.setTool_isToolTBT = false;
@@ -131,6 +139,10 @@ namespace AgOpenGPS
             else if (!Properties.ToolSettings.Default.setTool_isToolFront && mf.tool.hitchLength > 0)
                 mf.tool.hitchLength *= -1;
             Properties.ToolSettings.Default.setVehicle_hitchLength = mf.tool.hitchLength;
+
+            //only when it has to do with a front implement, else nothing changes here
+            mf.tool.LoadFrontTool();
+            if (mf.tool.isFrontToo || mf.tool.isOffsetOfBoth) RefreshFrontWidth();
 
             Properties.VehicleSettings.Default.Save();
             Properties.ToolSettings.Default.Save();
@@ -209,6 +221,7 @@ namespace AgOpenGPS
 
             nudTrailingHitchLength.Value = (int)(Math.Abs(Properties.ToolSettings.Default.setVehicle_toolTrailingHitchLength) * mf.m2InchOrCm);
             nudTankHitch.Value = (int)(Math.Abs(Properties.ToolSettings.Default.setVehicle_tankTrailingHitchLength) * mf.m2InchOrCm);
+            ShowFrontTool();
         }
 
         private void tabTHitch_Leave(object sender, EventArgs e)

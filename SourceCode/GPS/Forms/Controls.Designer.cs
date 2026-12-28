@@ -687,6 +687,7 @@ namespace AgOpenGPS
                     tool.isToolTrailing = Properties.ToolSettings.Default.setTool_isToolTrailing;
                     tool.isToolTBT = Properties.ToolSettings.Default.setTool_isToolTBT;
                     tool.isToolFrontFixed = Properties.ToolSettings.Default.setTool_isToolFront;
+                    tool.LoadFrontTool();
                     tool.offset = Properties.ToolSettings.Default.setVehicle_toolOffset;
                     tool.overlap = Properties.ToolSettings.Default.setVehicle_toolOverlap;
                     tool.isSectionsNotZones = Properties.ToolSettings.Default.setTool_isSectionsNotZones;
@@ -756,6 +757,8 @@ namespace AgOpenGPS
             {
                 if (triStrip[j].isDrawing) triStrip[j].TurnMappingOff();
             }
+            if (frontStrip.isDrawing) frontStrip.TurnMappingOff();
+            frontSection.isMappingOn = false;
 
             // Start AgShare upload (if enabled)
             agShareUploadTask = Task.CompletedTask;
@@ -2316,6 +2319,7 @@ namespace AgOpenGPS
                             triStrip[j].isDrawing = false;  // Reset drawing state to prevent ISOBUS race condition
                             triStrip[j].numTriangles = 0;
                         }
+                        ClearFrontStrip();
                         patchSaveList?.Clear();
 
                         //delete all worked Lanes too

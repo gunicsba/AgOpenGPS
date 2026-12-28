@@ -16,6 +16,9 @@ namespace AgOpenGPS
         //list of the list of patch data individual triangles for that entire section activity
         public List<List<vec3>> patchList = new List<List<vec3>>();
 
+        //the implement in front of the vehicle, with its own place and color
+        public bool isFront = false;
+
         //mapping
         public bool isDrawing = false;
 
@@ -35,6 +38,18 @@ namespace AgOpenGPS
             //triangleList.Capacity =
         }
 
+        private void TakePoints()
+        {
+            if (isFront)
+            {
+                leftPoint = mf.frontSection.leftPoint;
+                rightPoint = mf.frontSection.rightPoint;
+                return;
+            }
+            leftPoint = mf.section[currentStartSectionNum].leftPoint;
+            rightPoint = mf.section[currentEndSectionNum].rightPoint;
+        }
+
         public void TurnMappingOn(int j)
         {
             numTriangles = 0;
@@ -50,7 +65,11 @@ namespace AgOpenGPS
 
                 patchList.Add(triangleList);
 
-                if (!mf.tool.isMultiColoredSections)
+                if (isFront)
+                {
+                    triangleList.Add(new vec3(mf.tool.frontColor.R, mf.tool.frontColor.G, mf.tool.frontColor.B));
+                }
+                else if (!mf.tool.isMultiColoredSections)
                 {
                     triangleList.Add(new vec3(mf.sectionColorDay.R, mf.sectionColorDay.G, mf.sectionColorDay.B));
                 }
@@ -62,8 +81,7 @@ namespace AgOpenGPS
                         triangleList.Add(new vec3(mf.sectionColorDay.R, mf.sectionColorDay.G, mf.sectionColorDay.B));
                 }
 
-                leftPoint = mf.section[currentStartSectionNum].leftPoint;
-                rightPoint = mf.section[currentEndSectionNum].rightPoint;
+                TakePoints();
 
                 //left side of triangle
                 triangleList.Add(new vec3(leftPoint.easting, leftPoint.northing, 0));
@@ -99,8 +117,7 @@ namespace AgOpenGPS
 
         public void AddMappingPoint(int j)
         {
-            leftPoint = mf.section[currentStartSectionNum].leftPoint;
-            rightPoint = mf.section[currentEndSectionNum].rightPoint;
+            TakePoints();
 
             //add two triangles for next step.
             //left side
@@ -149,7 +166,9 @@ namespace AgOpenGPS
                 patchList.Add(triangleList);
 
                 //Add Patch colour
-                if (!mf.tool.isMultiColoredSections)
+                if (isFront)
+                    triangleList.Add(new vec3(mf.tool.frontColor.R, mf.tool.frontColor.G, mf.tool.frontColor.B));
+                else if (!mf.tool.isMultiColoredSections)
                     triangleList.Add(new vec3(mf.sectionColorDay.R, mf.sectionColorDay.G, mf.sectionColorDay.B));
                 else
                     triangleList.Add(new vec3(mf.tool.secColors[j].R, mf.tool.secColors[j].G, mf.tool.secColors[j].B));

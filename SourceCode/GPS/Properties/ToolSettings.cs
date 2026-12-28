@@ -28,6 +28,13 @@ namespace AgOpenGPS.Properties
         public bool setTool_isToolRearFixed = false;
         public bool setTool_isToolTBT = false;
         public bool setTool_isToolFront = false;
+        // A second mounted implement in front, together with the one behind
+        public bool setTool_isFrontToo = false;
+        public double setTool_frontLength = 4.5;
+        public double setTool_frontWidth = 3;
+        public double setTool_frontOffset = 0;
+        public bool setTool_isFrontMiddleOff = true;
+        public Color setTool_frontColor = Color.FromArgb(250, 150, 20);
         public bool setTool_isSectionsNotZones = true;
         public bool setTool_isSectionOffWhenOut = true;
         public bool setTool_isDisplayTramControl = true;
@@ -179,8 +186,20 @@ namespace AgOpenGPS.Properties
             if (set_youSkipWidth < 1) set_youSkipWidth = 1;
         }
 
+        // A profile without these must not take them over from the implement used before
+        private void ResetFrontTool()
+        {
+            setTool_isFrontToo = false;
+            setTool_frontLength = 4.5;
+            setTool_frontWidth = 3;
+            setTool_frontOffset = 0;
+            setTool_isFrontMiddleOff = true;
+            setTool_frontColor = Color.FromArgb(250, 150, 20);
+        }
+
         private LoadResult LoadProfile(string toolFileName)
         {
+            ResetFrontTool();
             string path = Path.Combine(RegistrySettings.toolsDirectory, toolFileName + ".xml");
             var result = XmlSettingsHandler.LoadXMLFile(path, this);
             bool loadedFromBackup = false;

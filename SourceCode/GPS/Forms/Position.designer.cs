@@ -1231,6 +1231,7 @@ namespace AgOpenGPS
 
             //calculate lookahead at full speed, no sentence misses
             CalculateSectionLookAhead(toolPos.northing, toolPos.easting, cosSectionHeading, sinSectionHeading);
+            UpdateFrontPoints();
 
             //To prevent drawing high numbers of triangles, determine and test before drawing vertex
             sectionTriggerDistance = glm.Distance(pn.fix, prevSectionPos);
@@ -1639,6 +1640,12 @@ namespace AgOpenGPS
                     triStrip[j].AddMappingPoint(j);
                     patchCounter++;
                 }
+            }
+
+            if (frontStrip.isDrawing)
+            {
+                frontStrip.AddMappingPoint(0);
+                patchCounter++;
             }
         }
 

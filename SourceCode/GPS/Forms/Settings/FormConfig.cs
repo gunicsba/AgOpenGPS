@@ -29,6 +29,7 @@ namespace AgOpenGPS
             //get copy of the calling main form
             mf = callingForm as FormGPS;
             InitializeComponent();
+            BuildFrontTool();
 
             configSummaryControl.OpenProfilesRequested += ConfigSummaryControl_OpenProfilesRequested;
 

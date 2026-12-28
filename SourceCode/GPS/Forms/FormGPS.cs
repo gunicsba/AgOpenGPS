@@ -351,6 +351,7 @@ namespace AgOpenGPS
             {
                 new CPatches(this)
             };
+            frontStrip = new CPatches(this) { isFront = true };
 
             //our NMEA parser
             pn = new CNMEA(this);
@@ -1374,6 +1375,7 @@ namespace AgOpenGPS
 
             triStrip?.Clear();
             triStrip.Add(new CPatches(this));
+            ClearFrontStrip();
 
             //clear the flags
             flagPts.Clear();

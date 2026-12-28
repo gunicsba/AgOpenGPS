@@ -34,6 +34,17 @@ namespace AgOpenGPS
 
         public double hitchLength;
 
+        //a mounted implement in front together with the one behind. Metres from the rear axle, + offset is right
+        public bool isFrontToo;
+        public double frontLength, frontWidth, frontOffset;
+        //the sections behind the front implement are not there
+        public bool isMiddleOff;
+        public Color frontColor;
+        //offset is the middle of both together
+        public bool isOffsetOfBoth = false;
+        public double FrontLeft => frontOffset - (frontWidth * 0.5);
+        public double FrontRight => frontOffset + (frontWidth * 0.5);
+
         //how many individual sections
         public int numOfSections;
 
@@ -77,6 +88,7 @@ namespace AgOpenGPS
             isToolTrailing = Properties.ToolSettings.Default.setTool_isToolTrailing;
             isToolTBT = Properties.ToolSettings.Default.setTool_isToolTBT;
             isToolFrontFixed = Properties.ToolSettings.Default.setTool_isToolFront;
+            LoadFrontTool();
 
             lookAheadOnSetting = Properties.ToolSettings.Default.setVehicle_toolLookAheadOn;
             lookAheadOffSetting = Properties.ToolSettings.Default.setVehicle_toolLookAheadOff;
@@ -120,6 +132,44 @@ namespace AgOpenGPS
             }
 
             isDisplayTramControl = Properties.ToolSettings.Default.setTool_isDisplayTramControl;
+        }
+
+        public void LoadFrontTool()
+        {
+            Properties.ToolSettings settings = Properties.ToolSettings.Default;
+            isFrontToo = settings.setTool_isFrontToo && settings.setTool_isToolRearFixed;
+            frontLength = settings.setTool_frontLength;
+            frontWidth = Math.Max(0.2, settings.setTool_frontWidth);
+            frontOffset = settings.setTool_frontOffset;
+            isMiddleOff = settings.setTool_isFrontMiddleOff;
+            frontColor = settings.setTool_frontColor.CheckColorFor255();
+        }
+
+        /// <summary>
+        /// Marks the sections that are not there behind the front implement and gives the ends of both together
+        /// </summary>
+        public static void PlaceBoth(CSection[] sections, int count, double frontLeft, double frontRight, bool isMiddleOff,
+            out double left, out double right)
+        {
+            left = frontLeft;
+            right = frontRight;
+            int working = 0;
+            for (int j = 0; j < sections.Length; j++)
+            {
+                CSection section = sections[j];
+                section.isBehindFront = j < count && isMiddleOff
+                    && section.positionLeft > frontLeft - 0.05 && section.positionRight < frontRight + 0.05;
+                if (j >= count || section.isBehindFront) continue;
+                working++;
+                left = Math.Min(left, section.positionLeft);
+                right = Math.Max(right, section.positionRight);
+            }
+
+            //all of it is behind the front one, so it must be something that works there
+            if (working == 0)
+            {
+                for (int j = 0; j < count; j++) sections[j].isBehindFront = false;
+            }
         }
 
         public double GetHitchLengthFromVehiclePivot()
@@ -205,6 +255,53 @@ namespace AgOpenGPS
             LineStyle backgroundLineStyle = new LineStyle(6.0f, Colors.Black);
             LineStyle foregroundLineStyle = new LineStyle(1.0f, Colors.HitchTrailingColor);
             GLW.DrawLineLoopPrimitiveLayered(vertices, backgroundLineStyle, foregroundLineStyle);
+        }
+
+        /// <summary>
+        /// Drawn at the rear axle. Its sections color is the same as behind, with a frame in the color of its paint
+        /// </summary>
+        private void DrawFrontTool(double hite)
+        {
+            GL.PushMatrix();
+            GL.Rotate(glm.toDegrees(-mf.fixHeading), 0.0, 0.0, 1.0);
+
+            double wheelbase = mf.vehicle.VehicleConfig.Wheelbase;
+            if (frontLength > wheelbase)
+            {
+                XyCoord[] arms = {
+                    new XyCoord(-0.35, wheelbase),
+                    new XyCoord(-0.35, frontLength),
+                    new XyCoord(0.35, frontLength),
+                    new XyCoord(0.35, wheelbase)
+                };
+                GLW.DrawLineLoopPrimitiveLayered(arms, new LineStyle(6.0f, Colors.Black), new LineStyle(1.0f, Colors.HitchRigidColor));
+            }
+
+            CSection front = mf.frontSection;
+            if (front.isSectionOn)
+            {
+                if (front.sectionBtnState != btnStates.Auto) GL.Color3(0.97, 0.97, 0);
+                else if (front.isMappingOn) GL.Color3(0.0f, 0.95f, 0.0f);
+                else GL.Color3(0.970f, 0.30f, 0.970f);
+            }
+            else if (front.isMappingOn) GL.Color3(0.00f, 0.250f, 0.97f);
+            else GL.Color3(0.950f, 0.2f, 0.2f);
+
+            //the working line is at the back of it, it points forward
+            XyCoord[] vertices = {
+                new XyCoord(FrontRight, frontLength),
+                new XyCoord(FrontRight, frontLength + (hite * 0.7)),
+                new XyCoord(frontOffset, frontLength + hite),
+                new XyCoord(FrontLeft, frontLength + (hite * 0.7)),
+                new XyCoord(FrontLeft, frontLength),
+            };
+            GL.LineWidth(2);
+            GLW.DrawTriangleFanPrimitive(vertices);
+            GL.LineWidth(4);
+            GL.Color3(frontColor.R, frontColor.G, frontColor.B);
+            GLW.DrawLineLoopPrimitive(vertices);
+            GL.LineWidth(2);
+            GL.PopMatrix();
         }
 
         public void DrawTool()
@@ -306,6 +403,8 @@ namespace AgOpenGPS
 
             for (int j = 0; j < numOfSections; j++)
             {
+                if (mf.section[j].isBehindFront) continue;
+
                 //if section is on, green, if off, red color
                 if (mf.section[j].isSectionOn)
                 {
@@ -381,6 +480,8 @@ namespace AgOpenGPS
             }
 
             GL.PopMatrix();
+
+            if (isFrontToo) DrawFrontTool(hite);
         }
     }
 }

@@ -680,7 +680,7 @@ namespace AgOpenGPS
             //translate to that spot in the world
             GL.Translate(-mf.fieldCenterX + sX * mf.maxFieldDistance, -mf.fieldCenterY + sY * mf.maxFieldDistance, 0);
 
-            if (isDrawSections) SectionsVisual.DrawSections(mf.triStrip);
+            if (isDrawSections) SectionsVisual.DrawSections(mf.PaintStrips);
 
             for (int j = 0; j < mf.bnd.bndList.Count; j++)
             {

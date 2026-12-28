@@ -1831,6 +1831,78 @@ namespace AgOpenGPS.Core.Translations {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Front width.
+        /// </summary>
+        public static string gsFrontToolWidth {
+            get {
+                return ResourceManager.GetString("gsFrontToolWidth", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Front offset.
+        /// </summary>
+        public static string gsFrontToolOffset {
+            get {
+                return ResourceManager.GetString("gsFrontToolOffset", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Behind the front one.
+        /// </summary>
+        public static string gsFrontToolBehind {
+            get {
+                return ResourceManager.GetString("gsFrontToolBehind", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Front color.
+        /// </summary>
+        public static string gsFrontToolColor {
+            get {
+                return ResourceManager.GetString("gsFrontToolColor", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Middle.
+        /// </summary>
+        public static string gsFrontToolMiddle {
+            get {
+                return ResourceManager.GetString("gsFrontToolMiddle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Empty.
+        /// </summary>
+        public static string gsFrontToolEmpty {
+            get {
+                return ResourceManager.GetString("gsFrontToolEmpty", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Works.
+        /// </summary>
+        public static string gsFrontToolWorks {
+            get {
+                return ResourceManager.GetString("gsFrontToolWorks", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Both together: {0}. Used for the lines. The rear one has its width at the sections page and its offset at the offset page..
+        /// </summary>
+        public static string gsFrontToolTotal {
+            get {
+                return ResourceManager.GetString("gsFrontToolTotal", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Front.
         /// </summary>
         public static string gsFront {

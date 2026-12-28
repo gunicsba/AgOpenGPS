@@ -27,6 +27,9 @@ namespace AgOpenGPS
         //tree planting: section is driven by the line pulse this frame
         public bool isTreePulseControlled = false;
 
+        //nothing is there, the implement in front of the vehicle works this width
+        public bool isBehindFront = false;
+
         //mapping
         public bool isMappingOn = false;
 

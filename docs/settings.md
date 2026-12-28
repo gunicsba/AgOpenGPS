@@ -144,6 +144,12 @@ All settings are stored in Windows Registry (not .config files).
 | `setTool_isToolRearFixed` | bool | false | Tool is rear fixed |
 | `setTool_isToolTBT` | bool | false | Tool is TBT (Tram Between Tool) |
 | `setTool_isToolFront` | bool | false | Tool is front mounted |
+| `setTool_isFrontToo` | bool | false | A second implement in front, only with `setTool_isToolRearFixed` |
+| `setTool_frontLength` | double | 4.5 | Front implement, distance ahead of the rear axle (meters) |
+| `setTool_frontWidth` | double | 3 | Front implement, width (meters) |
+| `setTool_frontOffset` | double | 0 | Front implement, offset, + is right (meters) |
+| `setTool_isFrontMiddleOff` | bool | true | Rear sections completely behind the front implement are not there |
+| `setTool_frontColor` | Color | 250, 150, 20 | Color of what the front implement painted |
 | `setTool_isSectionsNotZones` | bool | true | Use sections instead of zones |
 | `setTool_isSectionOffWhenOut` | bool | true | Turn off sections out of boundary |
 | `setTool_isDisplayTramControl` | bool | true | Show tram control |
