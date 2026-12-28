@@ -1826,9 +1826,9 @@ namespace AgOpenGPS
             this.btnEasyDriveQuick.FlatAppearance.MouseDownBackColor = System.Drawing.Color.Transparent;
             this.btnEasyDriveQuick.FlatAppearance.MouseOverBackColor = System.Drawing.Color.Transparent;
             this.btnEasyDriveQuick.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnEasyDriveQuick.Font = new System.Drawing.Font("Tahoma", 9F, System.Drawing.FontStyle.Bold);
+            this.btnEasyDriveQuick.Font = new System.Drawing.Font("Tahoma", 8F, System.Drawing.FontStyle.Bold);
             this.btnEasyDriveQuick.ForeColor = System.Drawing.Color.DarkGreen;
-            this.btnEasyDriveQuick.Image = global::AgOpenGPS.Properties.Resources.ABTrackAB;
+            this.btnEasyDriveQuick.Image = global::AgOpenGPS.Properties.Resources.EasyDrive;
             this.btnEasyDriveQuick.Name = "btnEasyDriveQuick";
             this.btnEasyDriveQuick.TabIndex = 537;
             this.btnEasyDriveQuick.Text = "EASY\nDRIVE";

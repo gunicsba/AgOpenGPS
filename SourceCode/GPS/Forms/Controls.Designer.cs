@@ -587,8 +587,8 @@ namespace AgOpenGPS
             if (btnEasyDriveQuick.Text == text) return;
 
             btnEasyDriveQuick.Text = text;
-            btnEasyDriveQuick.Font = new Font("Tahoma", isEasyDriveMode ? 25F : 9F, FontStyle.Bold);
-            btnEasyDriveQuick.Image = isEasyDriveMode ? null : Resources.ABTrackAB;
+            btnEasyDriveQuick.Font = new Font("Tahoma", isEasyDriveMode ? 25F : 8F, FontStyle.Bold);
+            btnEasyDriveQuick.Image = isEasyDriveMode ? null : Resources.EasyDrive;
             btnEasyDriveQuick.TextAlign = isEasyDriveMode ? ContentAlignment.MiddleCenter : ContentAlignment.BottomCenter;
             btnEasyDriveQuick.TextImageRelation = isEasyDriveMode ? TextImageRelation.Overlay : TextImageRelation.ImageAboveText;
         }
