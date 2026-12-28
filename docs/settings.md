@@ -210,9 +210,16 @@ RGB color for each section display.
 | `set_youTurnDistanceFromBoundary` | double | 2.0 | Distance from boundary (meters) |
 | `set_youSkipWidth` | int | 1 | Skip width (passes) |
 | `set_youTurnRadius` | double | 8.1 | Turn radius (meters) |
-| `set_uTurnStyle` | int | 0 | U-turn style (0-2) |
+| `set_uTurnStyle` | int | 0 | U-turn style (0 = U, 1 = K, 2 = spiral, 3 = D) |
 | `setAS_uTurnSmoothing` | double | 14.0 | U-turn smoothing |
 | `setAS_uTurnCompensation` | double | 1.0 | U-turn compensation |
+| `setHalfTurn_exitRadius` | double | 0 | D turn, first arc (meters, 0 = `set_youTurnRadius`) |
+| `setHalfTurn_turnRadius` | double | 0 | D turn, large arc (meters, 0 = `set_youTurnRadius`) |
+| `setHalfTurn_entryRadius` | double | 0 | D turn, arc onto the next line (meters, 0 = `set_youTurnRadius`) |
+| `setHalfTurn_bulge` | double | 4 | D turn, at least this far past the next line (meters) |
+| `setHalfTurn_maxAngle` | double | 80 | D turn, steepest way back to the line (degrees) |
+| `setHalfTurn_soft` | double | 2 | D turn, length to go from one bend to the next (meters) |
+| `setHalfTurn_maxEarlier` | double | 20 | D turn, a normal turn is made when it has to start this much earlier (meters) |
 
 ## Arduino Machine Settings
 

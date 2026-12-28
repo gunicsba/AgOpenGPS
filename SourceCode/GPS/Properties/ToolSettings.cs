@@ -111,6 +111,26 @@ namespace AgOpenGPS.Properties
         public double setAS_uTurnSmoothing = 14;
         public double setAS_uTurnCompensation = 1;
 
+        // D turn, see CHalfOmega. Radius 0 is the normal radius of the turn
+        public double setHalfTurn_exitRadius = 0;
+        public double setHalfTurn_turnRadius = 0;
+        public double setHalfTurn_entryRadius = 0;
+        public double setHalfTurn_bulge = 4;
+        public double setHalfTurn_maxAngle = 80;
+        public double setHalfTurn_soft = 2;
+        public double setHalfTurn_maxEarlier = 20;
+
+        public void ResetHalfTurn()
+        {
+            setHalfTurn_exitRadius = 0;
+            setHalfTurn_turnRadius = 0;
+            setHalfTurn_entryRadius = 0;
+            setHalfTurn_bulge = 4;
+            setHalfTurn_maxAngle = 80;
+            setHalfTurn_soft = 2;
+            setHalfTurn_maxEarlier = 20;
+        }
+
         // Headland
         public bool setHeadland_isSectionControlled = true;
 
@@ -155,6 +175,9 @@ namespace AgOpenGPS.Properties
             set_uTurnStyle = Unread;
             setAS_uTurnSmoothing = double.NaN;
             setAS_uTurnCompensation = double.NaN;
+
+            // A profile without these must not take them over from the implement used before
+            ResetHalfTurn();
 
             LoadResult result = LoadProfile(toolFileName);
             SeedUTurnFromEnvironment();

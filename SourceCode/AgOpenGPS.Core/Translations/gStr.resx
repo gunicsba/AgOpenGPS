@@ -2013,4 +2013,37 @@ Remember: CPD, Min PWM, and Look Ahead are critical settings. </value>
   <data name="gsSwapBoundariesQuestion" xml:space="preserve">
     <value>Make the selected inner boundary the outer one? The current outer becomes an inner boundary. Headland and boundary tram lines are removed and must be rebuilt.</value>
   </data>
+  <data name="gsDTurn" xml:space="preserve">
+    <value>D turn</value>
+  </data>
+  <data name="gsDTurnExitArc" xml:space="preserve">
+    <value>Exit arc (0 = normal)</value>
+  </data>
+  <data name="gsDTurnLargeArc" xml:space="preserve">
+    <value>Large arc (0 = normal)</value>
+  </data>
+  <data name="gsDTurnEntryArc" xml:space="preserve">
+    <value>Entry arc (0 = normal)</value>
+  </data>
+  <data name="gsDTurnPastNextLine" xml:space="preserve">
+    <value>Past the next line</value>
+  </data>
+  <data name="gsDTurnBetweenLines" xml:space="preserve">
+    <value>Between the lines</value>
+  </data>
+  <data name="gsDTurnOutside" xml:space="preserve">
+    <value>Past the line</value>
+  </data>
+  <data name="gsDTurnDepth" xml:space="preserve">
+    <value>Depth</value>
+  </data>
+  <data name="gsDTurnWayBack" xml:space="preserve">
+    <value>Way back</value>
+  </data>
+  <data name="gsDTurnWheelAngle" xml:space="preserve">
+    <value>Wheel angle</value>
+  </data>
+  <data name="gsDTurnRadiusTooSmall" xml:space="preserve">
+    <value>Radius too small!</value>
+  </data>
 </root>

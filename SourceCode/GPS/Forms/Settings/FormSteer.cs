@@ -28,6 +28,7 @@ namespace AgOpenGPS
         {
             mf = callingForm as FormGPS;
             InitializeComponent();
+            BuildTurnTab();
             nudMaxCounts.Controls[0].Enabled = false;
 
             nudSnapDistance.Controls[0].Enabled = false;
@@ -132,6 +133,8 @@ namespace AgOpenGPS
                 tabControl1.TabPages.Remove(tabStan);
                 this.tabControl1.ItemSize = new System.Drawing.Size(89, 48);
             }
+            PlaceTurnTab();
+            LoadTurnTab();
 
             Location = Properties.Settings.Default.setWindow_steerSettingsLocation;
             //WAS Zero, CPD
@@ -385,6 +388,9 @@ namespace AgOpenGPS
 
         private void Timer1_Tick(object sender, EventArgs e)
         {
+            //the style can also be changed on the main screen
+            if (cboxHalfTurn.Checked != mf.yt.IsHalfOmegaTurn) ShowHalfTurnOn();
+
             if (isSA)
             {
                 //bool isSame = Math.PI - Math.Abs(Math.Abs(cH - mf.gpsHeading) - Math.PI) < (glm.PIBy2+0.1);
@@ -669,6 +675,7 @@ namespace AgOpenGPS
 
                 this.tabControl1.ItemSize = new System.Drawing.Size(89, 48);
             }
+            PlaceTurnTab();
         }
 
         #endregion
@@ -1245,6 +1252,8 @@ namespace AgOpenGPS
                 Properties.ToolSettings.Default.purePursuitIntegralGainAB = 0;
 
                 Properties.VehicleSettings.Default.setAS_sideHillComp = 0;
+
+                Properties.ToolSettings.Default.ResetHalfTurn();
 
                 Properties.ToolSettings.Default.setAS_uTurnCompensation = 1;
 

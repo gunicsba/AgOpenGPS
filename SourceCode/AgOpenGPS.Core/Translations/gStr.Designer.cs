@@ -5571,5 +5571,104 @@ namespace AgOpenGPS.Core.Translations {
                 return ResourceManager.GetString("gsSwapBoundariesQuestion", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to D turn.
+        /// </summary>
+        public static string gsDTurn {
+            get {
+                return ResourceManager.GetString("gsDTurn", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Exit arc (0 = normal).
+        /// </summary>
+        public static string gsDTurnExitArc {
+            get {
+                return ResourceManager.GetString("gsDTurnExitArc", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Large arc (0 = normal).
+        /// </summary>
+        public static string gsDTurnLargeArc {
+            get {
+                return ResourceManager.GetString("gsDTurnLargeArc", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Entry arc (0 = normal).
+        /// </summary>
+        public static string gsDTurnEntryArc {
+            get {
+                return ResourceManager.GetString("gsDTurnEntryArc", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Past the next line.
+        /// </summary>
+        public static string gsDTurnPastNextLine {
+            get {
+                return ResourceManager.GetString("gsDTurnPastNextLine", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Between the lines.
+        /// </summary>
+        public static string gsDTurnBetweenLines {
+            get {
+                return ResourceManager.GetString("gsDTurnBetweenLines", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Past the line.
+        /// </summary>
+        public static string gsDTurnOutside {
+            get {
+                return ResourceManager.GetString("gsDTurnOutside", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Depth.
+        /// </summary>
+        public static string gsDTurnDepth {
+            get {
+                return ResourceManager.GetString("gsDTurnDepth", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Way back.
+        /// </summary>
+        public static string gsDTurnWayBack {
+            get {
+                return ResourceManager.GetString("gsDTurnWayBack", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Wheel angle.
+        /// </summary>
+        public static string gsDTurnWheelAngle {
+            get {
+                return ResourceManager.GetString("gsDTurnWheelAngle", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Radius too small!.
+        /// </summary>
+        public static string gsDTurnRadiusTooSmall {
+            get {
+                return ResourceManager.GetString("gsDTurnRadiusTooSmall", resourceCulture);
+            }
+        }
     }
 }

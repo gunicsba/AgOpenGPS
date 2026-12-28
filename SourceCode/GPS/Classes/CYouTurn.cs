@@ -54,11 +54,18 @@ namespace AgOpenGPS
         //if we continue on the same line or change to the next one after the uTurn
         public bool isOutSameCurve;
 
-        /// <summary> 0 = U turn, 1 = K turn, 2 = spiral turn </summary>
+        /// <summary> 0 = U turn, 1 = K turn, 2 = spiral turn, 3 = D turn (half omega) </summary>
         public int uTurnStyle = 0;
 
         /// <summary> Spiral turn: always turn the same way and skip one more track every turn </summary>
         public bool IsSpiralTurn => uTurnStyle == 2;
+
+        /// <summary> D turn: straight out, all of the wide part on the side of the next line. See CHalfOmega </summary>
+        public const int HalfOmegaStyle = 3;
+        public bool IsHalfOmegaTurn => uTurnStyle == HalfOmegaStyle;
+        private readonly CHalfOmega halfOmega = new CHalfOmega();
+        //the turn in ytList has this shape, false when it did not fit
+        private bool isHalfOmegaMade = false;
 
         //is UTurn pattern in or out of bounds
         public bool isOutOfBounds = false;
@@ -264,6 +271,10 @@ namespace AgOpenGPS
             {
                 return (KStyleTurnCurve());
             }
+            else if (IsHalfOmegaTurn)
+            {
+                return CreateCurveOmegaTurn();
+            }
 
             //prgramming error if you got here
             return false;
@@ -309,12 +320,93 @@ namespace AgOpenGPS
             {
                 return KStyleTurnAB();
             }
+            else if (IsHalfOmegaTurn)
+            {
+                return CreateABOmegaTurn();
+            }
 
             //prgramming error if you got here
             return false;
         }
 
         #region CreateTurn
+
+        /// <summary>
+        /// Fill the half omega shape with the settings, for a turn of this width. False when it is not possible
+        /// </summary>
+        public static bool ShapeHalfOmega(CHalfOmega shape, double width, double radius, double straight, double spacing)
+        {
+            Properties.ToolSettings settings = Properties.ToolSettings.Default;
+
+            //0 is the normal radius of the turn
+            shape.exitRadius = settings.setHalfTurn_exitRadius < 1 ? radius : settings.setHalfTurn_exitRadius;
+            shape.turnRadius = settings.setHalfTurn_turnRadius < 1 ? radius : settings.setHalfTurn_turnRadius;
+            shape.entryRadius = settings.setHalfTurn_entryRadius < 1 ? radius : settings.setHalfTurn_entryRadius;
+            shape.bulge = settings.setHalfTurn_bulge;
+            shape.maxAngle = settings.setHalfTurn_maxAngle;
+            shape.soft = settings.setHalfTurn_soft;
+            shape.straight = straight;
+            shape.width = width;
+            return shape.Make(spacing);
+        }
+
+        private bool ShapeHalfOmega(double turnOffset, double straight)
+        {
+            return ShapeHalfOmega(halfOmega, turnOffset, youTurnRadius, straight, Math.Max(0.3, Math.Min(0.8, youTurnRadius * 0.1)));
+        }
+
+        /// <summary>
+        /// Points of the shape that was made before, from this place and in this direction
+        /// </summary>
+        private List<vec3> PlaceHalfOmega(vec3 start, double head, bool turnLeft)
+        {
+            List<vec3> points = new List<vec3>(halfOmega.count);
+            double side = turnLeft ? -1 : 1;
+            double sin = Math.Sin(head);
+            double cos = Math.Cos(head);
+            for (int i = 0; i < halfOmega.count; i++)
+            {
+                double right = halfOmega.x[i] * side;
+                double forward = halfOmega.y[i];
+                double heading = (head + (halfOmega.heading[i] * side)) % glm.twoPI;
+                if (heading < 0) heading += glm.twoPI;
+                points.Add(new vec3(start.easting + (sin * forward) + (cos * right),
+                    start.northing + (cos * forward) - (sin * right), heading));
+            }
+            return points;
+        }
+
+        /// <summary>
+        /// When it has to start further back than this from the turn line, something is in the way beside the next line
+        /// </summary>
+        private double MostEarlier()
+        {
+            return halfOmega.front + halfOmega.soft + Properties.ToolSettings.Default.setHalfTurn_maxEarlier;
+        }
+
+        /// <summary>
+        /// The next line of a curve is not exactly parallel, so the way back is moved little by little to end on it
+        /// </summary>
+        private void EndOnNextCurve(vec3 nearest)
+        {
+            int count = ytList.Count;
+            vec3 end = ytList[count - 1];
+            double east = Math.Cos(end.heading);
+            double north = -Math.Sin(end.heading);
+            double away = ((nearest.easting - end.easting) * east) + ((nearest.northing - end.northing) * north);
+            if (Math.Abs(away) > youTurnRadius) return;
+
+            int first = count / 3;
+            for (int i = first; i < count; i++)
+            {
+                double part = (i - first) / (double)(count - 1 - first);
+                part = part * part * (3 - (2 * part));
+                vec3 point = ytList[i];
+                point.easting += east * away * part;
+                point.northing += north * away * part;
+                ytList[i] = point;
+            }
+        }
 
         private bool CreateCurveOmegaTurn()
         {
@@ -355,6 +447,7 @@ namespace AgOpenGPS
 
                     isOutOfBounds = true;
                     int stopIfWayOut = 0;
+                    isHalfOmegaMade = IsHalfOmegaTurn && ShapeHalfOmega(turnOffset, 0);
 
                     double head = 0; //gives error since isnt updated
 
@@ -399,7 +492,8 @@ namespace AgOpenGPS
                         goal.heading = invertHead;
 
                         //generate the turn points
-                        ytList = dubYouTurnPath.GenerateDubins(currentPos, goal);
+                        ytList = isHalfOmegaMade ? PlaceHalfOmega(currentPos, head, isTurnLeft)
+                            : dubYouTurnPath.GenerateDubins(currentPos, goal);
                         if (ytList.Count == 0)
                         {
                             FailCreate();
@@ -421,13 +515,22 @@ namespace AgOpenGPS
                                 break;
                             }
                         }
+
+                        //it does not fit here, begin again with the normal turn
+                        if (isOutOfBounds && isHalfOmegaMade
+                            && (stopIfWayOut > MostEarlier() || curveIndex < 3 || curveIndex > mf.curve.curList.Count - 4))
+                        {
+                            isHalfOmegaMade = false;
+                            curveIndex = inClosestTurnPt.curveIndex;
+                            stopIfWayOut = 0;
+                        }
                     }
                     inClosestTurnPt.curveIndex = curveIndex;
 
                     //too many points from Dubins - so cut
                     double distance;
                     int cnt = ytList.Count;
-                    for (int i = 1; i < cnt - 2; i++)
+                    for (int i = 1; i < cnt - 2 && !isHalfOmegaMade; i++)
                     {
                         distance = glm.DistanceSquared(ytList[i], ytList[i + 1]);
                         if (distance < pointSpacing)
@@ -479,6 +582,8 @@ namespace AgOpenGPS
                         {
                             outClosestTurnPt.closePt = new vec3(nextCurve[outClosestTurnPt.curveIndex]);
                             inClosestTurnPt.closePt = new vec3(mf.curve.curList[inClosestTurnPt.curveIndex]);
+
+                            if (isHalfOmegaMade) EndOnNextCurve(outClosestTurnPt.closePt);
 
                             if (!AddCurveSequenceLines()) return false;
                         }
@@ -974,6 +1079,26 @@ namespace AgOpenGPS
                     }
 
                     goal.heading = invertedHead;
+
+                    isHalfOmegaMade = false;
+                    if (IsHalfOmegaTurn && ShapeHalfOmega(turnOffset, 0))
+                    {
+                        //try it in its place, when it does not fit there the normal turn is made
+                        isOutOfBounds = true;
+                        List<vec3> half = MoveTurnInsideTurnLine(PlaceHalfOmega(start, head, isTurnLeft), head, false, false);
+                        if (half.Count > 0)
+                        {
+                            double earlier = ((start.easting - half[0].easting) * Math.Sin(head))
+                                + ((start.northing - half[0].northing) * Math.Cos(head));
+                            if (earlier <= MostEarlier())
+                            {
+                                ytList = half;
+                                isHalfOmegaMade = true;
+                                youTurnPhase = 1;
+                                return true;
+                            }
+                        }
+                    }
 
                     //generate the turn points
                     ytList = dubYouTurnPath.GenerateDubins(start, goal);
@@ -2743,6 +2868,12 @@ namespace AgOpenGPS
 
             //generate the turn points
             ytList = dubYouTurnPath.GenerateDubins(start, goal);
+
+            if (IsHalfOmegaTurn && isTurnButtonTriggered && ShapeHalfOmega(turnOffset, 3))
+            {
+                //the small angle above is only needed for Dubins
+                ytList = PlaceHalfOmega(start, start.heading + (isHeadingSameWay ? 0.01 : Math.PI - 3.14), !isTurnRight);
+            }
 
             isTurnLeft = !isTurnRight;
             YouTurnTrigger();
