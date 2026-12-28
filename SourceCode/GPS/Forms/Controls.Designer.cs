@@ -522,6 +522,77 @@ namespace AgOpenGPS
 
         public bool isCancelJobMenu;
 
+        //Easy Drive from the main screen. While it is active the button makes a new AB line
+        private void btnEasyDriveQuick_Click(object sender, EventArgs e)
+        {
+            if (!isGPSPositionInitialized) return;
+
+            if (isEasyDriveMode)
+            {
+                if (ct.isContourBtnOn) btnContour.PerformClick();
+                ShowEasyDriveAB();
+                return;
+            }
+
+            if (isJobStarted) return;
+
+            CloseTopMosts();
+
+            //the webcam window does not use any field data, it can stay open
+            if (this.OwnedForms.Any(owned => !(owned is FormWebCam)))
+            {
+                TimedMessageBox(2000, gStr.gsWindowsStillOpen, gStr.gsCloseAllWindowsFirst);
+                return;
+            }
+
+            StartEasyDrive();
+            if (!isEasyDriveMode) return;
+
+            Log.EventWriter("** Opened **  " + currentFieldDirectory + "   " +
+                DateTime.Now.ToString("f", CultureInfo.InvariantCulture));
+
+            //again after JobNew, now with the limits of Easy Drive
+            FieldMenuButtonEnableDisable(isJobStarted);
+            trk.idx = -1;
+            PanelUpdateRightAndBottom();
+        }
+
+        private void StartEasyDrive()
+        {
+            using (var form = new FormEasyDrive(this))
+            {
+                if (form.ShowDialog(this) == DialogResult.OK) ShowEasyDriveAB();
+            }
+        }
+
+        private void ShowEasyDriveAB()
+        {
+            Form fc = Application.OpenForms["FormQuickAB"];
+            if (fc != null)
+            {
+                fc.Focus();
+                return;
+            }
+
+            Form form = new FormQuickAB(this, true);
+            form.Show(this);
+            this.Activate();
+        }
+
+        private void UpdateEasyDriveButton()
+        {
+            btnEasyDriveQuick.Enabled = isGPSPositionInitialized && (isEasyDriveMode || !isJobStarted);
+
+            string text = isEasyDriveMode ? "+" : "EASY\nDRIVE";
+            if (btnEasyDriveQuick.Text == text) return;
+
+            btnEasyDriveQuick.Text = text;
+            btnEasyDriveQuick.Font = new Font("Tahoma", isEasyDriveMode ? 25F : 9F, FontStyle.Bold);
+            btnEasyDriveQuick.Image = isEasyDriveMode ? null : Resources.ABTrackAB;
+            btnEasyDriveQuick.TextAlign = isEasyDriveMode ? ContentAlignment.MiddleCenter : ContentAlignment.BottomCenter;
+            btnEasyDriveQuick.TextImageRelation = isEasyDriveMode ? TextImageRelation.Overlay : TextImageRelation.ImageAboveText;
+        }
+
         private void btnJobMenu_Click(object sender, EventArgs e)
         {
             // Remember current state before opening the Job dialog
@@ -586,19 +657,7 @@ namespace AgOpenGPS
                 if (isEasyDriveRequested)
                 {
                     isEasyDriveRequested = false;
-                    using (var form2 = new FormEasyDrive(this))
-                    {
-                        if (form2.ShowDialog(this) == DialogResult.OK)
-                        {
-                            // Open FormQuickAB immediately after Easy Drive starts
-                            Form fc = Application.OpenForms["FormQuickAB"];
-                            if (fc == null)
-                            {
-                                Form formAB = new FormQuickAB(this);
-                                formAB.Show(this);
-                            }
-                        }
-                    }
+                    StartEasyDrive();
                 }
 
                 if (result == DialogResult.Yes)
@@ -700,8 +759,18 @@ namespace AgOpenGPS
                     else
                         tool.numOfSections = Properties.ToolSettings.Default.setTool_numSectionsMulti;
 
-                    SectionSetPosition();
-                    SectionCalcWidths();
+                    if (tool.isSectionsNotZones)
+                    {
+                        SectionSetPosition();
+                        SectionCalcWidths();
+                    }
+                    else
+                    {
+                        tool.width = Properties.ToolSettings.Default.setVehicle_toolWidth;
+                        SectionCalcMulti();
+                    }
+                    tool.halfWidth = (tool.width - tool.overlap) / 2.0;
+                    tool.contourWidth = (tool.width - tool.overlap) / 3.0;
 
                     // Restore vehicle in-memory properties from freshly loaded profile
                     vehicle.maxSteerAngle = Properties.VehicleSettings.Default.setVehicle_maxSteerAngle;

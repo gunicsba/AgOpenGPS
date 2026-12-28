@@ -9,15 +9,18 @@ Everything stays in memory - nothing is saved to disk.
 ## Requirements
 
 ### Entry
-- New button in FormJob (extra row in TableLayoutPanel grid)
+- EASY DRIVE button on the main screen (last row of `panelLeft`), goes directly to FormEasyDrive
+- Button in FormJob (extra row in TableLayoutPanel grid)
 - Button is **disabled** when a field is already open (`isJobStarted`)
 - Opens FormEasyDrive for configuration
 
 ### FormEasyDrive (new form, touch-friendly)
 - **NudlessNumericUpDown** for working width (respects metric/imperial)
-- **NudlessNumericUpDown** for pivot distance (default 100cm)
+- **NudlessNumericUpDown** for pivot distance
+- Check box for a trailing implement
 - Large touch-friendly Start and Cancel buttons
-- Configures a Rigid Tool with 1 section, in-memory only
+- Starts with the values of the loaded implement profile and keeps its sections or zones, offset and overlap.
+  Only what is changed here is changed, in-memory only
 
 ### Active Mode Behavior
 - Global flag: `public bool isEasyDriveMode` on FormGPS
@@ -25,7 +28,8 @@ Everything stays in memory - nothing is saved to disk.
 - User can create AB lines/Curves via the guidance flowout panel (flp1)
 - Multiple lines/curves can be created in the same session
 - Flowout panel is limited: no ABDraw (boundary-dependent features hidden)
-- FormQuickAB opens normally, user chooses when
+- FormQuickAB opens after the start with one large A/B button. B can be pressed 1 m after A, the line is then complete
+- The button on the main screen is "+" while Easy Drive is active, it makes a new AB line in the same way
 
 ### Disabled Features (gated by `isEasyDriveMode`)
 - Config screen (blocked)
@@ -43,7 +47,7 @@ Everything stays in memory - nothing is saved to disk.
 ### Exit
 - Only via FormJob: click the same button (or Close)
 - Confirmation dialog via `FormDialog.ShowQuestion`
-- Tool settings restored from `ToolSettings.Default` via `SectionSetPosition()` + `SectionCalcWidths()`
+- Tool settings restored from `ToolSettings.Default` via `SectionSetPosition()` + `SectionCalcWidths()`, or `SectionCalcMulti()` with zones
 - `isEasyDriveMode = false`, `JobClose()`
 
 ## Implementation
@@ -78,18 +82,15 @@ public bool isEasyDriveRequested = false;
 #### 2. FormEasyDrive (new form)
 Touch-friendly form with:
 - NudlessNumericUpDown for working width
-- NudlessNumericUpDown for pivot distance (default 1.0m)
+- NudlessNumericUpDown for pivot distance
+- Check box for a trailing implement
 - Large Start + Cancel buttons
 
 On Start:
 ```
-tool.numOfSections = 1
-tool.isSectionsNotZones = true
-tool.isToolRearFixed = true (rigid)
+SectionScaleToWidth(width)   (only if the width was changed)
+tool.isToolTrailing, isToolRearFixed, isToolFrontFixed, isToolTBT   (only if the check box was changed)
 tool.hitchLength = [pivot distance input]
-section[0].positionLeft = -width/2
-section[0].positionRight = width/2
-SectionCalcWidths()
 currentFieldDirectory = "Temporary"
 pn.DefineLocalPlane(AppModel.CurrentLatLon, false)
 JobNew()
