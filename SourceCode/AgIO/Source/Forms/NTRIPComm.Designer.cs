@@ -572,6 +572,10 @@ namespace AgIO
                     Log.EventWriter("NTRIP - Caster accepted connection");
                     Log.FileSaveSystemEvents(); //flush immediately for live diagnostics
 
+                    //VRS mounts (e.g. SAPOS) need a position right away to build the virtual base
+                    //and drop the client after ~5 s without one - don't wait for the GGA timer
+                    if (sendGGAInterval > 0) SendGGA();
+
                     //some casters send the first RTCM data in the same read as the "200 OK"
                     //header - keep it instead of discarding it below
                     int bodyStart = headerEnd >= 0 ? headerEnd + 4 : data.Length;
