@@ -33,7 +33,7 @@ namespace AgOpenGPS.Forms.Config
             {
                 _tractorBrand = value;
 
-                pboxAlpha.BackgroundImage = TractorBitmaps.GetBitmap(_tractorBrand);
+                pboxAlpha.BackgroundImage = TractorBitmaps.GetPreview(_tractorBrand);
             }
         }
 
@@ -175,6 +175,10 @@ namespace AgOpenGPS.Forms.Config
                 rbtnBrandTValtra.Checked = true;
             else if (TractorBrand == TractorBrand.JCB)
                 rbtnBrandTJCB.Checked = true;
+            else if (TractorBrand == TractorBrand.MTZ)
+                rbtnBrandTMTZ.Checked = true;
+            else if (TractorBrand == TractorBrand.Zetor)
+                rbtnBrandTZetor.Checked = true;
         }
 
         private void UpdateHarvesterBrand()

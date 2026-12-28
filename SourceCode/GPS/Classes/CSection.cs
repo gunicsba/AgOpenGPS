@@ -24,6 +24,9 @@ namespace AgOpenGPS
         public int sectionOnTimer = 0;
         public int sectionOffTimer = 0;
 
+        //nothing is there, the implement in front of the vehicle works this width
+        public bool isBehindFront = false;
+
         //mapping
         public bool isMappingOn = false;
 

@@ -761,6 +761,7 @@ namespace AgOpenGPS
                 {
                     double minDistA;
                     double minDistB;
+                    bool isOutsideCorner = false;
 
                     //If is a curve
                     if (mf.trk.gArr[mf.trk.idx].mode <= TrackMode.Curve)
@@ -865,8 +866,12 @@ namespace AgOpenGPS
                             curList[B].easting, curList[B].northing, pivot.easting, pivot.northing))
                             goto SegmentFound;
 
-                        //realy really lost
-                        return;
+                        //outside of a sharp corner the vehicle is beside none of the two parts, the corner point is the nearest.
+                        //without this there was no steering at all here and it went straight on
+                        isOutsideCorner = true;
+                        A = currentLocationIndex;
+                        if (!ReverseHeading) A = A == 0 ? curList.Count - 1 : A - 1;
+                        B = A == curList.Count - 1 ? 0 : A + 1;
                     }
 
                 SegmentFound:
@@ -884,6 +889,12 @@ namespace AgOpenGPS
                     distanceFromCurrentLinePivot = ((dz * pivot.easting) - (dx * pivot.northing) + (curList[B].easting
                                 * curList[A].northing) - (curList[B].northing * curList[A].easting))
                                     / Math.Sqrt((dz * dz) + (dx * dx));
+
+                    if (isOutsideCorner)
+                    {
+                        dist = glm.Distance(pivot, curList[currentLocationIndex]);
+                        distanceFromCurrentLinePivot = distanceFromCurrentLinePivot < 0 ? -dist : dist;
+                    }
 
                     //integral slider is set to 0
                     if (mf.vehicle.purePursuitIntegralGain != 0 && !mf.isReverse)
@@ -930,6 +941,8 @@ namespace AgOpenGPS
                     double U = (((pivot.easting - curList[A].easting) * dx)
                                 + ((pivot.northing - curList[A].northing) * dz))
                                 / ((dx * dx) + (dz * dz));
+
+                    if (isOutsideCorner) U = ReverseHeading ? 0 : 1;
 
                     rEastCu = curList[A].easting + (U * dx);
                     rNorthCu = curList[A].northing + (U * dz);
@@ -1028,7 +1041,7 @@ namespace AgOpenGPS
                     mf.vehicle.modeActualHeadingError = glm.toDegrees(steerHeadingError);
 
                     //Convert to centimeters
-                    mf.guidanceLineDistanceOff = (short)Math.Round(distanceFromCurrentLinePivot * 1000.0, MidpointRounding.AwayFromZero);
+                    mf.guidanceLineDistanceOff = (short)Math.Round(Math.Max(-31.0, Math.Min(31.0, distanceFromCurrentLinePivot)) * 1000.0, MidpointRounding.AwayFromZero);
                     mf.guidanceLineSteerAngle = (short)(steerAngleCu * 100);
                 }
             }

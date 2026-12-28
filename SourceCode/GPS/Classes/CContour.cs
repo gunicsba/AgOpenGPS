@@ -442,7 +442,9 @@ namespace AgOpenGPS
                     if (Math.Abs(dx) < Double.Epsilon && Math.Abs(dy) < Double.Epsilon) return;
 
                     //how far from current AB Line is fix
-                    distanceFromCurrentLinePivot = ((dy * mf.pn.fix.easting) - (dx * mf.pn.fix.northing) + (ctList[B].easting
+                    vec2 from = Properties.VehicleSettings.Default.setAssist_isOn
+                        ? new vec2(pivot.easting, pivot.northing) : new vec2(mf.pn.fix.easting, mf.pn.fix.northing);
+                    distanceFromCurrentLinePivot = ((dy * from.easting) - (dx * from.northing) + (ctList[B].easting
                                 * ctList[A].northing) - (ctList[B].northing * ctList[A].easting))
                                     / Math.Sqrt((dy * dy) + (dx * dx));
 

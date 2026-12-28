@@ -1,4 +1,4 @@
-namespace AgOpenGPS
+﻿namespace AgOpenGPS
 {
     partial class FormGPS
     {
@@ -140,6 +140,7 @@ namespace AgOpenGPS
             this.btnAutoSteerConfig = new System.Windows.Forms.Button();
             this.btnStartAgIO = new System.Windows.Forms.Button();
             this.btnJobMenu = new System.Windows.Forms.Button();
+            this.btnEasyDriveQuick = new System.Windows.Forms.Button();
             this.statusStrip1 = new System.Windows.Forms.StatusStrip();
             this.toolStripBtnFieldTools = new System.Windows.Forms.ToolStripDropDownButton();
             this.boundariesToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
@@ -1615,20 +1616,22 @@ namespace AgOpenGPS
             this.panelLeft.Controls.Add(this.btnNavigationSettings, 0, 1);
             this.panelLeft.Controls.Add(this.btnAutoSteerConfig, 0, 6);
             this.panelLeft.Controls.Add(this.btnStartAgIO, 0, 7);
+            this.panelLeft.Controls.Add(this.btnEasyDriveQuick, 0, 8);
             this.panelLeft.Controls.Add(this.btnJobMenu, 0, 4);
             this.panelLeft.Controls.Add(this.statusStripLeft, 0, 2);
             this.panelLeft.Controls.Add(this.statusStrip1, 0, 5);
             this.panelLeft.Location = new System.Drawing.Point(3, 50);
             this.panelLeft.Name = "panelLeft";
-            this.panelLeft.RowCount = 8;
+            this.panelLeft.RowCount = 9;
             this.panelLeft.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 1F));
-            this.panelLeft.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 10.40268F));
-            this.panelLeft.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 19.63087F));
-            this.panelLeft.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 12.91946F));
-            this.panelLeft.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 15.9396F));
-            this.panelLeft.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 15.10068F));
-            this.panelLeft.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 12.75167F));
-            this.panelLeft.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 13.25503F));
+            this.panelLeft.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 9F));
+            this.panelLeft.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 17F));
+            this.panelLeft.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 11F));
+            this.panelLeft.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 14F));
+            this.panelLeft.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 13F));
+            this.panelLeft.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 10F));
+            this.panelLeft.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 13F));
+            this.panelLeft.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 13F));
             this.panelLeft.Size = new System.Drawing.Size(72, 648);
             this.panelLeft.TabIndex = 529;
             // 
@@ -1813,6 +1816,28 @@ namespace AgOpenGPS
             this.btnStartAgIO.UseVisualStyleBackColor = false;
             this.btnStartAgIO.Click += new System.EventHandler(this.btnStartAgIO_Click);
             // 
+            // btnEasyDriveQuick
+            //
+            this.btnEasyDriveQuick.BackColor = System.Drawing.Color.Transparent;
+            this.btnEasyDriveQuick.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.btnEasyDriveQuick.FlatAppearance.BorderSize = 0;
+            this.btnEasyDriveQuick.FlatAppearance.CheckedBackColor = System.Drawing.Color.Transparent;
+            this.btnEasyDriveQuick.FlatAppearance.MouseDownBackColor = System.Drawing.Color.Transparent;
+            this.btnEasyDriveQuick.FlatAppearance.MouseOverBackColor = System.Drawing.Color.Transparent;
+            this.btnEasyDriveQuick.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnEasyDriveQuick.Font = new System.Drawing.Font("Tahoma", 9F, System.Drawing.FontStyle.Bold);
+            this.btnEasyDriveQuick.ForeColor = System.Drawing.Color.DarkGreen;
+            this.btnEasyDriveQuick.Image = global::AgOpenGPS.Properties.Resources.ABTrackAB;
+            this.btnEasyDriveQuick.ImageAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            this.btnEasyDriveQuick.Name = "btnEasyDriveQuick";
+            this.btnEasyDriveQuick.TabIndex = 537;
+            this.btnEasyDriveQuick.Enabled = false;
+            this.btnEasyDriveQuick.Text = "EASY\nDRIVE";
+            this.btnEasyDriveQuick.TextAlign = System.Drawing.ContentAlignment.BottomCenter;
+            this.btnEasyDriveQuick.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageAboveText;
+            this.btnEasyDriveQuick.UseVisualStyleBackColor = false;
+            this.btnEasyDriveQuick.Click += new System.EventHandler(this.btnEasyDriveQuick_Click);
+            //
             // btnJobMenu
             // 
             this.btnJobMenu.BackColor = System.Drawing.Color.Transparent;
@@ -3114,6 +3139,7 @@ namespace AgOpenGPS
         private System.Windows.Forms.Label lblCurrentField;
         private System.Windows.Forms.Button btnFieldStats;
         public System.Windows.Forms.Button btnJobMenu;
+        private System.Windows.Forms.Button btnEasyDriveQuick;
         private System.Windows.Forms.Button btnGPSData;
         public System.Windows.Forms.Button btnSwapABRecordedPath;
         private System.Windows.Forms.Button btnSimReverseDirection;

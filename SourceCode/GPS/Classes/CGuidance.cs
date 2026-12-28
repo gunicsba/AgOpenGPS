@@ -94,6 +94,13 @@ namespace AgOpenGPS
 
             if (mf.isReverse) inty = 0;
 
+            //never move the line more than this
+            if (Properties.VehicleSettings.Default.setAssist_isOn)
+            {
+                if (inty > 0.5) inty = 0.5;
+                else if (inty < -0.5) inty = -0.5;
+            }
+
             if (mf.ahrs.imuRoll != 88888)
                 steerAngleGu += mf.ahrs.imuRoll * -sideHillCompFactor;
 
@@ -104,7 +111,7 @@ namespace AgOpenGPS
             mf.vehicle.modeActualXTE = (distanceFromCurrentLinePivot);
 
             //Convert to millimeters from meters
-            mf.guidanceLineDistanceOff = (short)Math.Round(distanceFromCurrentLinePivot * 1000.0, MidpointRounding.AwayFromZero);
+            mf.guidanceLineDistanceOff = (short)Math.Round(Math.Max(-31.0, Math.Min(31.0, distanceFromCurrentLinePivot)) * 1000.0, MidpointRounding.AwayFromZero);
             mf.guidanceLineSteerAngle = (short)(steerAngleGu * 100);
         }
 
@@ -147,12 +154,16 @@ namespace AgOpenGPS
             vec3 steerA = new vec3(curPtA);
             vec3 steerB = new vec3(curPtB);
 
-            //create the AB segment to offset
-            steerA.easting += (Math.Sin(steerA.heading + glm.PIBy2) * (inty));
-            steerA.northing += (Math.Cos(steerA.heading + glm.PIBy2) * (inty));
+            //inty is as seen from the driver, the heading of the points is always the heading of the AB line.
+            //driving against the AB direction the offset has to go to the other side, or the integral makes the error bigger
+            double offset = mf.ABLine.isHeadingSameWay || !Properties.VehicleSettings.Default.setAssist_isOn ? inty : -inty;
 
-            steerB.easting += (Math.Sin(steerB.heading + glm.PIBy2) * (inty));
-            steerB.northing += (Math.Cos(steerB.heading + glm.PIBy2) * (inty));
+            //create the AB segment to offset
+            steerA.easting += (Math.Sin(steerA.heading + glm.PIBy2) * offset);
+            steerA.northing += (Math.Cos(steerA.heading + glm.PIBy2) * offset);
+
+            steerB.easting += (Math.Sin(steerB.heading + glm.PIBy2) * offset);
+            steerB.northing += (Math.Cos(steerB.heading + glm.PIBy2) * offset);
 
             dx = steerB.easting - steerA.easting;
             dy = steerB.northing - steerA.northing;
@@ -397,6 +408,8 @@ namespace AgOpenGPS
 
                 if (steerHeadingError > glm.PIBy2) steerHeadingError -= Math.PI;
                 else if (steerHeadingError < -glm.PIBy2) steerHeadingError += Math.PI;
+
+                mf.vehicle.modeActualHeadingError = glm.toDegrees(steerHeadingError);
 
                 DoSteerAngleCalc();
             }

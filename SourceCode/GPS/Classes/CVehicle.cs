@@ -100,6 +100,17 @@ namespace AgOpenGPS
         public int modeTimeCounter = 0;
         public double goalDistance = 0;
 
+        //the hold look ahead in use, normal or for a corner
+        public double holdNow = 0;
+        //for the way an implement is brought to the line, the setting is for coming back after a deviation
+        private const double CalmHold = 3.0;
+
+        /// <summary>
+        /// Look ahead for driving to the line, not shorter than what stays calm
+        /// </summary>
+        public double CalmDistance => Math.Max(goalDistance,
+            CalmHold * (1.0 + (mf.avgSpeed * 0.05 * goalPointLookAheadMult)));
+
         public VehicleConfig VehicleConfig { get; }
 
         public double UpdateGoalPointDistance()
@@ -107,8 +118,30 @@ namespace AgOpenGPS
             double xTE = Math.Abs(modeActualXTE);
             double goalPointDistance = mf.avgSpeed * 0.05 * goalPointLookAheadMult;
 
-            double LoekiAheadHold = goalPointLookAheadHold;
-            double LoekiAheadAcquire = goalPointLookAheadHold * goalPointAcquireFactor;
+            double hold = goalPointLookAheadHold;
+
+            //a calmer response in corners while the implement is guided, straight parts keep the normal value
+            double cornerHold = Properties.ToolSettings.Default.setToolGuide_cornerHold;
+            if (cornerHold >= 1) hold += (cornerHold - hold) * mf.toolGuide.cornerAmount * (mf.toolGuide.isApproach ? 1.0 : mf.toolWeight);
+
+            //a quick response is good on the line, but far from it or steep to it the vehicle begins to swing
+            double calmHold = Math.Max(1.0, Math.Min(5.0, Properties.VehicleSettings.Default.setAssist_calmHold));
+            if (Properties.VehicleSettings.Default.setAssist_isOn && hold < calmHold)
+            {
+                double beside = mf.toolGuide.isActive ? mf.toolGuide.pathDistance : modeActualXTE;
+                double steep = mf.toolGuide.isActive ? mf.toolGuide.pathHeading : modeActualHeadingError;
+                //on a side slope it drives a bit beside the line and at an angle, that is not coming to the line
+                double slope = 1.0 - mf.steerAssist.flat;
+                double calm = Math.Max((Math.Abs(beside) - 0.08 - (slope * 0.6)) / 0.30, (Math.Abs(steep) - 3.0 - (slope * 7.0)) / 8.0);
+                //looking further ahead in a curve would cut it
+                if (!mf.toolGuide.isActive) calm *= 1.0 - mf.curveAmount;
+                hold += (calmHold - hold) * Math.Max(0, Math.Min(1, calm));
+            }
+
+            holdNow = hold;
+
+            double LoekiAheadHold = hold;
+            double LoekiAheadAcquire = hold * goalPointAcquireFactor;
 
             if (xTE <= 0.1)
             {

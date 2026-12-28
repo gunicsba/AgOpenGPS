@@ -108,6 +108,7 @@ namespace AgOpenGPS
                 toolStripDropDownButton1.Enabled = false;
                 toolStripDropDownButton4.Enabled = false;
                 btnJobMenu.Enabled = false;
+                btnEasyDriveQuick.Enabled = false;
                 return;
             }
             else
@@ -118,6 +119,28 @@ namespace AgOpenGPS
                 toolStripDropDownButton4.Enabled = true;
                 //Job/Field button only enabled when GPS position is initialized to prevent opening FormJob with SIM coords while GNSS is still initializing
                 btnJobMenu.Enabled = isGPSPositionInitialized;
+                btnEasyDriveQuick.Enabled = isGPSPositionInitialized &&
+                    (isEasyDriveMode ? isEasyDriveABCreated : !isJobStarted);
+
+                if (isEasyDriveMode && isEasyDriveABCreated)
+                {
+                    if (btnEasyDriveQuick.Text != "+")
+                    {
+                        btnEasyDriveQuick.Text = "+";
+                        btnEasyDriveQuick.Font = new System.Drawing.Font("Tahoma", 25F, System.Drawing.FontStyle.Bold);
+                        btnEasyDriveQuick.Image = null;
+                        btnEasyDriveQuick.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+                        btnEasyDriveQuick.TextImageRelation = System.Windows.Forms.TextImageRelation.Overlay;
+                    }
+                }
+                else if (btnEasyDriveQuick.Text != "EASY\nDRIVE")
+                {
+                    btnEasyDriveQuick.Text = "EASY\nDRIVE";
+                    btnEasyDriveQuick.Font = new System.Drawing.Font("Tahoma", 9F, System.Drawing.FontStyle.Bold);
+                    btnEasyDriveQuick.Image = global::AgOpenGPS.Properties.Resources.ABTrackAB;
+                    btnEasyDriveQuick.TextAlign = System.Drawing.ContentAlignment.BottomCenter;
+                    btnEasyDriveQuick.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageAboveText;
+                }
             }
 
             ////////////////////////////////////////////// 10 second ///////////////////////////////////////////////////////
@@ -1254,12 +1277,12 @@ namespace AgOpenGPS
                                 return;
                             }
 
-                            //u turn, k turn or spiral turn
+                            //u turn, k turn, spiral turn or half omega
                             middle += 140;
                             if (point.X > middle - 25 && point.X < middle + 25)
                             {
                                 yt.uTurnStyle++;
-                                if (yt.uTurnStyle > 2) yt.uTurnStyle = 0;
+                                if (yt.uTurnStyle > CYouTurn.HalfOmegaStyle) yt.uTurnStyle = 0;
                                 yt.ResetSpiralSkips();
                                 yt.ResetCreatedYouTurn();
 

@@ -98,7 +98,7 @@ namespace AgOpenGPS
         {
             _viewport.BeginPaint();
 
-            SectionsVisual.DrawSections(mf.triStrip);
+            SectionsVisual.DrawSections(mf.PaintStrips);
 
             for (int j = 0; j < mf.bnd.bndList.Count; j++)
             {

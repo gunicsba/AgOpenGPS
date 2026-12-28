@@ -6,6 +6,30 @@ namespace AgOpenGPS
 {
     public static class TractorBitmaps
     {
+        /// <summary>
+        /// For the settings: with the front wheels, on the main screen they are drawn apart because they turn
+        /// </summary>
+        public static Bitmap GetPreview(TractorBrand brand)
+        {
+            using (Bitmap body = GetBitmap(brand))
+            using (Bitmap wheel = Properties.Resources.z_FrontWheels)
+            {
+                Bitmap preview = new Bitmap(body.Width, body.Height, System.Drawing.Imaging.PixelFormat.Format32bppArgb);
+                using (Graphics graphics = Graphics.FromImage(preview))
+                {
+                    graphics.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
+                    graphics.DrawImage(body, new Rectangle(0, 0, body.Width, body.Height));
+                    //the same places and size as in CVehicle
+                    int wide = body.Width / 2;
+                    int high = body.Height * 3 / 4;
+                    int top = (body.Height / 4) - (high / 2);
+                    graphics.DrawImage(wheel, new Rectangle((body.Width / 4) - (wide / 2), top, wide, high));
+                    graphics.DrawImage(wheel, new Rectangle((body.Width * 3 / 4) - (wide / 2), top, wide, high));
+                }
+                return preview;
+            }
+        }
+
         public static Bitmap GetBitmap(TractorBrand brand)
         {
             switch (brand)
@@ -36,6 +60,10 @@ namespace AgOpenGPS
                     return BrandImages.TractorValtra;
                 case TractorBrand.JCB:
                     return BrandImages.TractorJCB;
+                case TractorBrand.MTZ:
+                    return BrandImages.TractorMTZ;
+                case TractorBrand.Zetor:
+                    return BrandImages.TractorZetor;
                 default:
                     return BrandImages.TractorAoG;
             }

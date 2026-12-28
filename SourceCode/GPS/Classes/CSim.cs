@@ -63,7 +63,11 @@ namespace AgOpenGPS
 
             mf.mc.actualSteerAngleDegrees = steerangleAve;
 
-            double temp = stepDistance * Math.Tan(steerangleAve * 0.0165329252) / 2;
+            //turn like the vehicle that is set. It was always one with a wheelbase of 2 metres,
+            //so the steer angle calculated by guidance was too much and it went inside of every curve
+            double wheelbase = mf.vehicle.VehicleConfig.Wheelbase;
+            if (wheelbase < 1) wheelbase = 2;
+            double temp = stepDistance * Math.Tan(glm.toRadians(steerangleAve)) / wheelbase;
             headingTrue += temp;
             if (headingTrue > glm.twoPI) headingTrue -= glm.twoPI;
             if (headingTrue < 0) headingTrue += glm.twoPI;

@@ -28,6 +28,13 @@ namespace AgOpenGPS.Properties
         public bool setTool_isToolRearFixed = false;
         public bool setTool_isToolTBT = false;
         public bool setTool_isToolFront = false;
+        // A second mounted implement in front, together with the one behind
+        public bool setTool_isFrontToo = false;
+        public double setTool_frontLength = 4.5;
+        public double setTool_frontWidth = 3;
+        public double setTool_frontOffset = 0;
+        public bool setTool_isFrontMiddleOff = true;
+        public Color setTool_frontColor = Color.FromArgb(250, 150, 20);
         public bool setTool_isSectionsNotZones = true;
         public bool setTool_isSectionOffWhenOut = true;
         public bool setTool_isDisplayTramControl = true;
@@ -141,10 +148,67 @@ namespace AgOpenGPS.Properties
         public double setVehicle_hydraulicLiftLookAhead = 2;
         public bool setF_isSteerWorkSwitchEnabled = false;
 
+        // Implement on the line, see CToolGuide. Slope shift is in CSteerAssist, but belongs to the implement
+        public double setHalfTurn_exitRadius = 0;
+        public double setHalfTurn_turnRadius = 0;
+        public double setHalfTurn_entryRadius = 0;
+        public double setHalfTurn_bulge = 4;
+        public double setHalfTurn_maxAngle = 80;
+        public double setHalfTurn_soft = 2;
+        public double setHalfTurn_maxEarlier = 20;
+        public bool setToolGuide_isOn = false;
+        public bool setToolGuide_isShown = true;
+        // The warning for sliding on a slope, also when the distance is not shown
+        public bool setToolGuide_isSlideShown = true;
+        public bool setToolGuide_isOnAB = false;
+        public bool setApproach_isOn = false;
+        public double setApproach_maxAngle = 45;
+        public double setApproach_past = 0.6;
+        public double setToolGuide_holdOff = 100;
+        public double setToolGuide_lead = 0;
+        public double setToolGuide_maxShift = 1.0;
+        // Hold look ahead in corners, below 1 the normal value is used there too
+        public double setToolGuide_cornerHold = 3;
+        // How far the vehicle may go past the next part of the line in a sharp corner, 0 is off
+        public double setToolGuide_cornerOver = 3.0;
+        public double setToolGuide_cornerRadius = 7;
+        public double setToolGuide_cornerOutside = 5;
+        public double setAssist_slopeShift = 0;
+
         public LoadResult Load(string toolFileName)
         {
             // Mark the U-turn values as unread, so a profile saved before they moved here does not keep
             // the values of the previously loaded profile (missing keys leave the fields untouched).
+            // A profile without these must not take them over from the implement used before
+            setHalfTurn_exitRadius = 0;
+            setHalfTurn_turnRadius = 0;
+            setHalfTurn_entryRadius = 0;
+            setHalfTurn_bulge = 4;
+            setHalfTurn_maxAngle = 80;
+            setHalfTurn_soft = 2;
+            setHalfTurn_maxEarlier = 20;
+            setToolGuide_isOn = false;
+            setToolGuide_isShown = true;
+            setToolGuide_isSlideShown = true;
+            setToolGuide_isOnAB = false;
+            setApproach_isOn = false;
+            setApproach_maxAngle = 45;
+            setApproach_past = 0.6;
+            setToolGuide_holdOff = 100;
+            setToolGuide_lead = 0;
+            setToolGuide_maxShift = 1.0;
+            setToolGuide_cornerHold = 3;
+            setToolGuide_cornerOver = 3.0;
+            setToolGuide_cornerRadius = 7;
+            setToolGuide_cornerOutside = 5;
+            setAssist_slopeShift = 0;
+            setTool_isFrontToo = false;
+            setTool_frontLength = 4.5;
+            setTool_frontWidth = 3;
+            setTool_frontOffset = 0;
+            setTool_isFrontMiddleOff = true;
+            setTool_frontColor = Color.FromArgb(250, 150, 20);
+
             set_youTurnDistanceFromBoundary = double.NaN;
             set_youSkipWidth = Unread;
             set_youTurnRadius = double.NaN;

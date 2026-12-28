@@ -293,6 +293,26 @@ namespace AgOpenGPS.ResourcesBrands {
         /// <summary>
         ///   Looks up a localized resource of type System.Drawing.Bitmap.
         /// </summary>
+        internal static System.Drawing.Bitmap BrandMTZ {
+            get {
+                object obj = ResourceManager.GetObject("BrandMTZ", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Drawing.Bitmap.
+        /// </summary>
+        internal static System.Drawing.Bitmap BrandZetor {
+            get {
+                object obj = ResourceManager.GetObject("BrandZetor", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Drawing.Bitmap.
+        /// </summary>
         internal static System.Drawing.Bitmap BrandNewHolland {
             get {
                 object obj = ResourceManager.GetObject("BrandNewHolland", resourceCulture);
@@ -493,6 +513,16 @@ namespace AgOpenGPS.ResourcesBrands {
         /// <summary>
         ///   Looks up a localized resource of type System.Drawing.Bitmap.
         /// </summary>
+        internal static System.Drawing.Bitmap TractorMTZ {
+            get {
+                object obj = ResourceManager.GetObject("TractorMTZ", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Drawing.Bitmap.
+        /// </summary>
         internal static System.Drawing.Bitmap TractorNewHolland {
             get {
                 object obj = ResourceManager.GetObject("TractorNewHolland", resourceCulture);
@@ -536,6 +566,16 @@ namespace AgOpenGPS.ResourcesBrands {
         internal static System.Drawing.Bitmap TractorValtra {
             get {
                 object obj = ResourceManager.GetObject("TractorValtra", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Drawing.Bitmap.
+        /// </summary>
+        internal static System.Drawing.Bitmap TractorZetor {
+            get {
+                object obj = ResourceManager.GetObject("TractorZetor", resourceCulture);
                 return ((System.Drawing.Bitmap)(obj));
             }
         }

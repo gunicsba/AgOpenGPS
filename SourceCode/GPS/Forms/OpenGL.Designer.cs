@@ -147,12 +147,13 @@ namespace AgOpenGPS
 
                     GL.LineWidth(2);
 
-                    for (int j = 0; j < triStrip.Count; j++)
+                    List<CPatches> painted = PaintStrips;
+                    for (int j = 0; j < painted.Count; j++)
                     {
                         //every time the section turns off and on is a new patch //check if in frustum or not
                         bool isDraw;
 
-                        int patches = triStrip[j].patchList.Count;
+                        int patches = painted[j].patchList.Count;
 
                         if (patches > 0)
                         {
@@ -164,7 +165,7 @@ namespace AgOpenGPS
                             if (camera.camSetDistance < -5000) mipmap = 16;
 
                             //for every new chunk of patch
-                            foreach (var triList in triStrip[j].patchList)
+                            foreach (var triList in painted[j].patchList)
                             {
                                 //check for even
                                 if (triList.Count % 2 == 0)
@@ -342,6 +343,8 @@ namespace AgOpenGPS
                         }
                     }
 
+                    DrawFrontFollowUp();
+
                     if (tram.displayMode != 0) tram.DrawTram();
 
                     GL.PolygonMode(MaterialFace.Front, PolygonMode.Fill);
@@ -514,6 +517,9 @@ namespace AgOpenGPS
                     if (isTreePlantModeOn) DrawTreePlantIndicator();
 
                     if (trk.idx > -1 && !ct.isContourBtnOn) DrawTrackInfo();
+
+                    if (IsToolDistanceShown) DrawToolDistance();
+                    else if (IsSlideShown) DrawSlide(ToolDistanceTop);
 
                     if (bnd.bndList.Count > 0 && yt.isYouTurnBtnOn) DrawUTurnBtn();
 
@@ -909,6 +915,8 @@ namespace AgOpenGPS
                 }
             }
 
+            DrawFrontInBackBuffer();
+
             //draw 245 green for the tram tracks
 
             if (tool.isDisplayTramControl && tram.displayMode != 0 && (trk.idx > -1))
@@ -1119,6 +1127,16 @@ namespace AgOpenGPS
 
             for (int j = 0; j < tool.numOfSections; j++)
             {
+                //the front implement works here
+                if (section[j].isBehindFront)
+                {
+                    section[j].isSectionRequiredOn = false;
+                    section[j].sectionOnRequest = false;
+                    section[j].sectionOffRequest = true;
+                    section[j].isMappingOn = false;
+                    continue;
+                }
+
                 //Off or too slow or going backwards
                 if (section[j].sectionBtnState == btnStates.Off || avgSpeed < vehicle.slowSpeedCutoff || section[j].speedPixels < 0)
                 {
@@ -1327,6 +1345,8 @@ namespace AgOpenGPS
                 }
             }
 
+            UpdateFrontTool();
+
             //Checks the workswitch or steerSwitch if required
             if (ahrs.isAutoSteerAuto || mc.isRemoteWorkSystemOn)
                 mc.CheckWorkAndSteerSwitch();
@@ -1338,7 +1358,7 @@ namespace AgOpenGPS
             {
                 for (int j = 0; j < tool.numOfSections; j++)
                 {
-                    if (isobus.IsSectionOn(j))
+                    if (isobus.IsSectionOn(j) && !section[j].isBehindFront)
                         section[j].isMappingOn = true;
                     else
                         section[j].isMappingOn = false;
@@ -1540,15 +1560,16 @@ namespace AgOpenGPS
                 //draw patches
                 int count2;
 
-                for (int j = 0; j < triStrip.Count; j++)
+                List<CPatches> painted = PaintStrips;
+                for (int j = 0; j < painted.Count; j++)
                 {
                     //every time the section turns off and on is a new patch
-                    int patchCount = triStrip[j].patchList.Count;
+                    int patchCount = painted[j].patchList.Count;
 
                     if (patchCount > 0)
                     {
                         //for every new chunk of patch
-                        foreach (var triList in triStrip[j].patchList)
+                        foreach (var triList in painted[j].patchList)
                         {
                             //draw the triangle in each triangle strip
                             GL.Begin(PrimitiveType.TriangleStrip);
@@ -1851,9 +1872,15 @@ namespace AgOpenGPS
             GL.Color3(1.0f, 1.0f, 1.0f);
 
             Texture2D uTurnTexture = yt.uTurnStyle == 0 ? ScreenTextures.UTurnU
-                : yt.uTurnStyle == 1 ? ScreenTextures.UTurnH : ScreenTextures.UTurnSpiral;
+                : yt.uTurnStyle == 1 ? ScreenTextures.UTurnH
+                : yt.IsHalfOmegaTurn ? ScreenTextures.UTurnU : ScreenTextures.UTurnSpiral;
             XyCoord uTurnTextureCenter = new XyCoord(two3, 130);
             uTurnTexture.DrawCentered(uTurnTextureCenter, new XyDelta(32, 30));
+            if (yt.IsHalfOmegaTurn)
+            {
+                GL.Color3(1.0f, 0.75f, 0.2f);
+                font.DrawText(two3 - 9, 160, "D");
+            }
 
             two3 -= 140;
             GL.Color3(0.927f, 0.9635f, 0.74f);
@@ -2517,6 +2544,105 @@ namespace AgOpenGPS
             GL.End();
         }
 
+        private bool IsToolDistanceShown =>
+            Properties.ToolSettings.Default.setToolGuide_isShown && toolGuide.isMeasured && !yt.isYouTurnTriggered;
+
+        //on a side slope it slides much more than usual, for every kind of line and without one
+        private bool IsSlideShown =>
+            Properties.ToolSettings.Default.setToolGuide_isSlideShown && slopeSlip.isSliding && !yt.isYouTurnTriggered;
+
+        private int ToolDistanceTop => (IsHeadlandDistanceShown ? 175 : 70) + (int)((oglMain.Height - 600) / 12.0) + 4;
+
+        private void DrawSlide(int top)
+        {
+            bool isHungarian = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "hu";
+            string text = isHungarian ? "NAGY OLDALCSUSZAS" : "SIDE SLIP";
+            GL.Color3(1.0f, 0.35f, 0.2f);
+            font.DrawText(-(int)(text.Length * 0.5 * 16), top, text, 1.0);
+        }
+
+        private int ToolDistanceHeight => (int)(35 * (1.0 + ((100.0 + (oglMain.Height - 600.0)) * 0.0012))) + 28;
+
+        private double avgToolDistance = 0;
+
+        /// <summary>
+        /// The implement beside the line, the same as the one of the vehicle above it but in blue
+        /// </summary>
+        private void DrawToolDistance()
+        {
+            GL.Disable(EnableCap.DepthTest);
+
+            avgToolDistance = (avgToolDistance * 0.8) + ((toolGuide.toolDistance + shownSlip) * 0.2);
+            double distance = Math.Max(-999, Math.Min(999, avgToolDistance * (isMetric ? 100 : 39.37)));
+
+            string text;
+            if (Math.Abs(distance) < 0.9999) text = "> 0 <";
+            else if (distance < 0) text = Math.Abs(distance).ToString("N0") + " >";
+            else text = "< " + Math.Abs(distance).ToString("N0");
+
+            //after reversing it is only a guess
+            if (toolKnown < 0.8) text += " ?";
+
+            double textSize = (100.0 + (oglMain.Height - 600.0)) * 0.0012;
+            int top = ToolDistanceTop;
+            int wide = Math.Max(64, NavWidth / 18);
+
+            //blue, and darker further from the line
+            double far = Math.Min(Math.Abs(distance), 40) * 0.01;
+            GL.Color4(0.45 - far, 0.85 - far, 1.0, 1.0);
+            ScreenTextures.CrossTrackBackground.Draw(
+                new XyCoord(-wide, top + (32 * (1 + textSize))), new XyCoord(wide, top));
+
+            GL.Color4(0.05f, 0.05f, 0.12f, 1);
+            int center = -(int)(text.Length * 0.5 * (18 * (1.0 + textSize)));
+            font.DrawText(center, top - 1, text, 1.0 + textSize);
+
+            if (IsSlideShown)
+            {
+                DrawSlide(top + (int)(33 * (1 + textSize)));
+                return;
+            }
+
+            if (cornerTurn.isActive)
+            {
+                bool isHu4 = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "hu";
+                string text4 = isHu4 ? "SAROK" : "CORNER";
+                GL.Color3(1.0f, 0.65f, 0.1f);
+                font.DrawText(-(int)(text4.Length * 0.5 * 16), top + (int)(33 * (1 + textSize)), text4, 1.0);
+                return;
+            }
+
+            if (toolApproach.isActive)
+            {
+                bool isHu = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "hu";
+                string text2 = isHu ? "RAALLAS" : "APPROACH";
+                GL.Color3(0.45f, 0.85f, 1.0f);
+                font.DrawText(-(int)(text2.Length * 0.5 * 16), top + (int)(33 * (1 + textSize)), text2, 1.0);
+                return;
+            }
+
+            if (toolPilot.isActive)
+            {
+                bool isHu5 = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "hu";
+                string text5 = isHu5 ? "ESZKOZ" : "IMPLEMENT";
+                GL.Color3(0.6f, 0.95f, 0.6f);
+                font.DrawText(-(int)(text5.Length * 0.5 * 16), top + (int)(33 * (1 + textSize)), text5, 1.0);
+                return;
+            }
+
+            //which steer response is in use
+            if (toolGuide.isActive && !isStanleyUsed && Properties.ToolSettings.Default.setToolGuide_cornerHold >= 1)
+            {
+                bool isCorner = toolGuide.cornerAmount > 0.2;
+                bool isHungarian = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "hu";
+                string mode = (isCorner ? (isHungarian ? "KANYAR " : "CORNER ") : (isHungarian ? "EGYENES " : "STRAIGHT "))
+                    + vehicle.holdNow.ToString("N1");
+                if (isCorner) GL.Color3(1.0f, 0.65f, 0.1f);
+                else GL.Color3(0.6f, 0.95f, 0.6f);
+                font.DrawText(-(int)(mode.Length * 0.5 * 16), top + (int)(33 * (1 + textSize)), mode, 1.0);
+            }
+        }
+
         private void DrawTrackInfo()
         {
             string offs = "";
@@ -2553,6 +2679,8 @@ namespace AgOpenGPS
             int baseDown = IsHeadlandDistanceShown ? 175 : 70;
             int offset = (int)((oglMain.Height - 600) / 12.0);
             down = baseDown + offset;
+            if (IsToolDistanceShown) down += ToolDistanceHeight;
+            else if (IsSlideShown) down += 32;
 
             double textSize = (300 + (double)(oglMain.Height - 600)) * 0.0012 + 1;
 
@@ -3180,7 +3308,7 @@ namespace AgOpenGPS
             }
             else
             {
-                foreach (CPatches patches in triStrip)
+                foreach (CPatches patches in PaintStrips)
                 {
                     //for every new chunk of patch
                     foreach (List<vec3> triList in patches.patchList)
