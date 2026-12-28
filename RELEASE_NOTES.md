@@ -30,6 +30,20 @@
 - **Kattintható nyomszámok (0–9)** – a Beállítások > Megjelenítés alatt bekapcsolható („Pass Numbers”). A jármű mindkét oldalán a szomszédos nyomokra 0–9 számokat rajzol, 10 méterenként, 60 m-re előre és hátra. A szám ugyanaz, mint a kihagyás-mezőben (0 = a szomszédos nyom). Egy számra koppintva a kihagyás erre az értékre áll, és a tervezett forduló azonnal frissül; a másik oldalon lévő számra koppintva a forduló iránya is átvált. A következő forduló oldala világosabb, a kiválasztott kihagyás sárga. Váltakozó vagy munkált nyomok módban a 0 visszakapcsol normál kihagyásra.
 - **Távolság a tábla széléig fordulósáv nélkül** – ha a „Fordulósáv távolság” be van kapcsolva, de nincs fordulósáv (vagy ki van kapcsolva), a számláló most is látszik: bekapcsolt U-kanyarnál a fordulóvonalig („Turn:”), egyébként a tábla határáig („Edge:”) mér. A hangjelzés ugyanúgy működik.
 
+### Easy Drive
+- **Egyszerűbb és gyorsabban elérhető Easy Drive** – külön EASY DRIVE gomb a főképernyő bal oldalán, nem kell a menüben keresni. A szélesség megadása után indulhat a munka, tábla létrehozása nélkül.
+- **Gyors AB egyenes** – egyetlen nagy A/B gomb: A pont, B pont, és kész a vonal. Utána a főképernyő gombja „+" lesz, azzal bármikor új AB egyenes vehető fel.
+- Az Easy Drive megtartja a betöltött eszközprofilt (szakaszok, eltolás, átfedés), a szélesség, a tengely–csapszeg távolság és a vontatott/függesztett mód az induló ablakban állítható.
+
+### Munkaeszköz és kormányzás
+- **Eszközvezetés a vonalra** – vontatott és függesztett eszköznél a program előre számol, és úgy kormányoz, hogy az eszköz maradjon a vonalon, ne csak a traktor. Külön kapcsolható görbén/határnyomon és AB egyenesen. Alapból ki van kapcsolva.
+- **Éles sarkok** – ha a sarok élesebb, mint amit a traktor be tud venni, előbb kezd fordulni, teljes kormánnyal. A vonal nem változik. Az eszközvezetés része.
+- **Függesztett front és hátsó eszköz egyben** – például kombinált kaszához. A front eszköznek saját helye, szakaszvezérlése és színe van, a fogás szélessége a kettő együtt.
+- **Tartós eltérés korrekciója** (A+ fül) – választható, javaslatot adó méréssel. Alapból ki van kapcsolva.
+- **D forduló** – új fordulóstílus.
+- **Eszköz távolsága a vonaltól** a főképernyőn, és figyelmeztetés szokatlanul nagy oldalcsúszásnál lejtőn.
+- **MTZ és Zetor** a járműképek között.
+
 ### Egyéb
 - **Irány szűrő (VTG)** – új csúszka az Irány beállításoknál (egyantennás csoport), 0–98%. Azt adja meg, hogy az előző irányból mennyi marad meg: 0% = az új értéket használja változtatás nélkül, 30% = 30% régi + 70% új. Körkörösen számol (359° és 1° átlaga ≈ 0°), és megállás után újraindul. **Sorvezetős** (lightbar) traktoroknál a hepehupás talajon ugráló irányt nyugtatja. Alapértéke 0, tehát semmi sem változik, amíg nem használod. Csak a VTG-alapú irányra hat.
 <img width="1232" height="692" alt="image" src="https://github.com/user-attachments/assets/0381f00a-f12b-4088-9dea-6ec93666d2be" />
@@ -74,6 +88,9 @@
 - **U-forduló be- és kivezető egyenese** – az U alakú (széles) fordulónál a forduló eleji és végi egyenes szakasz a fordulási sugár kb. 1%-ával (5 m-es sugárnál 5 cm, 7 m-esnél 7 cm) a vezetővonal mellett, a forduló belső oldala felé futott. Ezért a forduló indításakor az XTE hirtelen ennyit ugrott, és a traktor belerántott a kormányba; a forduló végén, a vonalra visszaálláskor ugyanez történt. Most mindkét szakasz pontosan a vonalon fut. Az omega fordulót nem érintette.
 - **Telepítő – biztonsági mentés** – a Dokumentumok\AgOpenGPS mappa mentése sok táblánál sokáig tartott, és közben a telepítő lefagyottnak tűnt. Most sokszor gyorsabb (egy 300 fájlos mappán 13 másodperc helyett 1), és két külön választható része van: a **beállítások** (profilok, AgIO – gyors) és a **táblák**. Mentés közben a telepítő kiírja, mit ment. A két mentés külön zip fájlba kerül a Dokumentumok mappába (`AgOpenGPS_backup_settings_<dátum>.zip`, `AgOpenGPS_backup_fields_<dátum>.zip`). Egy futó AgOpenGPS / AgIO által nyitva tartott fájl már nem akasztja meg a mentést; ha a mentés mégsem sikerül, a telepítő megkérdezi, folytassa-e.
 - **Művelőutak görbe vonalon** – rövid görbe vonalnál a művelőutak kb. 100 m-rel a görbe vége után véget értek, és nem érték el a tábla határát. Most mindkét irányban a határig futnak, ahogy az AB vonalnál. *Köszönet: Richard Klasens, #1237.*
+- Nagyon éles görbesarok külső oldalán nem volt kormányparancs, a traktor egyenesen ment tovább.
+- A vonaltól 32,7 m-nél távolabb hibás távolság jelent meg (túlcsordulás).
+- A szimulátor a beállított tengelytávval fordul, nem fixen 2 méteressel.
 
 ## Frissítés előtt olvasd el
 - **Munkaeszköz-eltolás:** ha eddig kézzel adtad hozzá az eltolást a fordulótávolsághoz, hogy a kasza ne vigye ki a kerítést most ez kétszer számít. Állítsd újra a fordulótávolságot.
@@ -86,6 +103,7 @@
 - **Forduló beállításai:** frissítés után minden munkaeszköz a mostani (közös) forduló-értékekkel indul, semmi sem változik. Utána munkaeszközönként külön állíthatók.
 
 ## Ismert korlátok
+- Az eszközvezetés, az éles sarok, a front + hátsó eszköz, az A+ korrekció és a D forduló **még nem járt éles terepen**, csak szimulátorban lett kipróbálva.
 - A spirál forduló, a lefedettség-alapú automatikus kihagyás és az eltolás-alapú fordulóvonal **még nem járt éles terepen**, csak szimulátorban lett kipróbálva. Kérjük, jelezd a tapasztalatokat.
 - A „megművelt nyomok" jelölései csak a memóriában élnek; újraindítás után a festett terület alapján épülnek újra.
 - A hivatalos fejlesztői ág új NTRIP-kliense (#1246, #1255) szándékosan **nincs benne**, a régi, javított NTRIP maradt.
@@ -110,6 +128,20 @@ Marek (#1221), aortner (#1219, #1222), Richard Klasens, Sujan Dumaru (#1261, #12
 - **Implement offset in the turn line** – an offset implement sticks out on one side of the vehicle. The turn line now moves depending on the turn direction (vehicle width is taken from the track width setting), so the side that sticks out stays away from the fence.
 - **Clickable pass numbers (0–9)** – turn on in Settings > Display ("Pass Numbers"). Draws the numbers 0–9 on the neighbouring passes on both sides of the vehicle, every 10 m, 60 m forward and back. The number is the same as in the skip box (0 = the next pass). Tapping a number sets the skip to it and the planned turn updates at once; tapping a number on the other side also switches the turn direction. The side of the next turn is brighter and the selected skip is yellow. In alternate or worked-tracks mode, tapping 0 switches back to normal skipping.
 - **Distance to the field edge without a headland** – with "Headland Distance" on but no headland (or headland off), the counter is now shown too: it measures to the turn line ("Turn:") when U-turn is on, otherwise to the field boundary ("Edge:"). The warning sound works the same way.
+
+### Easy Drive
+- **Simpler Easy Drive that is quicker to reach** – its own EASY DRIVE button on the left of the main screen, no need to look for it in the menu. Enter the width and work can start, without making a field.
+- **Quick AB line** – one large A/B button: point A, point B, and the line is there. After that the button on the main screen becomes "+", to make a new AB line at any time.
+- Easy Drive keeps the loaded implement profile (sections, offset, overlap). Width, axle to hitch distance and trailed/mounted can be set in the start window.
+
+### Implement and steering
+- **Implement guidance** – for trailed and mounted implements the program calculates ahead and steers so that the implement stays on the line, not only the tractor. Separate switches for curves/boundary tracks and AB lines. Off by default.
+- **Sharp corners** – a corner that is sharper than the tractor can drive is started earlier, at full lock. The line does not change. Part of implement guidance.
+- **Front and rear mounted implement together** – for example a mower combination. The front one has its own place, section control and color, the pass width is that of both together.
+- **Correction of lasting errors** (A+ tab) – optional, with a measurement that suggests values. Off by default.
+- **D turn** – a new U-turn style.
+- **Distance of the implement from the line** on the main screen, and a warning for unusual side slip on slopes.
+- **MTZ and Zetor** in the vehicle pictures.
 
 ### Other
 - **Heading filter (VTG)** – a new slider in the Heading settings (single antenna group), 0–98%. It sets how much of the previous heading is kept: 0% uses the new value as it is, 30% is 30% old + 70% new. It works around the circle (the average of 359° and 1° is about 0°) and starts fresh after standing still. It calms the jumping heading of lightbar tractors on bumpy fields. Default is 0, so nothing changes until you use it. It only affects the VTG based heading.
@@ -153,6 +185,9 @@ Marek (#1221), aortner (#1219, #1222), Richard Klasens, Sujan Dumaru (#1261, #12
 - **U-turn lead-in and lead-out lines** – with the U-shaped (wide) turn, the straight parts at the start and end of the turn ran about 1% of the turn radius beside the guidance lines (5 cm with a 5 m radius, 7 cm with 7 m), toward the inside of the turn. When the turn started, the XTE jumped by that much and the tractor jerked the steering to correct; the same happened when it went back onto the line at the end. Both parts now lie exactly on the lines. The omega turn was not affected.
 - **Installer – backup** – backing up the Documents\AgOpenGPS folder took a long time with many fields, and the installer looked frozen meanwhile. It is now many times faster (1 second instead of 13 on a 300-file folder) and split into two options: **settings** (profiles, AgIO – quick) and **fields**. The installer shows what it is backing up. The two backups are separate zips in Documents (`AgOpenGPS_backup_settings_<date>.zip`, `AgOpenGPS_backup_fields_<date>.zip`). A file held open by a running AgOpenGPS / AgIO no longer stops the backup; if the backup still fails, the installer asks whether to continue.
 - **Tramlines on curves** – on a short curve the tramlines stopped about 100 m past the end of the curve instead of reaching the field boundary. They now run to the boundary in both directions, as on AB lines. *Thanks: Richard Klasens, #1237.*
+- Outside of a very sharp curve corner there was no steering command, the tractor went straight on.
+- More than 32.7 m from the line the distance was wrong (overflow).
+- The simulator turns with the wheelbase that is set, not with a fixed 2 metres.
 
 ## Read before upgrading
 - **Implement offset:** if you used to add the offset to the U-turn distance by hand, it now counts twice. Reduce the turn distance.
@@ -165,6 +200,7 @@ Marek (#1221), aortner (#1219, #1222), Richard Klasens, Sujan Dumaru (#1261, #12
 - **U-turn settings:** after upgrading every tool starts with the current (shared) U-turn values, so nothing changes. After that they can be set per tool.
 
 ## Known limitations
+- Implement guidance, sharp corners, front and rear implement together, the A+ correction and the D turn have **not been through real field trials**, only the simulator.
 - The new NTRIP client of the official develop branch (#1246, #1255) is **left out** on purpose; the old, fixed NTRIP client stays.
 - The spiral turn, the coverage based auto-skip and the offset based turn line have **not been through real field trials**, only the simulator. Please report your experience.
 - The "worked tracks" marks live in memory only; after a restart they are rebuilt from the painted area.
