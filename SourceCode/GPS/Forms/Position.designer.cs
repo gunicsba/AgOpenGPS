@@ -918,6 +918,12 @@ namespace AgOpenGPS
                 ABLine.CalculateTreePlantDistance();
             }
 
+            // Tree planting: pulse the auto sections at each line
+            if (isTreePlantModeOn && ABLine.treePlantLines.Count > 0)
+                ABLine.UpdateTreePlantPulse(!isReverse && avgSpeed > vehicle.slowSpeedCutoff);
+            else
+                ABLine.UpdateTreePlantPulse(false);
+
             // If Drive button off - normal autosteer 
             if (!vehicle.isInFreeDriveMode)
             {

@@ -36,11 +36,18 @@ namespace AgOpenGPS
             this.lblShift = new System.Windows.Forms.Label();
             this.btnShiftSnap = new System.Windows.Forms.Button();
             this.btnShiftZero = new System.Windows.Forms.Button();
+            this.groupBoxPulse = new System.Windows.Forms.GroupBox();
+            this.btnSectionPulse = new System.Windows.Forms.Button();
+            this.btnPulseUnit = new System.Windows.Forms.Button();
+            this.lblPulseLength = new System.Windows.Forms.Label();
+            this.nudPulseLength = new AgOpenGPS.NudlessNumericUpDown();
             this.groupBoxShift.SuspendLayout();
+            this.groupBoxPulse.SuspendLayout();
             this.groupBoxRefLine.SuspendLayout();
             this.groupBoxSettings.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.nudGridSpacing)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.nudNumLines)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.nudPulseLength)).BeginInit();
             this.SuspendLayout();
             //
             // groupBoxRefLine
@@ -232,6 +239,71 @@ namespace AgOpenGPS
             this.btnShiftZero.UseVisualStyleBackColor = false;
             this.btnShiftZero.Click += new System.EventHandler(this.btnShiftZero_Click);
             //
+            // groupBoxPulse
+            //
+            this.groupBoxPulse.Controls.Add(this.btnSectionPulse);
+            this.groupBoxPulse.Controls.Add(this.btnPulseUnit);
+            this.groupBoxPulse.Controls.Add(this.lblPulseLength);
+            this.groupBoxPulse.Controls.Add(this.nudPulseLength);
+            this.groupBoxPulse.Font = new System.Drawing.Font("Tahoma", 11F, System.Drawing.FontStyle.Bold);
+            this.groupBoxPulse.Location = new System.Drawing.Point(12, 371);
+            this.groupBoxPulse.Name = "groupBoxPulse";
+            this.groupBoxPulse.Size = new System.Drawing.Size(430, 120);
+            this.groupBoxPulse.TabIndex = 6;
+            this.groupBoxPulse.TabStop = false;
+            this.groupBoxPulse.Text = "Section control at the lines";
+            //
+            // btnSectionPulse
+            //
+            this.btnSectionPulse.BackColor = System.Drawing.Color.LightGray;
+            this.btnSectionPulse.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnSectionPulse.Font = new System.Drawing.Font("Tahoma", 12F, System.Drawing.FontStyle.Bold);
+            this.btnSectionPulse.Location = new System.Drawing.Point(10, 28);
+            this.btnSectionPulse.Name = "btnSectionPulse";
+            this.btnSectionPulse.Size = new System.Drawing.Size(120, 80);
+            this.btnSectionPulse.TabIndex = 0;
+            this.btnSectionPulse.Text = "OFF";
+            this.btnSectionPulse.UseVisualStyleBackColor = false;
+            this.btnSectionPulse.Click += new System.EventHandler(this.btnSectionPulse_Click);
+            //
+            // btnPulseUnit
+            //
+            this.btnPulseUnit.BackColor = System.Drawing.Color.WhiteSmoke;
+            this.btnPulseUnit.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnPulseUnit.Font = new System.Drawing.Font("Tahoma", 11F, System.Drawing.FontStyle.Bold);
+            this.btnPulseUnit.Location = new System.Drawing.Point(140, 28);
+            this.btnPulseUnit.Name = "btnPulseUnit";
+            this.btnPulseUnit.Size = new System.Drawing.Size(130, 80);
+            this.btnPulseUnit.TabIndex = 1;
+            this.btnPulseUnit.Text = "Time (s)";
+            this.btnPulseUnit.UseVisualStyleBackColor = false;
+            this.btnPulseUnit.Click += new System.EventHandler(this.btnPulseUnit_Click);
+            //
+            // lblPulseLength
+            //
+            this.lblPulseLength.Font = new System.Drawing.Font("Tahoma", 10F);
+            this.lblPulseLength.Location = new System.Drawing.Point(280, 28);
+            this.lblPulseLength.Name = "lblPulseLength";
+            this.lblPulseLength.Size = new System.Drawing.Size(140, 34);
+            this.lblPulseLength.Text = "On length";
+            this.lblPulseLength.TextAlign = System.Drawing.ContentAlignment.BottomCenter;
+            //
+            // nudPulseLength
+            //
+            this.nudPulseLength.BackColor = System.Drawing.Color.White;
+            this.nudPulseLength.DecimalPlaces = 2;
+            this.nudPulseLength.Font = new System.Drawing.Font("Tahoma", 14.25F, System.Drawing.FontStyle.Bold);
+            this.nudPulseLength.Increment = new decimal(new int[] { 5, 0, 0, 131072 }); // 0.05
+            this.nudPulseLength.Location = new System.Drawing.Point(290, 70);
+            this.nudPulseLength.Maximum = new decimal(new int[] { 30, 0, 0, 0 });
+            this.nudPulseLength.Minimum = new decimal(new int[] { 5, 0, 0, 131072 }); // 0.05
+            this.nudPulseLength.Name = "nudPulseLength";
+            this.nudPulseLength.ReadOnly = true;
+            this.nudPulseLength.Size = new System.Drawing.Size(120, 30);
+            this.nudPulseLength.TabIndex = 2;
+            this.nudPulseLength.Value = new decimal(new int[] { 5, 0, 0, 65536 }); // 0.5
+            this.nudPulseLength.Click += new System.EventHandler(this.nud_Click);
+            //
             // btnToggle
             //
             this.btnToggle.BackColor = System.Drawing.Color.WhiteSmoke;
@@ -239,7 +311,7 @@ namespace AgOpenGPS
             this.btnToggle.Font = new System.Drawing.Font("Tahoma", 11F, System.Drawing.FontStyle.Bold);
             this.btnToggle.ForeColor = System.Drawing.Color.Black;
             this.btnToggle.Image = global::AgOpenGPS.Properties.Resources.TracksInvisible;
-            this.btnToggle.Location = new System.Drawing.Point(12, 375);
+            this.btnToggle.Location = new System.Drawing.Point(12, 501);
             this.btnToggle.Name = "btnToggle";
             this.btnToggle.Size = new System.Drawing.Size(100, 80);
             this.btnToggle.TabIndex = 2;
@@ -251,7 +323,7 @@ namespace AgOpenGPS
             this.btnAngleOutput.BackColor = System.Drawing.Color.LightGray;
             this.btnAngleOutput.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnAngleOutput.Font = new System.Drawing.Font("Tahoma", 9F, System.Drawing.FontStyle.Bold);
-            this.btnAngleOutput.Location = new System.Drawing.Point(120, 375);
+            this.btnAngleOutput.Location = new System.Drawing.Point(120, 501);
             this.btnAngleOutput.Name = "btnAngleOutput";
             this.btnAngleOutput.Size = new System.Drawing.Size(160, 80);
             this.btnAngleOutput.TabIndex = 3;
@@ -266,7 +338,7 @@ namespace AgOpenGPS
             this.bntOK.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.bntOK.Font = new System.Drawing.Font("Tahoma", 14.25F);
             this.bntOK.Image = global::AgOpenGPS.Properties.Resources.OK64;
-            this.bntOK.Location = new System.Drawing.Point(340, 375);
+            this.bntOK.Location = new System.Drawing.Point(340, 501);
             this.bntOK.Name = "bntOK";
             this.bntOK.Size = new System.Drawing.Size(100, 80);
             this.bntOK.TabIndex = 4;
@@ -279,11 +351,12 @@ namespace AgOpenGPS
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.Color.Gainsboro;
-            this.ClientSize = new System.Drawing.Size(454, 467);
+            this.ClientSize = new System.Drawing.Size(454, 593);
             this.ControlBox = false;
             this.Controls.Add(this.bntOK);
             this.Controls.Add(this.btnAngleOutput);
             this.Controls.Add(this.btnToggle);
+            this.Controls.Add(this.groupBoxPulse);
             this.Controls.Add(this.groupBoxShift);
             this.Controls.Add(this.groupBoxSettings);
             this.Controls.Add(this.groupBoxRefLine);
@@ -296,8 +369,10 @@ namespace AgOpenGPS
             this.groupBoxRefLine.ResumeLayout(false);
             this.groupBoxSettings.ResumeLayout(false);
             this.groupBoxShift.ResumeLayout(false);
+            this.groupBoxPulse.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.nudGridSpacing)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.nudNumLines)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.nudPulseLength)).EndInit();
             this.ResumeLayout(false);
         }
 
@@ -322,5 +397,10 @@ namespace AgOpenGPS
         private System.Windows.Forms.Label lblShift;
         private System.Windows.Forms.Button btnShiftSnap;
         private System.Windows.Forms.Button btnShiftZero;
+        private System.Windows.Forms.GroupBox groupBoxPulse;
+        private System.Windows.Forms.Button btnSectionPulse;
+        private System.Windows.Forms.Button btnPulseUnit;
+        private System.Windows.Forms.Label lblPulseLength;
+        private AgOpenGPS.NudlessNumericUpDown nudPulseLength;
     }
 }

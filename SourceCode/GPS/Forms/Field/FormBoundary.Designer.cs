@@ -51,6 +51,7 @@
             this.btnCancel = new System.Windows.Forms.Button();
             this.btnOpenGoogleEarth = new System.Windows.Forms.Button();
             this.btnDelete = new System.Windows.Forms.Button();
+            this.btnMakeOuter = new System.Windows.Forms.Button();
             this.panelMain.SuspendLayout();
             this.panelChoose.SuspendLayout();
             this.panelKML.SuspendLayout();
@@ -108,6 +109,7 @@
             this.panelMain.Controls.Add(this.labelBounds);
             this.panelMain.Controls.Add(this.btnOpenGoogleEarth);
             this.panelMain.Controls.Add(this.btnDelete);
+            this.panelMain.Controls.Add(this.btnMakeOuter);
             this.panelMain.Location = new System.Drawing.Point(4, 6);
             this.panelMain.Name = "panelMain";
             this.panelMain.Size = new System.Drawing.Size(608, 299);
@@ -118,7 +120,7 @@
             this.btnBuildBoundaryFromTracks.FlatAppearance.BorderSize = 0;
             this.btnBuildBoundaryFromTracks.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnBuildBoundaryFromTracks.Image = global::AgOpenGPS.Properties.Resources.BoundaryFromTracks;
-            this.btnBuildBoundaryFromTracks.Location = new System.Drawing.Point(286, 10);
+            this.btnBuildBoundaryFromTracks.Location = new System.Drawing.Point(315, 10);
             this.btnBuildBoundaryFromTracks.Name = "btnBuildBoundaryFromTracks";
             this.btnBuildBoundaryFromTracks.Size = new System.Drawing.Size(64, 64);
             this.btnBuildBoundaryFromTracks.TabIndex = 219;
@@ -325,7 +327,7 @@
             this.btnBingMaps.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnBingMaps.Font = new System.Drawing.Font("Tahoma", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnBingMaps.Image = global::AgOpenGPS.Properties.Resources.bing1;
-            this.btnBingMaps.Location = new System.Drawing.Point(190, 10);
+            this.btnBingMaps.Location = new System.Drawing.Point(239, 10);
             this.btnBingMaps.Name = "btnBingMaps";
             this.btnBingMaps.Size = new System.Drawing.Size(62, 63);
             this.btnBingMaps.TabIndex = 217;
@@ -339,7 +341,7 @@
             this.btnAdd.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnAdd.Font = new System.Drawing.Font("Tahoma", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnAdd.Image = global::AgOpenGPS.Properties.Resources.AddNew;
-            this.btnAdd.Location = new System.Drawing.Point(396, 10);
+            this.btnAdd.Location = new System.Drawing.Point(410, 10);
             this.btnAdd.Name = "btnAdd";
             this.btnAdd.Size = new System.Drawing.Size(62, 63);
             this.btnAdd.TabIndex = 214;
@@ -369,7 +371,7 @@
             this.btnOpenGoogleEarth.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnOpenGoogleEarth.Font = new System.Drawing.Font("Tahoma", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnOpenGoogleEarth.Image = global::AgOpenGPS.Properties.Resources.GoogleEarth;
-            this.btnOpenGoogleEarth.Location = new System.Drawing.Point(96, 10);
+            this.btnOpenGoogleEarth.Location = new System.Drawing.Point(163, 10);
             this.btnOpenGoogleEarth.Name = "btnOpenGoogleEarth";
             this.btnOpenGoogleEarth.Size = new System.Drawing.Size(62, 63);
             this.btnOpenGoogleEarth.TabIndex = 213;
@@ -390,6 +392,21 @@
             this.btnDelete.TextAlign = System.Drawing.ContentAlignment.BottomCenter;
             this.btnDelete.UseVisualStyleBackColor = true;
             this.btnDelete.Click += new System.EventHandler(this.btnDelete_Click);
+            // 
+            // btnMakeOuter
+            // 
+            this.btnMakeOuter.Enabled = false;
+            this.btnMakeOuter.FlatAppearance.BorderSize = 0;
+            this.btnMakeOuter.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnMakeOuter.Font = new System.Drawing.Font("Tahoma", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnMakeOuter.Image = global::AgOpenGPS.Properties.Resources.ABSwapPoints;
+            this.btnMakeOuter.Location = new System.Drawing.Point(87, 10);
+            this.btnMakeOuter.Name = "btnMakeOuter";
+            this.btnMakeOuter.Size = new System.Drawing.Size(62, 63);
+            this.btnMakeOuter.TabIndex = 66;
+            this.btnMakeOuter.TextAlign = System.Drawing.ContentAlignment.BottomCenter;
+            this.btnMakeOuter.UseVisualStyleBackColor = true;
+            this.btnMakeOuter.Click += new System.EventHandler(this.btnMakeOuter_Click);
             // 
             // FormBoundary
             // 
@@ -423,6 +440,7 @@
 
         #endregion
         private System.Windows.Forms.Button btnDelete;
+        private System.Windows.Forms.Button btnMakeOuter;
         private System.Windows.Forms.Label labelBounds;
         private System.Windows.Forms.Label Thru;
         private System.Windows.Forms.Label Area;

@@ -178,6 +178,9 @@ namespace AgOpenGPS
             // optional
             TryLoad("Elevation.txt", LoadCriticality.Optional, () => ElevationFiles.Load(dir), out var elevation);
 
+            // --- Tree planting lines, rebuilt from the tool profile once tracks and boundary are in ---
+            ABLine.RestoreTreePlantLines();
+
             // --- Final UI refresh ---
             PanelsAndOGLSize();
             SetButtons();

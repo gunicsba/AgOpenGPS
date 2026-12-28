@@ -1415,7 +1415,8 @@ namespace AgOpenGPS
             isBtnAutoSteerOn = false;
             btnAutoSteer.Image = trk.isAutoSnapToPivot ? Properties.Resources.AutoSteerOffSnapToPivot : Properties.Resources.AutoSteerOff;
 
-            //Tree Planting mode
+            //Tree Planting mode, the lines belong to the closed field
+            ABLine.ClearTreePlantLines();
             isTreePlantModeOn = Properties.ToolSettings.Default.setTool_isTreePlantMode;
             isTreePlantAngleOutputOn = Properties.ToolSettings.Default.setTool_treePlantAngleOutput;
 
