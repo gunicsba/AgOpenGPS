@@ -12,7 +12,7 @@ namespace AgOpenGPS
 {
     /// <summary>
     /// Detailed log of the steering: one line for every GPS cycle, all settings at the start, and every change after that.
-    /// Two csv files are made each time it is started, name_cycles.csv and name_settings.csv.
+    /// Three csv files are made each time it is started, name_cycles.csv, name_settings.csv and name_turns.csv.
     /// The lines are written to the disk by a thread of its own, so a slow disk can not hold up the steering.
     ///
     /// No reference to the main form, so it can be tested on its own.
@@ -24,14 +24,18 @@ namespace AgOpenGPS
         /// </summary>
         private static readonly string[] neverLogged = { "ApiKey", "Password", "SimLatitude", "SimLongitude" };
 
-        public const string CyclesEnding = "_cycles.csv", SettingsEnding = "_settings.csv";
+        public const string CyclesEnding = "_cycles.csv", SettingsEnding = "_settings.csv", TurnsEnding = "_turns.csv";
 
         private const int mostWaiting = 5000;
 
+        private enum Kind { Cycle, Setting, Turn }
+
         private class Line
         {
-            public bool isSetting;
+            public Kind kind;
             public string text;
+            //of a turn, text is the begin of every line
+            public vec3[] points;
         }
 
         private class Setting
@@ -49,7 +53,8 @@ namespace AgOpenGPS
 
         private BlockingCollection<Line> waiting;
         private Thread writer;
-        private string cyclesFile = "", settingsFile = "";
+        private string cyclesFile = "", settingsFile = "", turnsFile = "";
+        private int turns = 0;
         private double lastCheck = 0;
         private volatile string problem = "";
 
@@ -67,6 +72,7 @@ namespace AgOpenGPS
 
         public string CyclesFile => cyclesFile;
         public string SettingsFile => settingsFile;
+        public string TurnsFile => turnsFile;
 
         /// <param name="columns">names of the values that are added for every cycle</param>
         public CSteerLog(params string[] columns)
@@ -136,23 +142,26 @@ namespace AgOpenGPS
             row.Clear();
             cyclesFile = Path.Combine(directory, name + CyclesEnding);
             settingsFile = Path.Combine(directory, name + SettingsEnding);
+            turnsFile = Path.Combine(directory, name + TurnsEnding);
+            turns = 0;
             waiting = new BlockingCollection<Line>(mostWaiting);
             IsOn = true;
             lastCheck = 0;
             clock.Restart();
 
-            Put(false, "time_utc,t_s," + string.Join(",", columns));
-            Put(true, "time_utc,t_s,what,group,name,old,new");
-            Put(true, Now() + ",start,Program,Version,," + Quote(version));
+            Put(Kind.Cycle, "time_utc,t_s," + string.Join(",", columns));
+            Put(Kind.Setting, "time_utc,t_s,what,group,name,old,new");
+            Put(Kind.Turn, "time_utc,t_s,turn,source,left,point,e,n,heading");
+            Put(Kind.Setting, Now() + ",start,Program,Version,," + Quote(version));
             foreach (Setting setting in settings)
             {
                 setting.last = Read(setting);
-                Put(true, Now() + ",start," + setting.group + "," + setting.name + ",," + Quote(ToText(setting.last)));
+                Put(Kind.Setting, Now() + ",start," + setting.group + "," + setting.name + ",," + Quote(ToText(setting.last)));
             }
 
             BlockingCollection<Line> lines = waiting;
-            string cycles = cyclesFile, changes = settingsFile;
-            writer = new Thread(() => Write(lines, cycles, changes))
+            string cycles = cyclesFile, changes = settingsFile, ways = turnsFile;
+            writer = new Thread(() => Write(lines, cycles, changes, ways))
             {
                 IsBackground = true,
                 Name = "Steer log",
@@ -203,6 +212,12 @@ namespace AgOpenGPS
             row.Append(value ? ",1" : ",0");
         }
 
+        /// <param name="value">without a comma</param>
+        public void Add(string value)
+        {
+            row.Append(',').Append(value);
+        }
+
         /// <summary>
         /// This value is not there now
         /// </summary>
@@ -215,7 +230,7 @@ namespace AgOpenGPS
         {
             if (!IsOn) return;
 
-            Put(false, Now() + row);
+            Put(Kind.Cycle, Now() + row);
             row.Clear();
 
             if (clock.Elapsed.TotalSeconds - lastCheck < 0.5) return;
@@ -224,6 +239,21 @@ namespace AgOpenGPS
         }
 
         #endregion
+
+        /// <summary>
+        /// The way of a turn that was just calculated, all points with the same time
+        /// </summary>
+        /// <param name="isManual">started with the button on the screen</param>
+        public void AddTurn(bool isManual, bool isLeft, IList<vec3> points)
+        {
+            if (!IsOn || points.Count == 0) return;
+
+            turns++;
+            string begin = Now() + "," + turns.ToString(CultureInfo.InvariantCulture) + (isManual ? ",manual," : ",auto,") + (isLeft ? "1," : "0,");
+            vec3[] copy = new vec3[points.Count];
+            points.CopyTo(copy, 0);
+            Put(Kind.Turn, begin, copy);
+        }
 
         /// <summary>
         /// Write the settings that are not the same as last time
@@ -237,7 +267,7 @@ namespace AgOpenGPS
                 object value = Read(setting);
                 if (Equals(value, setting.last)) continue;
 
-                Put(true, Now() + ",change," + setting.group + "," + setting.name + ","
+                Put(Kind.Setting, Now() + ",change," + setting.group + "," + setting.name + ","
                     + Quote(ToText(setting.last)) + "," + Quote(ToText(value)));
                 setting.last = value;
             }
@@ -255,9 +285,9 @@ namespace AgOpenGPS
             }
         }
 
-        private void Put(bool isSetting, string text)
+        private void Put(Kind kind, string text, vec3[] points = null)
         {
-            if (!waiting.TryAdd(new Line { isSetting = isSetting, text = text })) Lost++;
+            if (!waiting.TryAdd(new Line { kind = kind, text = text, points = points })) Lost++;
         }
 
         private string Now()
@@ -280,22 +310,45 @@ namespace AgOpenGPS
         }
 
         //on the thread of the log
-        private void Write(BlockingCollection<Line> lines, string cycles, string changes)
+        private static void WriteTurn(StreamWriter writer, Line turn)
+        {
+            for (int i = 0; i < turn.points.Length; i++)
+            {
+                vec3 point = turn.points[i];
+                writer.Write(turn.text);
+                writer.Write((i + 1).ToString(CultureInfo.InvariantCulture));
+                foreach (double value in new[] { point.easting, point.northing, glm.toDegrees(point.heading) })
+                {
+                    writer.Write(',');
+                    writer.Write(Math.Round(value, 3).ToString(CultureInfo.InvariantCulture));
+                }
+                writer.WriteLine();
+            }
+        }
+
+        //on the thread of the log
+        private void Write(BlockingCollection<Line> lines, string cycles, string changes, string ways)
         {
             try
             {
                 using (StreamWriter cycleWriter = new StreamWriter(cycles, false, new UTF8Encoding(false)))
                 using (StreamWriter settingWriter = new StreamWriter(changes, false, new UTF8Encoding(false)))
+                using (StreamWriter turnWriter = new StreamWriter(ways, false, new UTF8Encoding(false)))
                 {
                     Stopwatch sinceFlush = Stopwatch.StartNew();
                     while (!lines.IsCompleted)
                     {
-                        if (lines.TryTake(out Line line, 500)) (line.isSetting ? settingWriter : cycleWriter).WriteLine(line.text);
+                        if (lines.TryTake(out Line line, 500))
+                        {
+                            if (line.points != null) WriteTurn(turnWriter, line);
+                            else (line.kind == Kind.Cycle ? cycleWriter : line.kind == Kind.Setting ? settingWriter : turnWriter).WriteLine(line.text);
+                        }
 
                         //not more than about a second is lost when the power goes off
                         if (sinceFlush.ElapsedMilliseconds < 1000) continue;
                         cycleWriter.Flush();
                         settingWriter.Flush();
+                        turnWriter.Flush();
                         sinceFlush.Restart();
                     }
                 }

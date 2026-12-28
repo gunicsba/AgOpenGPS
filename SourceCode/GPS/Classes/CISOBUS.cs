@@ -365,12 +365,16 @@ namespace AgOpenGPS
             mf.SendPgnToLoop(message);
         }
 
+        /// <summary>
+        /// The same as IsAlive, only asked: it does not touch the button
+        /// </summary>
+        public bool IsHeartbeatFresh => timestamp != default && DateTimeOffset.Now - timestamp < TimeSpan.FromSeconds(1);
+
         public bool IsAlive()
         {
             // Button visible = TC is running (heartbeat received within 1 second)
             // Button image indicates implement status (idle/on/off)
-            bool isAlive = (timestamp != default &&
-                           DateTimeOffset.Now - timestamp < TimeSpan.FromSeconds(1));
+            bool isAlive = IsHeartbeatFresh;
 
             mf.btnIsobusSectionControl.Visible = isAlive;
 

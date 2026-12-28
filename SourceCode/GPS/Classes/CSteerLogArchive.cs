@@ -7,7 +7,7 @@ using System.Linq;
 namespace AgOpenGPS
 {
     /// <summary>
-    /// Keeps the files of the steer log small: the two csv files of a log go into one zip, and the oldest
+    /// Keeps the files of the steer log small: the csv files of a log go into one zip, and the oldest
     /// zips are deleted when the folder is too large. Only files of the steer log are ever touched.
     ///
     /// Slow, not to be used on the thread of the steering. Nothing here throws, the answer is a line for the event log.
@@ -18,7 +18,7 @@ namespace AgOpenGPS
 
         private const string Prefix = "Steer_";
         private const int longestField = 60;
-        private static readonly string[] endings = { CSteerLog.CyclesEnding, CSteerLog.SettingsEnding };
+        private static readonly string[] endings = { CSteerLog.CyclesEnding, CSteerLog.SettingsEnding, CSteerLog.TurnsEnding };
 
         /// <summary>
         /// Name for a new log, Steer_field_date_time. Never one that is in use

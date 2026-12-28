@@ -1136,6 +1136,8 @@ namespace AgOpenGPS
                                 yt.SmoothYouTurn(6);
                             }
 
+                            if (yt.youTurnPhase == 10) LogSteerTurn(false);
+
                             if (yt.isTurnCreationTooClose && !yt.turnTooCloseTrigger)
                             {
                                 yt.turnTooCloseTrigger = true;

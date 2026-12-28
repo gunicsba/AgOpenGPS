@@ -54,7 +54,7 @@ namespace AgOpenGPS.Tests.Classes
         }
 
         [Test]
-        public void Zip_HasBothFilesAndTheCsvAreGone()
+        public void Zip_HasAllFilesAndTheCsvAreGone()
         {
             CSteerLog log = new CSteerLog("a");
             log.Start(directory, "Steer_A_1", "1");
@@ -65,7 +65,7 @@ namespace AgOpenGPS.Tests.Classes
 
             Assert.That(CSteerLogArchive.Zip(directory, "Steer_A_1"), Does.StartWith("Steer log zipped"));
             Assert.That(Names(), Is.EqualTo(new[] { "Steer_A_1.zip" }));
-            Assert.That(Inside("Steer_A_1.zip"), Is.EqualTo(new[] { "Steer_A_1_cycles.csv", "Steer_A_1_settings.csv" }));
+            Assert.That(Inside("Steer_A_1.zip"), Is.EqualTo(new[] { "Steer_A_1_cycles.csv", "Steer_A_1_settings.csv", "Steer_A_1_turns.csv" }));
             using (ZipArchive archive = ZipFile.OpenRead(Path.Combine(directory, "Steer_A_1.zip")))
             using (StreamReader reader = new StreamReader(archive.Entries[0].Open()))
                 Assert.That(reader.ReadToEnd(), Is.EqualTo(cycles));
@@ -86,6 +86,7 @@ namespace AgOpenGPS.Tests.Classes
         {
             Make("Steer_A_cycles.csv");
             Make("Steer_A_settings.csv");
+            Make("Steer_A_turns.csv");
             //the power went off while this one was made
             Make("Steer_A.zip.part", "half");
             Make("Steer_B_cycles.csv");
@@ -95,7 +96,7 @@ namespace AgOpenGPS.Tests.Classes
 
             CSteerLogArchive.ZipLeftovers(directory);
             Assert.That(Names(), Is.EqualTo(new[] { "AgOpenGPS_Events_Log.txt", "Steer_A.zip", "Steer_B.zip", "Steer_mine.csv", "other_cycles.csv" }));
-            Assert.That(Inside("Steer_A.zip"), Has.Length.EqualTo(2));
+            Assert.That(Inside("Steer_A.zip"), Has.Length.EqualTo(3));
         }
 
         [Test]

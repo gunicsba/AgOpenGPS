@@ -96,6 +96,26 @@ namespace AgOpenGPS.Tests.Classes
         }
 
         [Test]
+        public void Turn_HasALineForEveryPoint()
+        {
+            CSteerLog log = new CSteerLog("a");
+            log.AddTurn(false, true, new[] { new vec3(9, 9, 0) });
+            log.Start(directory, "test", "1");
+            log.AddTurn(false, true, new[] { new vec3(1.23456, -2, 0), new vec3(3, 4, System.Math.PI / 2) });
+            log.AddTurn(true, false, new[] { new vec3(5, 6, 0) });
+            log.AddTurn(false, true, new vec3[0]);
+            log.Stop();
+
+            string[] lines = File.ReadAllLines(log.TurnsFile);
+            Assert.That(lines, Has.Length.EqualTo(4));
+            Assert.That(lines[0], Is.EqualTo("time_utc,t_s,turn,source,left,point,e,n,heading"));
+            Assert.That(lines[1], Does.EndWith(",1,auto,1,1,1.235,-2,0"));
+            Assert.That(lines[2], Does.EndWith(",1,auto,1,2,3,4,90"));
+            Assert.That(lines[3], Does.EndWith(",2,manual,0,1,5,6,0"));
+            Assert.That(lines[2].Split(',').Take(2), Is.EqualTo(lines[1].Split(',').Take(2)));
+        }
+
+        [Test]
         public void NoDirectory_IsAProblemAndNotAnException()
         {
             CSteerLog log = new CSteerLog("a");

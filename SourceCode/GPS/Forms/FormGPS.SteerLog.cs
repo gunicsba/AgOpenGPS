@@ -27,6 +27,9 @@ namespace AgOpenGPS
         //how long the log itself took in the last cycle
         private double steerLogTime = 0;
 
+        //the last turn that was calculated
+        private bool isSteerLogTurnManual = false, isSteerLogTurnLeft = false;
+
         private void MakeSteerLog()
         {
             steerLog = new CSteerLog(
@@ -38,7 +41,8 @@ namespace AgOpenGPS
                 "steer_on", "steer_switch", "work_switch", "free_drive", "uturn", "contour", "stanley",
                 "track", "track_mode", "path", "same_way",
                 "distance_mm", "heading_error", "look_ahead_m", "goal_e", "goal_n", "radius_m", "integral_m",
-                "angle_wanted", "angle_sent", "status_sent", "dead_zone", "angle_actual", "pwm", "sensor");
+                "angle_wanted", "angle_sent", "status_sent", "dead_zone", "angle_actual", "pwm", "sensor",
+                "sections", "section_mode");
 
             steerLog.WatchAll("Vehicle", typeof(VehicleSettings), () => VehicleSettings.Default);
             steerLog.WatchAll("Tool", typeof(ToolSettings), () => ToolSettings.Default);
@@ -69,6 +73,9 @@ namespace AgOpenGPS
             steerLog.Watch("Live", "module_wasOffset",
                 () => (int)unchecked((short)((p_252.pgn[p_252.wasOffsetHi] << 8) + p_252.pgn[p_252.wasOffsetLo])));
             steerLog.Watch("Live", "module_ackerman", () => p_252.pgn[p_252.ackerman]);
+
+            //then the real state of the sections comes from the implement, otherwise it is calculated with the delays
+            steerLog.Watch("Live", "isobusSections", () => isobus.IsHeartbeatFresh && isobus.HasActiveClients);
         }
 
         /// <summary>
@@ -106,6 +113,9 @@ namespace AgOpenGPS
                     isJobStarted ? currentFieldDirectory : "", DateTime.Now);
                 steerLog.Start(RegistrySettings.logsDirectory, steerLogName, Application.ProductVersion);
                 Log.EventWriter("Steer log started: " + steerLog.CyclesFile);
+
+                //calculated before the log began, and still to be driven
+                if (yt.youTurnPhase == 10 || yt.isYouTurnTriggered) steerLog.AddTurn(isSteerLogTurnManual, isSteerLogTurnLeft, yt.ytList);
             }
 
             if (steerLog.Problem != "")
@@ -177,8 +187,33 @@ namespace AgOpenGPS
             steerLog.Add(mc.pwmDisplay);
             steerLog.Add(mc.sensorData);
 
+            steerLog.Add(SteerLogSections());
+            steerLog.Add(manualBtnState == btnStates.On ? 2 : autoBtnState == btnStates.Auto ? 1 : 0);
+
             steerLog.EndCycle();
             steerLogTime = (Stopwatch.GetTimestamp() - from) * toMs;
+        }
+
+        /// <summary>
+        /// The way of a turn is ready. Once for every calculation, also when steering is off
+        /// </summary>
+        /// <param name="isManual">started with the button on the screen</param>
+        public void LogSteerTurn(bool isManual)
+        {
+            isSteerLogTurnManual = isManual;
+            isSteerLogTurnLeft = yt.isTurnLeft;
+            if (isSteerLogOn && steerLog != null) steerLog.AddTurn(isManual, yt.isTurnLeft, yt.ytList);
+        }
+
+        //a digit for every section from left to right: 1 is asked for, 2 is really on, 3 is both.
+        //the letter keeps a spreadsheet from making a number of it
+        private string SteerLogSections()
+        {
+            char[] text = new char[tool.numOfSections + 1];
+            text[0] = 's';
+            for (int j = 0; j < tool.numOfSections; j++)
+                text[j + 1] = (char)('0' + (section[j].isSectionOn ? 1 : 0) + (section[j].isMappingOn ? 2 : 0));
+            return new string(text);
         }
 
         /// <summary>
