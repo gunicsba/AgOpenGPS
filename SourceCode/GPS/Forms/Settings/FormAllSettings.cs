@@ -244,8 +244,10 @@ namespace AgOpenGPS
             AddRow(right, "D Turn Entry Radius", tsDefault.setHalfTurn_entryRadius, ts.setHalfTurn_entryRadius);
             AddRow(right, "D Turn Past Line", tsDefault.setHalfTurn_bulge, ts.setHalfTurn_bulge);
             AddRow(right, "D Turn Max Angle", tsDefault.setHalfTurn_maxAngle, ts.setHalfTurn_maxAngle);
-            AddRow(right, "D Turn Softness", tsDefault.setHalfTurn_soft, ts.setHalfTurn_soft);
             AddRow(right, "D Turn Max Earlier", tsDefault.setHalfTurn_maxEarlier, ts.setHalfTurn_maxEarlier);
+            AddRow(right, "D Turn Auto Side", tsDefault.setHalfTurn_isAutoSide, ts.setHalfTurn_isAutoSide);
+            AddRow(right, "D Turn Auto Size", tsDefault.setHalfTurn_isAutoSize, ts.setHalfTurn_isAutoSize);
+            AddRow(right, "D Turn U Above Angle", tsDefault.setHalfTurn_plainAbove, ts.setHalfTurn_plainAbove);
         }
 
         // ── Environment: L = Display/Menu, M = AutoSteer + UTurn + GPS, R = Sound + Global + Work Switch ──

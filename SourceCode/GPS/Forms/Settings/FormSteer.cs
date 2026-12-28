@@ -390,6 +390,7 @@ namespace AgOpenGPS
         {
             //the style can also be changed on the main screen
             if (cboxHalfTurn.Checked != mf.yt.IsHalfOmegaTurn) ShowHalfTurnOn();
+            UpdateTurnTab();
 
             if (isSA)
             {

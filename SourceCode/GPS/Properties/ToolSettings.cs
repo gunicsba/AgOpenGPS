@@ -117,8 +117,11 @@ namespace AgOpenGPS.Properties
         public double setHalfTurn_entryRadius = 0;
         public double setHalfTurn_bulge = 4;
         public double setHalfTurn_maxAngle = 80;
-        public double setHalfTurn_soft = 2;
         public double setHalfTurn_maxEarlier = 20;
+        // Choose the side and the size by the angle of the field end, and a U turn above this angle (90 = never)
+        public bool setHalfTurn_isAutoSide = false;
+        public bool setHalfTurn_isAutoSize = false;
+        public double setHalfTurn_plainAbove = 90;
 
         public void ResetHalfTurn()
         {
@@ -127,8 +130,10 @@ namespace AgOpenGPS.Properties
             setHalfTurn_entryRadius = 0;
             setHalfTurn_bulge = 4;
             setHalfTurn_maxAngle = 80;
-            setHalfTurn_soft = 2;
             setHalfTurn_maxEarlier = 20;
+            setHalfTurn_isAutoSide = false;
+            setHalfTurn_isAutoSize = false;
+            setHalfTurn_plainAbove = 90;
         }
 
         // Headland

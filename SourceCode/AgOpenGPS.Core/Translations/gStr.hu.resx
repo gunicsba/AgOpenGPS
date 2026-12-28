@@ -2028,7 +2028,7 @@ Ne feledje: a CPD, a minimális PWM és az előretekintés kritikus beállítás
     <value>Ráálló ív (0 = alap)</value>
   </data>
   <data name="gsDTurnPastNextLine" xml:space="preserve">
-    <value>Túlnyúlás a soron</value>
+    <value>Túlnyúlás (+/-)</value>
   </data>
   <data name="gsDTurnBetweenLines" xml:space="preserve">
     <value>Sorok távolsága</value>
@@ -2047,5 +2047,17 @@ Ne feledje: a CPD, a minimális PWM és az előretekintés kritikus beállítás
   </data>
   <data name="gsDTurnRadiusTooSmall" xml:space="preserve">
     <value>Túl kicsi sugár!</value>
+  </data>
+  <data name="gsDTurnPlainAbove" xml:space="preserve">
+    <value>Sima U e szög fölött</value>
+  </data>
+  <data name="gsDTurnAutoSide" xml:space="preserve">
+    <value>Oldal táblavég szerint</value>
+  </data>
+  <data name="gsDTurnAutoSize" xml:space="preserve">
+    <value>Méret táblavég szerint</value>
+  </data>
+  <data name="gsDTurnFieldEnd" xml:space="preserve">
+    <value>Táblavég</value>
   </data>
 </root>

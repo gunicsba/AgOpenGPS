@@ -2026,7 +2026,7 @@ Remember: CPD, Min PWM, and Look Ahead are critical settings. </value>
     <value>Entry arc (0 = normal)</value>
   </data>
   <data name="gsDTurnPastNextLine" xml:space="preserve">
-    <value>Past the next line</value>
+    <value>Past the line (+/-)</value>
   </data>
   <data name="gsDTurnBetweenLines" xml:space="preserve">
     <value>Between the lines</value>
@@ -2045,5 +2045,17 @@ Remember: CPD, Min PWM, and Look Ahead are critical settings. </value>
   </data>
   <data name="gsDTurnRadiusTooSmall" xml:space="preserve">
     <value>Radius too small!</value>
+  </data>
+  <data name="gsDTurnPlainAbove" xml:space="preserve">
+    <value>U turn above angle</value>
+  </data>
+  <data name="gsDTurnAutoSide" xml:space="preserve">
+    <value>Side by field end</value>
+  </data>
+  <data name="gsDTurnAutoSize" xml:space="preserve">
+    <value>Size by field end</value>
+  </data>
+  <data name="gsDTurnFieldEnd" xml:space="preserve">
+    <value>Field end</value>
   </data>
 </root>

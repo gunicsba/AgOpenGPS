@@ -216,10 +216,12 @@ RGB color for each section display.
 | `setHalfTurn_exitRadius` | double | 0 | D turn, first arc (meters, 0 = `set_youTurnRadius`) |
 | `setHalfTurn_turnRadius` | double | 0 | D turn, large arc (meters, 0 = `set_youTurnRadius`) |
 | `setHalfTurn_entryRadius` | double | 0 | D turn, arc onto the next line (meters, 0 = `set_youTurnRadius`) |
-| `setHalfTurn_bulge` | double | 4 | D turn, at least this far past the next line (meters) |
+| `setHalfTurn_bulge` | double | 4 | D turn, at least this far past the next line, negative is past the line it leaves (meters) |
 | `setHalfTurn_maxAngle` | double | 80 | D turn, steepest way back to the line (degrees) |
-| `setHalfTurn_soft` | double | 2 | D turn, length to go from one bend to the next (meters) |
 | `setHalfTurn_maxEarlier` | double | 20 | D turn, a normal turn is made when it has to start this much earlier (meters) |
+| `setHalfTurn_isAutoSide` | bool | false | D turn, side by the field end: + when the next line is longer, - when it is shorter |
+| `setHalfTurn_isAutoSize` | bool | false | D turn, size by the field end: 0 at `setHalfTurn_plainAbove`, all of `setHalfTurn_bulge` at 20 degrees |
+| `setHalfTurn_plainAbove` | double | 90 | U turn instead of the D turn when the angle of lines and field end is more than this (degrees, 90 = never) |
 
 ## Arduino Machine Settings
 

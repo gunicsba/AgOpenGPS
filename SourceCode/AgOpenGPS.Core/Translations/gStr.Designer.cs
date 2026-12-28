@@ -5609,7 +5609,7 @@ namespace AgOpenGPS.Core.Translations {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to Past the next line.
+        ///   Looks up a localized string similar to Past the line (+/-).
         /// </summary>
         public static string gsDTurnPastNextLine {
             get {
@@ -5668,6 +5668,42 @@ namespace AgOpenGPS.Core.Translations {
         public static string gsDTurnRadiusTooSmall {
             get {
                 return ResourceManager.GetString("gsDTurnRadiusTooSmall", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to U turn above angle.
+        /// </summary>
+        public static string gsDTurnPlainAbove {
+            get {
+                return ResourceManager.GetString("gsDTurnPlainAbove", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Side by field end.
+        /// </summary>
+        public static string gsDTurnAutoSide {
+            get {
+                return ResourceManager.GetString("gsDTurnAutoSide", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Size by field end.
+        /// </summary>
+        public static string gsDTurnAutoSize {
+            get {
+                return ResourceManager.GetString("gsDTurnAutoSize", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Field end.
+        /// </summary>
+        public static string gsDTurnFieldEnd {
+            get {
+                return ResourceManager.GetString("gsDTurnFieldEnd", resourceCulture);
             }
         }
     }

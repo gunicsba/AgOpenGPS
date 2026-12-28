@@ -22,7 +22,24 @@ namespace AgOpenGPS
         /// <summary> /// Is the youturn button enabled? /// </summary>
         public bool isYouTurnBtnOn;
 
-        public double youTurnRadius;
+        private double wantedTurnRadius;
+
+        /// <summary> Radius of the turns, never tighter than the vehicle can steer </summary>
+        public double youTurnRadius
+        {
+            get => Math.Max(wantedTurnRadius, MinTurnRadius);
+            set => wantedTurnRadius = value;
+        }
+
+        /// <summary> Tightest radius, at 90% of the max steer angle so there is some left for corrections </summary>
+        public double MinTurnRadius
+        {
+            get
+            {
+                if (mf.vehicle == null || mf.vehicle.maxSteerAngle <= 0) return 0;
+                return mf.vehicle.VehicleConfig.Wheelbase / Math.Tan(glm.toRadians(mf.vehicle.maxSteerAngle * 0.9));
+            }
+        }
 
         public int rowSkipsWidth = 1, uTurnSmoothing;
 
@@ -64,6 +81,10 @@ namespace AgOpenGPS
         public const int HalfOmegaStyle = 3;
         public bool IsHalfOmegaTurn => uTurnStyle == HalfOmegaStyle;
         private readonly CHalfOmega halfOmega = new CHalfOmega();
+        /// <summary> Direction of the turn line at the last turn that was made, see CHalfOmega.headland. NaN when not known </summary>
+        public double lastHeadland = double.NaN;
+        /// <summary> This end of the field is square enough for the U turn, see setHalfTurn_plainAbove </summary>
+        public bool isPlainEnd = false;
         //the turn in ytList has this shape, false when it did not fit
         private bool isHalfOmegaMade = false;
 
@@ -253,7 +274,8 @@ namespace AgOpenGPS
             double turnOffset = (mf.tool.width - mf.tool.overlap) * rowSkipsWidth + (isTurnLeft ? -mf.tool.offset * 2.0 : mf.tool.offset * 2.0);
             pointSpacing = youTurnRadius * 0.1;
 
-            if (uTurnStyle == 0 || IsSpiralTurn)
+            bool isHalfOmegaHere = IsHalfOmegaHere(false, turnOffset);
+            if (uTurnStyle == 0 || IsSpiralTurn || (IsHalfOmegaTurn && !isHalfOmegaHere))
             {
                 //Albin turn
                 if (turnOffset > (youTurnRadius * 2.0))
@@ -302,7 +324,8 @@ namespace AgOpenGPS
 
             pointSpacing = youTurnRadius * 0.1;
 
-            if (uTurnStyle == 0 || IsSpiralTurn)
+            bool isHalfOmegaHere = IsHalfOmegaHere(true, turnOffset);
+            if (uTurnStyle == 0 || IsSpiralTurn || (IsHalfOmegaTurn && !isHalfOmegaHere))
             {
 
                 //Wide turn
@@ -334,25 +357,65 @@ namespace AgOpenGPS
         /// <summary>
         /// Fill the half omega shape with the settings, for a turn of this width. False when it is not possible
         /// </summary>
-        public static bool ShapeHalfOmega(CHalfOmega shape, double width, double radius, double straight, double spacing)
+        public static bool ShapeHalfOmega(CHalfOmega shape, double width, double radius, double minRadius, double straight, double spacing,
+            double headland = Math.PI * 0.5, double fieldEnd = double.NaN)
         {
             Properties.ToolSettings settings = Properties.ToolSettings.Default;
 
             //0 is the normal radius of the turn
-            shape.exitRadius = settings.setHalfTurn_exitRadius < 1 ? radius : settings.setHalfTurn_exitRadius;
-            shape.turnRadius = settings.setHalfTurn_turnRadius < 1 ? radius : settings.setHalfTurn_turnRadius;
-            shape.entryRadius = settings.setHalfTurn_entryRadius < 1 ? radius : settings.setHalfTurn_entryRadius;
-            shape.bulge = settings.setHalfTurn_bulge;
+            shape.exitRadius = settings.setHalfTurn_exitRadius < 1 ? radius : Math.Max(minRadius, settings.setHalfTurn_exitRadius);
+            shape.turnRadius = settings.setHalfTurn_turnRadius < 1 ? radius : Math.Max(minRadius, settings.setHalfTurn_turnRadius);
+            shape.entryRadius = settings.setHalfTurn_entryRadius < 1 ? radius : Math.Max(minRadius, settings.setHalfTurn_entryRadius);
+            //without a turn line there is nothing to choose from
+            shape.bulge = double.IsNaN(fieldEnd) ? settings.setHalfTurn_bulge
+                : CHalfOmega.FindBulge(settings.setHalfTurn_bulge, settings.setHalfTurn_isAutoSide, settings.setHalfTurn_isAutoSize,
+                    settings.setHalfTurn_plainAbove, fieldEnd);
             shape.maxAngle = settings.setHalfTurn_maxAngle;
-            shape.soft = settings.setHalfTurn_soft;
             shape.straight = straight;
+            shape.headland = headland;
             shape.width = width;
             return shape.Make(spacing);
         }
 
-        private bool ShapeHalfOmega(double turnOffset, double straight)
+        private bool ShapeHalfOmega(double turnOffset, double straight, double headland = Math.PI * 0.5, double fieldEnd = double.NaN)
         {
-            return ShapeHalfOmega(halfOmega, turnOffset, youTurnRadius, straight, Math.Max(0.3, Math.Min(0.8, youTurnRadius * 0.1)));
+            return ShapeHalfOmega(halfOmega, turnOffset, youTurnRadius, MinTurnRadius, straight, Math.Max(0.3, Math.Min(0.8, youTurnRadius * 0.1)), headland, fieldEnd);
+        }
+
+        /// <summary>
+        /// Is the D turn made at this end of the field. Decided once, when a new turn is begun
+        /// </summary>
+        private bool IsHalfOmegaHere(bool isAB, double turnOffset)
+        {
+            if (!IsHalfOmegaTurn) return false;
+            if (youTurnPhase != 0 || mf.makeUTurnCounter < 4) return !isPlainEnd;
+
+            isPlainEnd = false;
+            closestTurnPt = new CClose();
+            double head;
+            if (isAB)
+            {
+                head = mf.ABLine.abHeading + (mf.ABLine.isHeadingSameWay ? 0 : Math.PI);
+                FindABTurnPoint(new vec3(mf.ABLine.rEastAB, mf.ABLine.rNorthAB, head));
+            }
+            else
+            {
+                FindCurveTurnPoint(mf.curve, false);
+                head = closestTurnPt.closePt.heading + (mf.curve.isHeadingSameWay ? 0 : Math.PI);
+            }
+            lastHeadland = FindHeadland(closestTurnPt, head, turnOffset);
+            isPlainEnd = CHalfOmega.SharpAngle(lastHeadland) > Properties.ToolSettings.Default.setHalfTurn_plainAbove;
+            return !isPlainEnd;
+        }
+
+        /// <summary>
+        /// Direction of the turn line where the turn is made, so the D turn can go parallel to it
+        /// </summary>
+        private double FindHeadland(CClose crossing, double head, double turnOffset)
+        {
+            if (crossing.turnLineNum < 0 || crossing.turnLineNum >= mf.bnd.bndList.Count) return Math.PI * 0.5;
+            return CHalfOmega.FindHeadland(mf.bnd.bndList[crossing.turnLineNum].turnLine, crossing.turnLineIndex,
+                crossing.closePt, head, isTurnLeft, turnOffset);
         }
 
         /// <summary>
@@ -381,7 +444,9 @@ namespace AgOpenGPS
         /// </summary>
         private double MostEarlier()
         {
-            return halfOmega.front + halfOmega.soft + Properties.ToolSettings.Default.setHalfTurn_maxEarlier;
+            //the next line ends this much earlier when the headland is slanted
+            double shorter = Math.Max(0, -halfOmega.width / Math.Tan(halfOmega.headland));
+            return halfOmega.front + halfOmega.soft + shorter + Properties.ToolSettings.Default.setHalfTurn_maxEarlier;
         }
 
         /// <summary>
@@ -447,7 +512,8 @@ namespace AgOpenGPS
 
                     isOutOfBounds = true;
                     int stopIfWayOut = 0;
-                    isHalfOmegaMade = IsHalfOmegaTurn && ShapeHalfOmega(turnOffset, 0);
+                    double headland = lastHeadland;
+                    isHalfOmegaMade = IsHalfOmegaTurn && !isPlainEnd && ShapeHalfOmega(turnOffset, 0, headland, lastHeadland);
 
                     double head = 0; //gives error since isnt updated
 
@@ -516,11 +582,12 @@ namespace AgOpenGPS
                             }
                         }
 
-                        //it does not fit here, begin again with the normal turn
+                        //it does not fit here, begin again square to the lines and then with the normal turn
                         if (isOutOfBounds && isHalfOmegaMade
                             && (stopIfWayOut > MostEarlier() || curveIndex < 3 || curveIndex > mf.curve.curList.Count - 4))
                         {
-                            isHalfOmegaMade = false;
+                            isHalfOmegaMade = headland != Math.PI * 0.5 && ShapeHalfOmega(turnOffset, 0, Math.PI * 0.5, lastHeadland);
+                            headland = Math.PI * 0.5;
                             curveIndex = inClosestTurnPt.curveIndex;
                             stopIfWayOut = 0;
                         }
@@ -1081,9 +1148,11 @@ namespace AgOpenGPS
                     goal.heading = invertedHead;
 
                     isHalfOmegaMade = false;
-                    if (IsHalfOmegaTurn && ShapeHalfOmega(turnOffset, 0))
+                    //parallel to the turn line, then square to the lines, and when that does not fit the normal turn is made
+                    for (int attempt = 0; attempt < 2 && IsHalfOmegaTurn && !isPlainEnd; attempt++)
                     {
-                        //try it in its place, when it does not fit there the normal turn is made
+                        if (!ShapeHalfOmega(turnOffset, 0, attempt == 0 ? lastHeadland : Math.PI * 0.5, lastHeadland)) continue;
+
                         isOutOfBounds = true;
                         List<vec3> half = MoveTurnInsideTurnLine(PlaceHalfOmega(start, head, isTurnLeft), head, false, false);
                         if (half.Count > 0)
