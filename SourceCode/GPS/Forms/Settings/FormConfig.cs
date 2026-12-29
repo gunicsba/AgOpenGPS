@@ -38,10 +38,14 @@ namespace AgOpenGPS
 
             HideSubMenu();
 
+            rbtnTrailing.CheckedChanged += (sender, e) => ShowPivotMenu();
+            rbtnTBT.CheckedChanged += (sender, e) => ShowPivotMenu();
+
             nudTrailingHitchLength.Controls[0].Enabled = false;
             nudDrawbarLength.Controls[0].Enabled = false;
             nudTankHitch.Controls[0].Enabled = false;
             nudTractorHitchLength.Controls[0].Enabled = false;
+            nudToolTractorHitch.Controls[0].Enabled = false;
 
             nudLookAhead.Controls[0].Enabled = false;
             nudLookAheadOff.Controls[0].Enabled = false;
@@ -126,6 +130,7 @@ namespace AgOpenGPS
             labelBoxAttachmentStyle.Text = gStr.gsAttachmentStyle;
             labelTractorUnits.Text = gStr.gsUnits + ":";
             labelHitchLength.Text = gStr.gsHitchLength;
+            labelToolTractorHitch.Text = gStr.gsHitchLength;
             labelWheelBase2.Text = gStr.gsWheelbase;
             labelTrack.Text = gStr.gsTrack;
             //antennadistanceconfig
@@ -301,6 +306,9 @@ namespace AgOpenGPS
 
             nudTractorHitchLength.Maximum = Math.Round(nudTractorHitchLength.Maximum / 2.54M);
             nudTractorHitchLength.Minimum = Math.Round(nudTractorHitchLength.Minimum / 2.54M);
+
+            nudToolTractorHitch.Maximum = Math.Round(nudToolTractorHitch.Maximum / 2.54M);
+            nudToolTractorHitch.Minimum = Math.Round(nudToolTractorHitch.Minimum / 2.54M);
 
             nudVehicleTrack.Maximum = Math.Round(nudVehicleTrack.Maximum / 2.54M);
             nudVehicleTrack.Minimum = Math.Round(nudVehicleTrack.Minimum / 2.54M);

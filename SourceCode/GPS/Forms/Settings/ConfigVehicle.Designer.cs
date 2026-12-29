@@ -213,11 +213,13 @@ namespace AgOpenGPS
             label97.Text = mf.unitsInCm;
         }
 
+        //the same number is on the page with the distances of the implement
         private void nudTractorHitchLength_Click(object sender, EventArgs e)
         {
-            if (((NudlessNumericUpDown)sender).ShowKeypad(this))
+            NudlessNumericUpDown number = (NudlessNumericUpDown)sender;
+            if (number.ShowKeypad(this))
             {
-                mf.tool.hitchLength = (double)nudTractorHitchLength.Value * mf.inchOrCm2m;
+                mf.tool.hitchLength = (double)number.Value * mf.inchOrCm2m;
                 if (!Properties.ToolSettings.Default.setTool_isToolFront)
                 {
                     mf.tool.hitchLength *= -1;
