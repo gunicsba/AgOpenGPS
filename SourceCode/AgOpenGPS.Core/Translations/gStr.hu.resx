@@ -2021,14 +2021,11 @@ Ne feledje: a CPD, a minimális PWM és az előretekintés kritikus beállítás
   <data name="gsSwapBoundariesQuestion" xml:space="preserve">
     <value>Legyen a kijelölt belső határ a külső? A jelenlegi külső határ belsővé válik. A forgó és a határ menti tram vonalak törlődnek, ezeket újra kell építeni.</value>
   </data>
-  <data name="gsDTurn" xml:space="preserve">
-    <value>D forduló</value>
-  </data>
   <data name="gsDTurnExitArc" xml:space="preserve">
-    <value>Kiállás íve (0 = alap)</value>
+    <value>Kiállás íve (+/-)</value>
   </data>
   <data name="gsDTurnEntryArc" xml:space="preserve">
-    <value>Beállás íve (0 = alap)</value>
+    <value>Beállás íve (+/-)</value>
   </data>
   <data name="gsDTurnPastNextLine" xml:space="preserve">
     <value>Túlnyúlás (+/-)</value>
@@ -2047,9 +2044,6 @@ Ne feledje: a CPD, a minimális PWM és az előretekintés kritikus beállítás
   </data>
   <data name="gsDTurnWheelAngle" xml:space="preserve">
     <value>Kerékszög</value>
-  </data>
-  <data name="gsDTurnRadiusTooSmall" xml:space="preserve">
-    <value>Túl kicsi sugár!</value>
   </data>
   <data name="gsDTurnPlainAbove" xml:space="preserve">
     <value>Sima U e szög fölött</value>

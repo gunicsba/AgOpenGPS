@@ -111,9 +111,9 @@ namespace AgOpenGPS.Properties
         public double setAS_uTurnSmoothing = 14;
         public double setAS_uTurnCompensation = 1;
 
-        // D turn, see CHalfOmega. Radius 0 is the normal radius of the turn
-        public double setHalfTurn_exitRadius = 0;
-        public double setHalfTurn_entryRadius = 0;
+        // D turn, see CHalfOmega. The arcs are this much larger or smaller than set_youTurnRadius
+        public double setHalfTurn_exitOffset = 0;
+        public double setHalfTurn_entryOffset = 0;
         public double setHalfTurn_bulge = 4;
         // Choose the side and the size by the angle of the field end, and a U turn above this angle (90 = never)
         public bool setHalfTurn_isAutoSide = false;
@@ -122,8 +122,8 @@ namespace AgOpenGPS.Properties
 
         public void ResetHalfTurn()
         {
-            setHalfTurn_exitRadius = 0;
-            setHalfTurn_entryRadius = 0;
+            setHalfTurn_exitOffset = 0;
+            setHalfTurn_entryOffset = 0;
             setHalfTurn_bulge = 4;
             setHalfTurn_isAutoSide = false;
             setHalfTurn_isAutoSize = false;

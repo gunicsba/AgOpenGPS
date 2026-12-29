@@ -213,8 +213,8 @@ RGB color for each section display.
 | `set_uTurnStyle` | int | 0 | U-turn style (0 = U, 1 = K, 2 = spiral, 3 = D) |
 | `setAS_uTurnSmoothing` | double | 14.0 | U-turn smoothing |
 | `setAS_uTurnCompensation` | double | 1.0 | U-turn compensation |
-| `setHalfTurn_exitRadius` | double | 0 | D turn, arc out of the line it leaves (meters, 0 = `set_youTurnRadius`) |
-| `setHalfTurn_entryRadius` | double | 0 | D turn, arc onto the next line (meters, 0 = `set_youTurnRadius`) |
+| `setHalfTurn_exitOffset` | double | 0 | D turn, radius of the arc out of the line it leaves, added to `set_youTurnRadius` (meters, + or -) |
+| `setHalfTurn_entryOffset` | double | 0 | D turn, radius of the arc onto the next line, added to `set_youTurnRadius` (meters, + or -) |
 | `setHalfTurn_bulge` | double | 4 | D turn, at least this far past the next line, negative is past the line it leaves (meters) |
 | `setHalfTurn_isAutoSide` | bool | false | D turn, side by the field end: + when the next line is longer, - when it is shorter |
 | `setHalfTurn_isAutoSize` | bool | false | D turn, size by the field end: 0 at `setHalfTurn_plainAbove`, all of `setHalfTurn_bulge` at 20 degrees |

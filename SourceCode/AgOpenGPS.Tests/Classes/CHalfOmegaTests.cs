@@ -109,20 +109,21 @@ namespace AgOpenGPS.Tests.Classes
             Assert.That(found, Is.EqualTo(expected).Within(0.001));
         }
 
-        //radius of the turn, smallest of the vehicle, settings of the exit and entry arc, what is driven
+        //radius of the turn, smallest of the vehicle, offsets of the exit and entry arc, what is driven
         [TestCase(8, 5, 0, 0, 8, 8)]
-        [TestCase(8, 5, 0, 12, 8, 12)]
-        [TestCase(8, 5, 10, 6, 10, 6)]
-        [TestCase(8, 5, 3, 3, 5, 5)]
+        [TestCase(8, 5, 0, 4, 8, 12)]
+        [TestCase(8, 5, 2, -2, 10, 6)]
+        [TestCase(9, 5, 2, -2, 11, 7)]
+        [TestCase(8, 5, -3.5, -6, 5, 5)]
         public void ExitAndEntryArcAreSetSeparately(double radius, double smallest, double exit, double entry, double exitDriven, double entryDriven)
         {
             AgOpenGPS.Properties.ToolSettings settings = AgOpenGPS.Properties.ToolSettings.Default;
-            double exitBefore = settings.setHalfTurn_exitRadius;
-            double entryBefore = settings.setHalfTurn_entryRadius;
+            double exitBefore = settings.setHalfTurn_exitOffset;
+            double entryBefore = settings.setHalfTurn_entryOffset;
             try
             {
-                settings.setHalfTurn_exitRadius = exit;
-                settings.setHalfTurn_entryRadius = entry;
+                settings.setHalfTurn_exitOffset = exit;
+                settings.setHalfTurn_entryOffset = entry;
                 CHalfOmega turn = new CHalfOmega();
                 Assert.That(CYouTurn.ShapeHalfOmega(turn, 6, radius, smallest, 0, 0.5), Is.True);
                 Assert.That(turn.exitRadius, Is.EqualTo(exitDriven));
@@ -132,9 +133,22 @@ namespace AgOpenGPS.Tests.Classes
             }
             finally
             {
-                settings.setHalfTurn_exitRadius = exitBefore;
-                settings.setHalfTurn_entryRadius = entryBefore;
+                settings.setHalfTurn_exitOffset = exitBefore;
+                settings.setHalfTurn_entryOffset = entryBefore;
             }
+        }
+
+        //the lowest place of the slider is the smallest radius, and every step above it changes something
+        [TestCase(6.5, 5.7, -0.8)]
+        [TestCase(6.5, 5.72, -0.8)]
+        [TestCase(8, 8, 0)]
+        [TestCase(8, 0, -7)]
+        public void LowestOffsetIsTheSmallestRadius(double radius, double smallest, double expected)
+        {
+            double lowest = CYouTurn.LowestHalfOmegaOffset(radius, smallest);
+            Assert.That(lowest, Is.EqualTo(expected).Within(1e-9));
+            Assert.That(CYouTurn.HalfOmegaArc(radius, smallest, lowest), Is.EqualTo(Math.Max(1, smallest)).Within(1e-9));
+            Assert.That(CYouTurn.HalfOmegaArc(radius, smallest, lowest + 0.1), Is.GreaterThan(Math.Max(1, smallest)));
         }
 
         [TestCase(6, 4, 90)]

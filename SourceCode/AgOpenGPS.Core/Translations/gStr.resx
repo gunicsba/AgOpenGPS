@@ -2019,14 +2019,11 @@ Remember: CPD, Min PWM, and Look Ahead are critical settings. </value>
   <data name="gsSwapBoundariesQuestion" xml:space="preserve">
     <value>Make the selected inner boundary the outer one? The current outer becomes an inner boundary. Headland and boundary tram lines are removed and must be rebuilt.</value>
   </data>
-  <data name="gsDTurn" xml:space="preserve">
-    <value>D turn</value>
-  </data>
   <data name="gsDTurnExitArc" xml:space="preserve">
-    <value>Exit arc (0 = normal)</value>
+    <value>Exit arc (+/-)</value>
   </data>
   <data name="gsDTurnEntryArc" xml:space="preserve">
-    <value>Entry arc (0 = normal)</value>
+    <value>Entry arc (+/-)</value>
   </data>
   <data name="gsDTurnPastNextLine" xml:space="preserve">
     <value>Past the line (+/-)</value>
@@ -2045,9 +2042,6 @@ Remember: CPD, Min PWM, and Look Ahead are critical settings. </value>
   </data>
   <data name="gsDTurnWheelAngle" xml:space="preserve">
     <value>Wheel angle</value>
-  </data>
-  <data name="gsDTurnRadiusTooSmall" xml:space="preserve">
-    <value>Radius too small!</value>
   </data>
   <data name="gsDTurnPlainAbove" xml:space="preserve">
     <value>U turn above angle</value>

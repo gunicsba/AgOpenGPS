@@ -5591,16 +5591,7 @@ namespace AgOpenGPS.Core.Translations {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to D turn.
-        /// </summary>
-        public static string gsDTurn {
-            get {
-                return ResourceManager.GetString("gsDTurn", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Exit arc (0 = normal).
+        ///   Looks up a localized string similar to Exit arc (+/-).
         /// </summary>
         public static string gsDTurnExitArc {
             get {
@@ -5609,7 +5600,7 @@ namespace AgOpenGPS.Core.Translations {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to Entry arc (0 = normal).
+        ///   Looks up a localized string similar to Entry arc (+/-).
         /// </summary>
         public static string gsDTurnEntryArc {
             get {
@@ -5668,15 +5659,6 @@ namespace AgOpenGPS.Core.Translations {
         public static string gsDTurnWheelAngle {
             get {
                 return ResourceManager.GetString("gsDTurnWheelAngle", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Radius too small!.
-        /// </summary>
-        public static string gsDTurnRadiusTooSmall {
-            get {
-                return ResourceManager.GetString("gsDTurnRadiusTooSmall", resourceCulture);
             }
         }
 

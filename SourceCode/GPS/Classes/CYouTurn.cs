@@ -357,6 +357,22 @@ namespace AgOpenGPS
         #region CreateTurn
 
         /// <summary>
+        /// Radius of the exit or entry arc of the D turn: that of the U turn and the offset, never tighter than possible
+        /// </summary>
+        public static double HalfOmegaArc(double radius, double minRadius, double offset)
+        {
+            return Math.Max(Math.Min(radius, Math.Max(1, minRadius)), radius + offset);
+        }
+
+        /// <summary>
+        /// The lowest offset that still changes the arc, in steps of 10 cm
+        /// </summary>
+        public static double LowestHalfOmegaOffset(double radius, double minRadius)
+        {
+            return Math.Min(0, Math.Floor(((Math.Max(1, minRadius) - radius) * 10) + 1e-6) / 10);
+        }
+
+        /// <summary>
         /// Fill the half omega shape with the settings, for a turn of this width. False when it is not possible
         /// </summary>
         public static bool ShapeHalfOmega(CHalfOmega shape, double width, double radius, double minRadius, double straight, double spacing,
@@ -364,10 +380,9 @@ namespace AgOpenGPS
         {
             Properties.ToolSettings settings = Properties.ToolSettings.Default;
 
-            //0 is the normal radius of the turn
-            shape.exitRadius = settings.setHalfTurn_exitRadius < 1 ? radius : Math.Max(minRadius, settings.setHalfTurn_exitRadius);
+            shape.exitRadius = HalfOmegaArc(radius, minRadius, settings.setHalfTurn_exitOffset);
             shape.turnRadius = radius;
-            shape.entryRadius = settings.setHalfTurn_entryRadius < 1 ? radius : Math.Max(minRadius, settings.setHalfTurn_entryRadius);
+            shape.entryRadius = HalfOmegaArc(radius, minRadius, settings.setHalfTurn_entryOffset);
             //without a turn line there is nothing to choose from
             shape.bulge = double.IsNaN(fieldEnd) ? settings.setHalfTurn_bulge
                 : CHalfOmega.FindBulge(settings.setHalfTurn_bulge, settings.setHalfTurn_isAutoSide, settings.setHalfTurn_isAutoSize,
