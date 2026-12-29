@@ -78,6 +78,8 @@ namespace AgOpenGPS
                 rbtnFront.Visible = false;
 
             }
+
+            ShowPivotMenu();
         }
         private void tabTConfig_Leave(object sender, EventArgs e)
         {

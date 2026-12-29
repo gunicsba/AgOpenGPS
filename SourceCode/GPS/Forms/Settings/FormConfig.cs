@@ -38,6 +38,9 @@ namespace AgOpenGPS
 
             HideSubMenu();
 
+            rbtnTrailing.CheckedChanged += (sender, e) => ShowPivotMenu();
+            rbtnTBT.CheckedChanged += (sender, e) => ShowPivotMenu();
+
             nudTrailingHitchLength.Controls[0].Enabled = false;
             nudDrawbarLength.Controls[0].Enabled = false;
             nudTankHitch.Controls[0].Enabled = false;

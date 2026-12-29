@@ -1,4 +1,5 @@
-﻿using AgOpenGPS.Core.Translations;
+﻿using AgOpenGPS.Core.Models;
+using AgOpenGPS.Core.Translations;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -184,6 +185,19 @@ namespace AgOpenGPS
         {
             ShowSubMenu(panelToolSubMenu, btnTool);
             btnSubToolType.BackColor = SystemColors.GradientActiveCaption;
+        }
+
+        /// <summary>
+        /// The distance between the wheels and the implement is only used when it is trailing
+        /// </summary>
+        private void ShowPivotMenu()
+        {
+            bool isTrailing = mf.vehicle.VehicleConfig.Type != VehicleType.Harvester
+                && (rbtnTrailing.Checked || rbtnTBT.Checked);
+
+            btnSubPivot.Visible = isTrailing;
+            //no empty place at the end of the menu
+            panelToolSubMenu.Height = ((isTrailing ? 7 : 6) * btnSubPivot.Height) + 2;
         }
 
         private void ClearToolSubBackgrounds()
