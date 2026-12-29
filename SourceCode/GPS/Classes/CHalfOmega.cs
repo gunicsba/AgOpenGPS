@@ -261,6 +261,26 @@ namespace AgOpenGPS
             back = -back;
         }
 
+        /// <summary>
+        /// Points in the middle of the arc out of the line, in the middle of the arc onto the next line, and where the turn is widest
+        /// </summary>
+        public void FindArcs(out int exit, out int entry, out int widest)
+        {
+            double wayBack = angle * Math.PI / 180.0;
+            double exitTurn = bulge < 0 ? wayBack : headland;
+            double entryTurn = bulge < 0 ? Math.PI - headland : wayBack;
+
+            //it begins with heading 0 and ends with half a circle
+            exit = 0;
+            while (exit < count - 1 && Math.Abs(heading[exit]) < exitTurn * 0.5) exit++;
+            entry = Math.Max(0, count - 1);
+            while (entry > exit && Math.PI - Math.Abs(heading[entry]) < entryTurn * 0.5) entry--;
+
+            widest = 0;
+            for (int i = 1; i < count; i++)
+                if (bulge < 0 ? x[i] < x[widest] : x[i] > x[widest]) widest = i;
+        }
+
         private void Measure()
         {
             outside = 0;

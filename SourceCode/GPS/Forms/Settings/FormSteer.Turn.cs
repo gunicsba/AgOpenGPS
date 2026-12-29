@@ -34,13 +34,13 @@ namespace AgOpenGPS
                 Font = new Font("Tahoma", 10F, FontStyle.Regular, GraphicsUnit.Point)
             };
 
-            TableLayoutPanel table = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 3, RowCount = 8 };
+            TableLayoutPanel table = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 3, RowCount = 7 };
             table.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 44F));
             table.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 38F));
             table.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 18F));
             table.RowStyles.Add(new RowStyle(SizeType.Absolute, 34F));
-            for (int i = 0; i < 5; i++) table.RowStyles.Add(new RowStyle(SizeType.Absolute, 28F));
-            table.RowStyles.Add(new RowStyle(SizeType.Absolute, 34F));
+            for (int i = 0; i < 4; i++) table.RowStyles.Add(new RowStyle(SizeType.Absolute, 28F));
+            table.RowStyles.Add(new RowStyle(SizeType.Absolute, 42F));
             table.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
 
             cboxHalfTurn = new CheckBox
@@ -54,24 +54,24 @@ namespace AgOpenGPS
             table.SetColumnSpan(cboxHalfTurn, 3);
 
             Properties.ToolSettings ts = Properties.ToolSettings.Default;
-            AddTurnSlider(table, 1, gStr.gsDTurnExitArc, 0, 30, () => ts.setHalfTurn_exitRadius, v => ts.setHalfTurn_exitRadius = v);
-            AddTurnSlider(table, 2, gStr.gsDTurnLargeArc, 0, 30, () => ts.setHalfTurn_turnRadius, v => ts.setHalfTurn_turnRadius = v);
-            AddTurnSlider(table, 3, gStr.gsDTurnEntryArc, 0, 30, () => ts.setHalfTurn_entryRadius, v => ts.setHalfTurn_entryRadius = v);
-            AddTurnSlider(table, 4, gStr.gsDTurnPastNextLine, -20, 20, () => ts.setHalfTurn_bulge, v => ts.setHalfTurn_bulge = v);
-            AddTurnSlider(table, 5, gStr.gsDTurnPlainAbove, 0, 90, () => ts.setHalfTurn_plainAbove, v => ts.setHalfTurn_plainAbove = v, true);
+            //the numbers are in the drawing too
+            AddTurnSlider(table, 1, "1. " + gStr.gsDTurnExitArc, 0, 30, () => ts.setHalfTurn_exitRadius, v => ts.setHalfTurn_exitRadius = v);
+            AddTurnSlider(table, 2, "2. " + gStr.gsDTurnEntryArc, 0, 30, () => ts.setHalfTurn_entryRadius, v => ts.setHalfTurn_entryRadius = v);
+            AddTurnSlider(table, 3, "3. " + gStr.gsDTurnPastNextLine, -20, 20, () => ts.setHalfTurn_bulge, v => ts.setHalfTurn_bulge = v);
+            AddTurnSlider(table, 4, gStr.gsDTurnPlainAbove, 0, 90, () => ts.setHalfTurn_plainAbove, v => ts.setHalfTurn_plainAbove = v, true);
 
             TableLayoutPanel choices = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1, Margin = new Padding(0) };
             choices.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
             choices.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
             cboxAutoSide = AddTurnChoice(choices, 0, gStr.gsDTurnAutoSide, v => ts.setHalfTurn_isAutoSide = v);
             cboxAutoSize = AddTurnChoice(choices, 1, gStr.gsDTurnAutoSize, v => ts.setHalfTurn_isAutoSize = v);
-            table.Controls.Add(choices, 0, 6);
+            table.Controls.Add(choices, 0, 5);
             table.SetColumnSpan(choices, 3);
 
             pboxHalfTurn = new PictureBox { Dock = DockStyle.Fill, BackColor = Color.White };
             pboxHalfTurn.Paint += pboxHalfTurn_Paint;
             pboxHalfTurn.SizeChanged += (sender, e) => pboxHalfTurn.Invalidate();
-            table.Controls.Add(pboxHalfTurn, 0, 7);
+            table.Controls.Add(pboxHalfTurn, 0, 6);
             table.SetColumnSpan(pboxHalfTurn, 3);
 
             tabTurn.Controls.Add(table);
@@ -210,6 +210,19 @@ namespace AgOpenGPS
             pboxHalfTurn.Invalidate();
         }
 
+        //shows which part of the turn a slider is for
+        private static void DrawTurnNumber(Graphics g, PointF at, string number)
+        {
+            const float half = 9F;
+            RectangleF circle = new RectangleF(at.X - half, at.Y - half, 2 * half, 2 * half);
+            using (Font font = new Font("Tahoma", 12F, FontStyle.Bold, GraphicsUnit.Pixel))
+            using (StringFormat middle = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
+            {
+                g.FillEllipse(Brushes.SeaGreen, circle);
+                g.DrawString(number, font, Brushes.White, circle, middle);
+            }
+        }
+
         /// <summary>
         /// The turn as it will be driven, for the width between the lines that is used now
         /// </summary>
@@ -249,15 +262,19 @@ namespace AgOpenGPS
                 PointF[] points = new PointF[shape.count];
                 for (int i = 0; i < shape.count; i++) points[i] = Place(shape.x[i], shape.y[i]);
                 g.DrawLines(way, points);
+
+                shape.FindArcs(out int exit, out int entry, out int widest);
+                DrawTurnNumber(g, points[exit], "1");
+                DrawTurnNumber(g, points[entry], "2");
+                DrawTurnNumber(g, points[widest], "3");
             }
 
             double smallest = Math.Min(shape.exitRadius, Math.Min(shape.turnRadius, shape.entryRadius));
             double wheel = glm.toDegrees(Math.Atan(mf.vehicle.VehicleConfig.Wheelbase / smallest));
-            //these are not driven, the smallest possible radius is used instead
-            bool IsTooSmall(double radius) => radius >= 1 && radius < mf.yt.MinTurnRadius;
             Properties.ToolSettings ts = Properties.ToolSettings.Default;
-            bool isTooSmall = IsTooSmall(ts.setHalfTurn_exitRadius) || IsTooSmall(ts.setHalfTurn_turnRadius)
-                || IsTooSmall(ts.setHalfTurn_entryRadius);
+            //not driven like that, the smallest possible radius is used instead
+            bool IsTooSmall(double radius) => radius >= 1 && radius < mf.yt.MinTurnRadius;
+            bool isTooSmall = IsTooSmall(ts.setHalfTurn_exitRadius) || IsTooSmall(ts.setHalfTurn_entryRadius);
 
             string end = "";
             if (!double.IsNaN(mf.yt.lastHeadland))

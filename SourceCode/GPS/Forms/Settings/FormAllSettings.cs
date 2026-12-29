@@ -240,11 +240,8 @@ namespace AgOpenGPS
             AddRow(right, "U-Turn Smoothing", tsDefault.setAS_uTurnSmoothing, ts.setAS_uTurnSmoothing);
             AddRow(right, "U-Turn Compensation", tsDefault.setAS_uTurnCompensation, ts.setAS_uTurnCompensation);
             AddRow(right, "D Turn Exit Radius", tsDefault.setHalfTurn_exitRadius, ts.setHalfTurn_exitRadius);
-            AddRow(right, "D Turn Radius", tsDefault.setHalfTurn_turnRadius, ts.setHalfTurn_turnRadius);
             AddRow(right, "D Turn Entry Radius", tsDefault.setHalfTurn_entryRadius, ts.setHalfTurn_entryRadius);
             AddRow(right, "D Turn Past Line", tsDefault.setHalfTurn_bulge, ts.setHalfTurn_bulge);
-            AddRow(right, "D Turn Max Angle", tsDefault.setHalfTurn_maxAngle, ts.setHalfTurn_maxAngle);
-            AddRow(right, "D Turn Max Earlier", tsDefault.setHalfTurn_maxEarlier, ts.setHalfTurn_maxEarlier);
             AddRow(right, "D Turn Auto Side", tsDefault.setHalfTurn_isAutoSide, ts.setHalfTurn_isAutoSide);
             AddRow(right, "D Turn Auto Size", tsDefault.setHalfTurn_isAutoSize, ts.setHalfTurn_isAutoSize);
             AddRow(right, "D Turn U Above Angle", tsDefault.setHalfTurn_plainAbove, ts.setHalfTurn_plainAbove);

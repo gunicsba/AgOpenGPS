@@ -2025,9 +2025,6 @@ Remember: CPD, Min PWM, and Look Ahead are critical settings. </value>
   <data name="gsDTurnExitArc" xml:space="preserve">
     <value>Exit arc (0 = normal)</value>
   </data>
-  <data name="gsDTurnLargeArc" xml:space="preserve">
-    <value>Large arc (0 = normal)</value>
-  </data>
   <data name="gsDTurnEntryArc" xml:space="preserve">
     <value>Entry arc (0 = normal)</value>
   </data>

@@ -5609,15 +5609,6 @@ namespace AgOpenGPS.Core.Translations {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to Large arc (0 = normal).
-        /// </summary>
-        public static string gsDTurnLargeArc {
-            get {
-                return ResourceManager.GetString("gsDTurnLargeArc", resourceCulture);
-            }
-        }
-
-        /// <summary>
         ///   Looks up a localized string similar to Entry arc (0 = normal).
         /// </summary>
         public static string gsDTurnEntryArc {

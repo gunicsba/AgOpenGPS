@@ -113,11 +113,8 @@ namespace AgOpenGPS.Properties
 
         // D turn, see CHalfOmega. Radius 0 is the normal radius of the turn
         public double setHalfTurn_exitRadius = 0;
-        public double setHalfTurn_turnRadius = 0;
         public double setHalfTurn_entryRadius = 0;
         public double setHalfTurn_bulge = 4;
-        public double setHalfTurn_maxAngle = 80;
-        public double setHalfTurn_maxEarlier = 20;
         // Choose the side and the size by the angle of the field end, and a U turn above this angle (90 = never)
         public bool setHalfTurn_isAutoSide = false;
         public bool setHalfTurn_isAutoSize = false;
@@ -126,11 +123,8 @@ namespace AgOpenGPS.Properties
         public void ResetHalfTurn()
         {
             setHalfTurn_exitRadius = 0;
-            setHalfTurn_turnRadius = 0;
             setHalfTurn_entryRadius = 0;
             setHalfTurn_bulge = 4;
-            setHalfTurn_maxAngle = 80;
-            setHalfTurn_maxEarlier = 20;
             setHalfTurn_isAutoSide = false;
             setHalfTurn_isAutoSize = false;
             setHalfTurn_plainAbove = 90;

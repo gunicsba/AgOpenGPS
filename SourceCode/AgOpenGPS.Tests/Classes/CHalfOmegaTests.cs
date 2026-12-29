@@ -109,6 +109,52 @@ namespace AgOpenGPS.Tests.Classes
             Assert.That(found, Is.EqualTo(expected).Within(0.001));
         }
 
+        //radius of the turn, smallest of the vehicle, settings of the exit and entry arc, what is driven
+        [TestCase(8, 5, 0, 0, 8, 8)]
+        [TestCase(8, 5, 0, 12, 8, 12)]
+        [TestCase(8, 5, 10, 6, 10, 6)]
+        [TestCase(8, 5, 3, 3, 5, 5)]
+        public void ExitAndEntryArcAreSetSeparately(double radius, double smallest, double exit, double entry, double exitDriven, double entryDriven)
+        {
+            AgOpenGPS.Properties.ToolSettings settings = AgOpenGPS.Properties.ToolSettings.Default;
+            double exitBefore = settings.setHalfTurn_exitRadius;
+            double entryBefore = settings.setHalfTurn_entryRadius;
+            try
+            {
+                settings.setHalfTurn_exitRadius = exit;
+                settings.setHalfTurn_entryRadius = entry;
+                CHalfOmega turn = new CHalfOmega();
+                Assert.That(CYouTurn.ShapeHalfOmega(turn, 6, radius, smallest, 0, 0.5), Is.True);
+                Assert.That(turn.exitRadius, Is.EqualTo(exitDriven));
+                Assert.That(turn.turnRadius, Is.EqualTo(radius));
+                Assert.That(turn.entryRadius, Is.EqualTo(entryDriven));
+                Assert.That(turn.maxAngle, Is.EqualTo(80));
+            }
+            finally
+            {
+                settings.setHalfTurn_exitRadius = exitBefore;
+                settings.setHalfTurn_entryRadius = entryBefore;
+            }
+        }
+
+        [TestCase(6, 4, 90)]
+        [TestCase(18, 4, 90)]
+        [TestCase(18, -4, 90)]
+        [TestCase(18, 3, 60)]
+        [TestCase(18, -3, 120)]
+        public void FindsThePartsForTheDrawing(double width, double bulge, double headland)
+        {
+            CHalfOmega turn = new CHalfOmega { width = width, bulge = bulge, headland = headland * Math.PI / 180 };
+            Assert.That(turn.Make(0.5), Is.True);
+            turn.FindArcs(out int exit, out int entry, out int widest);
+            Assert.That(exit, Is.GreaterThan(0));
+            Assert.That(entry, Is.LessThan(turn.count - 1));
+            Assert.That(entry, Is.GreaterThan(exit));
+            if (bulge > 0) Assert.That(widest, Is.InRange(exit + 1, entry - 1));
+            if (bulge > 0) Assert.That(turn.x[widest] - width, Is.EqualTo(turn.outside).Within(1e-9));
+            else Assert.That(-turn.x[widest], Is.EqualTo(turn.outside).Within(1e-9));
+        }
+
         [Test]
         public void WayBackIsNotSteeperThanAllowed()
         {

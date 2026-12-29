@@ -2025,13 +2025,10 @@ Ne feledje: a CPD, a minimális PWM és az előretekintés kritikus beállítás
     <value>D forduló</value>
   </data>
   <data name="gsDTurnExitArc" xml:space="preserve">
-    <value>Kimenő ív (0 = alap)</value>
-  </data>
-  <data name="gsDTurnLargeArc" xml:space="preserve">
-    <value>Nagy ív (0 = alap)</value>
+    <value>Kiállás íve (0 = alap)</value>
   </data>
   <data name="gsDTurnEntryArc" xml:space="preserve">
-    <value>Ráálló ív (0 = alap)</value>
+    <value>Beállás íve (0 = alap)</value>
   </data>
   <data name="gsDTurnPastNextLine" xml:space="preserve">
     <value>Túlnyúlás (+/-)</value>

@@ -81,6 +81,8 @@ namespace AgOpenGPS
         public const int HalfOmegaStyle = 3;
         public bool IsHalfOmegaTurn => uTurnStyle == HalfOmegaStyle;
         private readonly CHalfOmega halfOmega = new CHalfOmega();
+        /// <summary> Metres, a normal turn is made when the D turn has to start this much earlier </summary>
+        private const double MostEarlierForHalfOmega = 20;
         /// <summary> Direction of the turn line at the last turn that was made, see CHalfOmega.headland. NaN when not known </summary>
         public double lastHeadland = double.NaN;
         /// <summary> This end of the field is square enough for the U turn, see setHalfTurn_plainAbove </summary>
@@ -364,13 +366,12 @@ namespace AgOpenGPS
 
             //0 is the normal radius of the turn
             shape.exitRadius = settings.setHalfTurn_exitRadius < 1 ? radius : Math.Max(minRadius, settings.setHalfTurn_exitRadius);
-            shape.turnRadius = settings.setHalfTurn_turnRadius < 1 ? radius : Math.Max(minRadius, settings.setHalfTurn_turnRadius);
+            shape.turnRadius = radius;
             shape.entryRadius = settings.setHalfTurn_entryRadius < 1 ? radius : Math.Max(minRadius, settings.setHalfTurn_entryRadius);
             //without a turn line there is nothing to choose from
             shape.bulge = double.IsNaN(fieldEnd) ? settings.setHalfTurn_bulge
                 : CHalfOmega.FindBulge(settings.setHalfTurn_bulge, settings.setHalfTurn_isAutoSide, settings.setHalfTurn_isAutoSize,
                     settings.setHalfTurn_plainAbove, fieldEnd);
-            shape.maxAngle = settings.setHalfTurn_maxAngle;
             shape.straight = straight;
             shape.headland = headland;
             shape.width = width;
@@ -446,7 +447,7 @@ namespace AgOpenGPS
         {
             //the next line ends this much earlier when the headland is slanted
             double shorter = Math.Max(0, -halfOmega.width / Math.Tan(halfOmega.headland));
-            return halfOmega.front + halfOmega.soft + shorter + Properties.ToolSettings.Default.setHalfTurn_maxEarlier;
+            return halfOmega.front + halfOmega.soft + shorter + MostEarlierForHalfOmega;
         }
 
         /// <summary>
