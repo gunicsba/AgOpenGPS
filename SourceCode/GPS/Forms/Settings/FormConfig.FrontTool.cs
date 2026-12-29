@@ -17,9 +17,9 @@ namespace AgOpenGPS
     {
         private RadioButton rbtnFrontRear;
         private Panel panelFrontTool;
-        private NudlessNumericUpDown nudFrontLength, nudFrontWidth, nudFrontOffset, nudRearWidth, nudRearLeft, nudRearGap, nudRearRight;
-        private Label lblRearWidth, lblRearLeft, lblRearGap, lblRearRight, lblFrontTotal;
-        private Button btnFrontSide, btnRearOne, btnRearTwo;
+        private NudlessNumericUpDown nudFrontLength, nudFrontWidth, nudFrontOffset, nudRearWidth, nudRearOffset, nudRearLeft, nudRearGap, nudRearRight;
+        private Label lblRearWidth, lblRearOffset, lblRearLeft, lblRearGap, lblRearRight, lblFrontTotal;
+        private Button btnFrontSide, btnRearSide, btnRearOne, btnRearTwo;
         private Panel panelFrontPicture;
 
         private void BuildFrontTool()
@@ -96,8 +96,19 @@ namespace AgOpenGPS
             nudRearGap = FrontWidth(327, 316, 0, value => ToolSettings.Default.setTool_rearGap = value);
             lblRearRight = FrontLabel(gStr.gsFrontToolRearRight, 564, 290);
             nudRearRight = FrontWidth(564, 316, 20, value => ToolSettings.Default.setTool_rearRightWidth = value);
-            lblRearWidth = FrontLabel(gStr.gsFrontToolRear, 327, 290);
-            nudRearWidth = FrontWidth(327, 316, 20, value => ToolSettings.Default.setTool_rearWidth = value);
+            lblRearWidth = FrontLabel(gStr.gsFrontToolRear, 180, 290);
+            nudRearWidth = FrontWidth(180, 316, 20, value => ToolSettings.Default.setTool_rearWidth = value);
+
+            //the same as on the page with the offset
+            lblRearOffset = FrontLabel(gStr.gsFrontToolRearOffset, 390, 290);
+            nudRearOffset = FrontWidth(390, 316, 0, value =>
+                ToolSettings.Default.setVehicle_toolOffset = ToolSettings.Default.setVehicle_toolOffset < 0 ? -value : value);
+            btnRearSide = FrontButton(568, 316, 120);
+            btnRearSide.Click += (sender, e) =>
+            {
+                ToolSettings.Default.setVehicle_toolOffset *= -1;
+                FrontToolChanged();
+            };
 
             lblFrontTotal = FrontLabel("", 90, 380);
             lblFrontTotal.Size = new Size(674, 32);
@@ -221,19 +232,19 @@ namespace AgOpenGPS
             ShowWidth(nudFrontWidth, settings.setTool_frontWidth);
             ShowWidth(nudFrontOffset, Math.Abs(settings.setTool_frontOffset));
             ShowWidth(nudRearWidth, settings.setTool_rearWidth);
+            ShowWidth(nudRearOffset, Math.Abs(settings.setVehicle_toolOffset));
             ShowWidth(nudRearLeft, settings.setTool_rearLeftWidth);
             ShowWidth(nudRearGap, settings.setTool_rearGap);
             ShowWidth(nudRearRight, settings.setTool_rearRightWidth);
 
-            bool isMiddle = Math.Abs(settings.setTool_frontOffset) < 0.005;
-            btnFrontSide.Enabled = !isMiddle;
-            btnFrontSide.Text = isMiddle ? gStr.gsFrontToolMiddle
-                : (settings.setTool_frontOffset < 0 ? gStr.gsLeft : gStr.gsRight);
+            ShowSide(btnFrontSide, settings.setTool_frontOffset);
+            ShowSide(btnRearSide, settings.setVehicle_toolOffset);
 
             bool isTwo = settings.setTool_isRearTwo;
             btnRearOne.BackColor = isTwo ? Color.WhiteSmoke : Color.LightGreen;
             btnRearTwo.BackColor = isTwo ? Color.LightGreen : Color.WhiteSmoke;
             lblRearWidth.Visible = nudRearWidth.Visible = !isTwo;
+            lblRearOffset.Visible = nudRearOffset.Visible = btnRearSide.Visible = !isTwo;
             lblRearLeft.Visible = nudRearLeft.Visible = isTwo;
             lblRearGap.Visible = nudRearGap.Visible = isTwo;
             lblRearRight.Visible = nudRearRight.Visible = isTwo;
@@ -242,27 +253,46 @@ namespace AgOpenGPS
             panelFrontPicture.Invalidate();
         }
 
+        private static void ShowSide(Button button, double offset)
+        {
+            bool isMiddle = Math.Abs(offset) < 0.005;
+            button.Enabled = !isMiddle;
+            button.Text = isMiddle ? gStr.gsFrontToolMiddle : (offset < 0 ? gStr.gsLeft : gStr.gsRight);
+        }
+
         private void ShowWidth(NudlessNumericUpDown number, double metres)
         {
             decimal value = (decimal)Math.Round(metres * mf.m2InchOrCm);
             number.Value = Math.Max(number.Minimum, Math.Min(number.Maximum, value));
         }
 
-        //seen from above, driving up. The numbers are those of the buttons and the relays
+        //seen from above, driving up, the tractor is always in the middle. The numbers are those of the buttons and the relays
         private void DrawFrontPicture(object sender, PaintEventArgs e)
         {
             CTool tool = mf.tool;
             if (!tool.isFrontToo) return;
 
-            float width = panelFrontPicture.Width, height = panelFrontPicture.Height;
-            double left = tool.offset - (tool.width * 0.5);
-            float perMetre = (float)((width - 8) / Math.Max(3, tool.width));
-            float start = (width - (float)(tool.width * perMetre)) * 0.5F;
+            Graphics g = e.Graphics;
+            float middle = panelFrontPicture.Width * 0.5F, height = panelFrontPicture.Height;
+            double reach = Math.Max(Math.Abs(tool.offset - (tool.width * 0.5)), Math.Abs(tool.offset + (tool.width * 0.5)));
+            float perMetre = (float)((middle - 4) / Math.Max(1.5, reach));
 
-            using (Font font = new Font("Tahoma", 16F, FontStyle.Bold, GraphicsUnit.Point))
+            //only a sign of a tractor, not to scale
+            float unit = height * 0.01F;
+            foreach (float side in new[] { -1F, 1F })
+            {
+                g.FillRectangle(Brushes.Black, middle + (side * 11 * unit) - (3 * unit), 34 * unit, 6 * unit, 11 * unit);
+                g.FillRectangle(Brushes.Black, middle + (side * 14 * unit) - (4 * unit), 49 * unit, 8 * unit, 19 * unit);
+            }
+            g.FillRectangle(Brushes.Black, middle - (12 * unit), 57 * unit, 24 * unit, 3 * unit);
+            g.FillRectangle(Brushes.Black, middle - (10 * unit), 38 * unit, 20 * unit, 3 * unit);
+            g.FillRectangle(Brushes.DimGray, middle - (5 * unit), 32 * unit, 10 * unit, 20 * unit);
+            g.FillRectangle(Brushes.Gray, middle - (8 * unit), 49 * unit, 16 * unit, 18 * unit);
+
+            using (Font font = new Font("Tahoma", 14F, FontStyle.Bold, GraphicsUnit.Point))
             using (Brush front = new SolidBrush(tool.FrontColor))
             using (Brush rear = new SolidBrush(mf.sectionColorDay))
-            using (StringFormat middle = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
+            using (StringFormat center = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
             {
                 for (int j = 0; j < tool.numOfSections; j++)
                 {
@@ -270,11 +300,10 @@ namespace AgOpenGPS
                     bool isFront = section.isFrontTool;
                     double from = isFront ? tool.FrontLeft : section.positionLeft;
                     double to = isFront ? tool.FrontRight : section.positionRight;
-                    RectangleF box = new RectangleF(start + (float)((from - left) * perMetre), isFront ? 4 : height * 0.55F,
-                        (float)((to - from) * perMetre), height * 0.38F);
-                    e.Graphics.FillRectangle(isFront ? front : rear, box);
-                    e.Graphics.DrawRectangle(Pens.Black, box.X, box.Y, box.Width, box.Height);
-                    e.Graphics.DrawString((j + 1).ToString(), font, Brushes.White, box, middle);
+                    RectangleF box = new RectangleF(middle + (float)(from * perMetre), (isFront ? 1 : 71) * unit, (float)((to - from) * perMetre), 28 * unit);
+                    g.FillRectangle(isFront ? front : rear, box);
+                    g.DrawRectangle(Pens.Black, box.X, box.Y, box.Width, box.Height);
+                    g.DrawString((j + 1).ToString(), font, Brushes.White, box, center);
                 }
             }
         }

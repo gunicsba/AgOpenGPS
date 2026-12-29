@@ -1478,6 +1478,9 @@ USE AT OWN RISK.</value>
   <data name="gsFrontToolRear" xml:space="preserve">
     <value>Rear width</value>
   </data>
+  <data name="gsFrontToolRearOffset" xml:space="preserve">
+    <value>Rear offset</value>
+  </data>
   <data name="gsFrontToolRearLeft" xml:space="preserve">
     <value>Rear left width</value>
   </data>

@@ -371,6 +371,7 @@ namespace AgOpenGPS
 
         private void tabToolOffset_Leave(object sender, EventArgs e)
         {
+            if (mf.tool.isFrontToo) FrontToolChanged();
             Properties.ToolSettings.Default.Save();
         }
 

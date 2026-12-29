@@ -1484,6 +1484,9 @@ HASZNÁLAT SAJÁT FELELŐSSÉGRE.</value>
   <data name="gsFrontToolRear" xml:space="preserve">
     <value>Hátsó szélessége</value>
   </data>
+  <data name="gsFrontToolRearOffset" xml:space="preserve">
+    <value>Hátsó eltolása</value>
+  </data>
   <data name="gsFrontToolRearLeft" xml:space="preserve">
     <value>Hátsó bal szélessége</value>
   </data>

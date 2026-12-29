@@ -1876,6 +1876,15 @@ namespace AgOpenGPS.Core.Translations {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Rear offset.
+        /// </summary>
+        public static string gsFrontToolRearOffset {
+            get {
+                return ResourceManager.GetString("gsFrontToolRearOffset", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Rear left width.
         /// </summary>
         public static string gsFrontToolRearLeft {
