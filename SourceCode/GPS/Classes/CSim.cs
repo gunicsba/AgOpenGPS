@@ -26,6 +26,37 @@ namespace AgOpenGPS
                 Properties.Settings.Default.setGPS_SimLongitude);
         }
 
+        /// <summary>
+        /// How much a vehicle with this wheelbase turns while it drives this far, radians
+        /// </summary>
+        public static double HeadingChange(double distance, double steerAngleDegrees, double wheelbase)
+        {
+            //not set, 0.5 is the smallest one of the settings
+            if (wheelbase < 0.5) wheelbase = 2;
+            return distance * Math.Tan(glm.toRadians(steerAngleDegrees)) / wheelbase;
+        }
+
+        /// <summary>
+        /// Where the antenna goes when the rear axle rolls this far along the new heading. The antenna is ahead of the axle,
+        /// so in a turn it also swings out
+        /// </summary>
+        public static void AntennaStep(double headingBefore, double heading, double distance, double antennaPivot,
+            out double bearing, out double length)
+        {
+            //right above the axle, or going straight
+            if (antennaPivot == 0 || headingBefore == heading)
+            {
+                bearing = heading;
+                length = distance;
+                return;
+            }
+
+            double easting = (Math.Sin(heading) * (distance + antennaPivot)) - (Math.Sin(headingBefore) * antennaPivot);
+            double northing = (Math.Cos(heading) * (distance + antennaPivot)) - (Math.Cos(headingBefore) * antennaPivot);
+            bearing = Math.Atan2(easting, northing);
+            length = Math.Sqrt((easting * easting) + (northing * northing));
+        }
+
         public void DoSimTick(double _st)
         {
             steerAngle = _st;
@@ -63,16 +94,18 @@ namespace AgOpenGPS
 
             mf.mc.actualSteerAngleDegrees = steerangleAve;
 
-            double temp = stepDistance * Math.Tan(steerangleAve * 0.0165329252) / 2;
-            headingTrue += temp;
+            //like the vehicle that is set. It was always one of about 2 metres, so it turned more than guidance expected
+            double headingBefore = headingTrue;
+            headingTrue += HeadingChange(stepDistance, steerangleAve, mf.vehicle.VehicleConfig.Wheelbase);
             if (headingTrue > glm.twoPI) headingTrue -= glm.twoPI;
             if (headingTrue < 0) headingTrue += glm.twoPI;
 
             mf.pn.vtgSpeed = Math.Abs(Math.Round(4 * stepDistance * 10, 2));
             mf.pn.AverageTheSpeed();
 
-            //Calculate the next Lat Long based on heading and distance
-            CurrentLatLon = CurrentLatLon.CalculateNewPostionFromBearingDistance(headingTrue, stepDistance);
+            //Calculate the next Lat Long of the antenna, the rear axle is what rolls along the heading
+            AntennaStep(headingBefore, headingTrue, stepDistance, mf.vehicle.VehicleConfig.AntennaPivot, out double bearing, out double length);
+            CurrentLatLon = CurrentLatLon.CalculateNewPostionFromBearingDistance(bearing, length);
 
             GeoCoord fixCoord = mf.AppModel.LocalPlane.ConvertWgs84ToGeoCoord(CurrentLatLon);
             mf.pn.fix.northing = fixCoord.Northing;

@@ -1081,7 +1081,7 @@ namespace AgOpenGPS
             steerLogSent = swFrame.ElapsedTicks;
 
             //for average cross track error
-            if (guidanceLineDistanceOff < 29000)
+            if (guidanceLineDistanceOff <= CGuidance.MostMillimeters)
             {
                 crossTrackError = (int)((double)crossTrackError * 0.90 + Math.Abs((double)guidanceLineDistanceOff) * 0.1);
             }
