@@ -24,7 +24,7 @@ namespace AgOpenGPS.Tests.Classes
         public void Three_FrontIsBetweenTheTwoBehind()
         {
             CSection[] sections = Sections();
-            CTool.PlaceThree(sections, 3, 2.8, 3.2, 0.1);
+            CTool.PlaceThree(sections, 3, 2.8, 3.2);
             Assert.That(FrontNumber(sections), Is.EqualTo(1));
             Assert.That(sections[0].positionLeft, Is.EqualTo(-4.4).Within(1e-9));
             Assert.That(sections[0].positionRight, Is.EqualTo(-1.4).Within(1e-9));

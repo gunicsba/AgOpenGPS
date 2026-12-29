@@ -1490,6 +1490,21 @@ USE AT OWN RISK.</value>
   <data name="gsFrontToolRearRight" xml:space="preserve">
     <value>Rear right width</value>
   </data>
+  <data name="gsFrontToolNameFront" xml:space="preserve">
+    <value>Front</value>
+  </data>
+  <data name="gsFrontToolNameRear" xml:space="preserve">
+    <value>Rear</value>
+  </data>
+  <data name="gsFrontToolNameRearLeft" xml:space="preserve">
+    <value>Rear left</value>
+  </data>
+  <data name="gsFrontToolNameRearRight" xml:space="preserve">
+    <value>Rear right</value>
+  </data>
+  <data name="gsFrontToolLegend" xml:space="preserve">
+    <value>The numbers are the section buttons and relays, the letters are the sizes in the picture. Offset: from the middle of the tractor.</value>
+  </data>
   <data name="gsFront" xml:space="preserve">
     <value>Front</value>
   </data>

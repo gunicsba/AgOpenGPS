@@ -347,9 +347,8 @@ namespace AgOpenGPS
         {
             if (tool.isFrontToo)
             {
-                double rearOffset = Properties.ToolSettings.Default.setVehicle_toolOffset;
-                if (tool.isRearTwo) CTool.PlaceThree(section, tool.rearLeftWidth, tool.rearGap, tool.rearRightWidth, rearOffset);
-                else CTool.PlaceTwo(section, tool.rearWidth, rearOffset, tool.frontOffset);
+                if (tool.isRearTwo) CTool.PlaceThree(section, tool.rearLeftWidth, tool.rearGap, tool.rearRightWidth);
+                else CTool.PlaceTwo(section, tool.rearWidth, Properties.ToolSettings.Default.setVehicle_toolOffset, tool.frontOffset);
                 return;
             }
 

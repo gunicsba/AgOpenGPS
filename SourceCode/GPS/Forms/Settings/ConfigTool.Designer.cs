@@ -365,6 +365,11 @@ namespace AgOpenGPS
             rbtnToolOverlap.Checked = Properties.ToolSettings.Default.setVehicle_toolOverlap > 0;
             rbtnToolGap.Checked = Properties.ToolSettings.Default.setVehicle_toolOverlap < 0;
 
+            //the ones on both sides behind have a gap in the middle, no offset
+            bool isOffsetUsed = !mf.tool.isFrontToo || !mf.tool.isRearTwo;
+            nudOffset.Enabled = btnZeroToolOffset.Enabled = isOffsetUsed;
+            rbtnToolRightPositive.Enabled = rbtnLeftNegative.Enabled = isOffsetUsed;
+
             label175.Text = mf.unitsInCm;
             label176.Text = mf.unitsInCm;
         }

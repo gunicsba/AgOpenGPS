@@ -1496,6 +1496,21 @@ HASZNÁLAT SAJÁT FELELŐSSÉGRE.</value>
   <data name="gsFrontToolRearRight" xml:space="preserve">
     <value>Hátsó jobb szélessége</value>
   </data>
+  <data name="gsFrontToolNameFront" xml:space="preserve">
+    <value>Első</value>
+  </data>
+  <data name="gsFrontToolNameRear" xml:space="preserve">
+    <value>Hátsó</value>
+  </data>
+  <data name="gsFrontToolNameRearLeft" xml:space="preserve">
+    <value>Hátsó bal</value>
+  </data>
+  <data name="gsFrontToolNameRearRight" xml:space="preserve">
+    <value>Hátsó jobb</value>
+  </data>
+  <data name="gsFrontToolLegend" xml:space="preserve">
+    <value>A számok a szakaszgombok és a relék számai, a betűk a rajz méretei. Az eltolás a traktor közepétől számít.</value>
+  </data>
   <data name="gsFront" xml:space="preserve">
     <value>Front</value>
   </data>

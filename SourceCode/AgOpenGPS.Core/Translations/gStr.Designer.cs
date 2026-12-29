@@ -1914,6 +1914,51 @@ namespace AgOpenGPS.Core.Translations {
         /// <summary>
         ///   Looks up a localized string similar to Front.
         /// </summary>
+        public static string gsFrontToolNameFront {
+            get {
+                return ResourceManager.GetString("gsFrontToolNameFront", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Rear.
+        /// </summary>
+        public static string gsFrontToolNameRear {
+            get {
+                return ResourceManager.GetString("gsFrontToolNameRear", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Rear left.
+        /// </summary>
+        public static string gsFrontToolNameRearLeft {
+            get {
+                return ResourceManager.GetString("gsFrontToolNameRearLeft", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Rear right.
+        /// </summary>
+        public static string gsFrontToolNameRearRight {
+            get {
+                return ResourceManager.GetString("gsFrontToolNameRearRight", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The numbers are the section buttons and relays, the letters are the sizes in the picture. Offset: from the middle of the tractor..
+        /// </summary>
+        public static string gsFrontToolLegend {
+            get {
+                return ResourceManager.GetString("gsFrontToolLegend", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Front.
+        /// </summary>
         public static string gsFront {
             get {
                 return ResourceManager.GetString("gsFront", resourceCulture);

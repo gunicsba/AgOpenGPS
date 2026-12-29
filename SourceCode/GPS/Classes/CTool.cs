@@ -157,12 +157,12 @@ namespace AgOpenGPS
         }
 
         /// <summary>
-        /// Left one behind, front one, right one behind
+        /// Left one behind, front one, right one behind. The gap is behind the middle of the tractor, also when left and right are not the same
         /// </summary>
-        public static void PlaceThree(CSection[] sections, double left, double gap, double right, double rearOffset)
+        public static void PlaceThree(CSection[] sections, double left, double gap, double right)
         {
-            double edge = rearOffset - ((left + gap + right) * 0.5);
-            Place(sections, 1, edge, edge + left, edge + left + gap, edge + left + gap + right);
+            double half = gap * 0.5;
+            Place(sections, 1, -half - left, -half, half, half + right);
         }
 
         /// <summary>
