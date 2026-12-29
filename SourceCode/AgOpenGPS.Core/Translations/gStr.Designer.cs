@@ -4115,6 +4115,15 @@ namespace AgOpenGPS.Core.Translations {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to Trailing implement.
+        /// </summary>
+        public static string gsTrailingImplement {
+            get {
+                return ResourceManager.GetString("gsTrailingImplement", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Type.
         /// </summary>
         public static string gsType {
@@ -5398,6 +5407,15 @@ namespace AgOpenGPS.Core.Translations {
         public static string gsOpenProfiles {
             get {
                 return ResourceManager.GetString("gsOpenProfiles", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Steer Log.
+        /// </summary>
+        public static string gsSteerLog {
+            get {
+                return ResourceManager.GetString("gsSteerLog", resourceCulture);
             }
         }
         

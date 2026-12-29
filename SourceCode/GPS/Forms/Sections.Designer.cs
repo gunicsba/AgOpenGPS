@@ -400,26 +400,47 @@ namespace AgOpenGPS
         //function to calculate the width of each section and update
         public void SectionCalcWidths()
         {
-            if (tool.isSectionsNotZones)
+            if (tool.isSectionsNotZones) SectionCalcFromPositions();
+        }
+
+        //everything that follows from the left and right positions, for sections and zones
+        private void SectionCalcFromPositions()
+        {
+            for (int j = 0; j < MAXSECTIONS; j++)
             {
-                for (int j = 0; j < MAXSECTIONS; j++)
-                {
-                    section[j].sectionWidth = (section[j].positionRight - section[j].positionLeft);
-                    section[j].rpSectionPosition = 250 + (int)(Math.Round(section[j].positionLeft * 10, 0, MidpointRounding.AwayFromZero));
-                    section[j].rpSectionWidth = (int)(Math.Round(section[j].sectionWidth * 10, 0, MidpointRounding.AwayFromZero));
-                }
-
-                //calculate tool width based on extreme right and left values
-                tool.width = (section[tool.numOfSections - 1].positionRight) - (section[0].positionLeft);
-
-                //left and right tool position
-                tool.farLeftPosition = section[0].positionLeft;
-                tool.farRightPosition = section[tool.numOfSections - 1].positionRight;
-
-                //find the right side pixel position
-                tool.rpXPosition = 250 + (int)(Math.Round(tool.farLeftPosition * 10, 0, MidpointRounding.AwayFromZero));
-                tool.rpWidth = (int)(Math.Round(tool.width * 10, 0, MidpointRounding.AwayFromZero));
+                section[j].sectionWidth = (section[j].positionRight - section[j].positionLeft);
+                section[j].rpSectionPosition = 250 + (int)(Math.Round(section[j].positionLeft * 10, 0, MidpointRounding.AwayFromZero));
+                section[j].rpSectionWidth = (int)(Math.Round(section[j].sectionWidth * 10, 0, MidpointRounding.AwayFromZero));
             }
+
+            //calculate tool width based on extreme right and left values
+            tool.width = (section[tool.numOfSections - 1].positionRight) - (section[0].positionLeft);
+
+            //left and right tool position
+            tool.farLeftPosition = section[0].positionLeft;
+            tool.farRightPosition = section[tool.numOfSections - 1].positionRight;
+
+            //find the right side pixel position
+            tool.rpXPosition = 250 + (int)(Math.Round(tool.farLeftPosition * 10, 0, MidpointRounding.AwayFromZero));
+            tool.rpWidth = (int)(Math.Round(tool.width * 10, 0, MidpointRounding.AwayFromZero));
+        }
+
+        //another width in memory only: same sections and offset, each section in proportion
+        public void SectionScaleToWidth(double newWidth)
+        {
+            if (tool.width < 0.001 || newWidth < 0.001) return;
+            double scale = newWidth / tool.width;
+
+            for (int j = 0; j < tool.numOfSections; j++)
+            {
+                //the positions contain the offset, that one stays as it is
+                section[j].positionLeft = tool.offset + ((section[j].positionLeft - tool.offset) * scale);
+                section[j].positionRight = tool.offset + ((section[j].positionRight - tool.offset) * scale);
+            }
+
+            SectionCalcFromPositions();
+            tool.halfWidth = (tool.width - tool.overlap) / 2.0;
+            tool.contourWidth = (tool.width - tool.overlap) / 3.0;
         }
 
         public void SectionCalcMulti()

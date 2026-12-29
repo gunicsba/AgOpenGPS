@@ -30,6 +30,18 @@ namespace AgOpenGPS
         //derivative counter
         private int counter;
 
+        /// <summary>
+        /// The distance from the line is sent and shown as a short, 32.7 metres at most. Above it the number was
+        /// on the other side of the line. 32000 (no line) and 32020 (steer off) have a meaning, so it stays below
+        /// </summary>
+        public const short MostMillimeters = 31000;
+
+        public static short ToMillimeters(double metres)
+        {
+            double most = MostMillimeters * 0.001;
+            return (short)Math.Round(Math.Max(-most, Math.Min(most, metres)) * 1000.0, MidpointRounding.AwayFromZero);
+        }
+
         public CGuidance(FormGPS _f)
         {
             //constructor
@@ -104,7 +116,7 @@ namespace AgOpenGPS
             mf.vehicle.modeActualXTE = (distanceFromCurrentLinePivot);
 
             //Convert to millimeters from meters
-            mf.guidanceLineDistanceOff = (short)Math.Round(distanceFromCurrentLinePivot * 1000.0, MidpointRounding.AwayFromZero);
+            mf.guidanceLineDistanceOff = ToMillimeters(distanceFromCurrentLinePivot);
             mf.guidanceLineSteerAngle = (short)(steerAngleGu * 100);
         }
 
