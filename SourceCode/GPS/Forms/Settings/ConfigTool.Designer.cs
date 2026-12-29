@@ -78,6 +78,8 @@ namespace AgOpenGPS
                 rbtnFront.Visible = false;
 
             }
+
+            ShowPivotMenu();
         }
         private void tabTConfig_Leave(object sender, EventArgs e)
         {
@@ -209,6 +211,31 @@ namespace AgOpenGPS
 
             nudTrailingHitchLength.Value = (int)(Math.Abs(Properties.ToolSettings.Default.setVehicle_toolTrailingHitchLength) * mf.m2InchOrCm);
             nudTankHitch.Value = (int)(Math.Abs(Properties.ToolSettings.Default.setVehicle_tankTrailingHitchLength) * mf.m2InchOrCm);
+            ShowTractorHitch();
+        }
+
+        /// <summary>
+        /// A trailing implement also needs the hitch of the tractor, it is saved with the implement. Mounted ones have it in their own picture
+        /// </summary>
+        private void ShowTractorHitch()
+        {
+            bool isTrailing = mf.vehicle.VehicleConfig.Type != VehicleType.Harvester
+                && Properties.ToolSettings.Default.setTool_isToolTrailing;
+
+            picboxTractorHitch.Visible = isTrailing;
+            nudToolTractorHitch.Visible = isTrailing;
+            labelToolTractorHitch.Visible = isTrailing;
+            if (!isTrailing) return;
+
+            nudToolTractorHitch.Value = (int)(Math.Abs(Properties.ToolSettings.Default.setVehicle_hitchLength) * mf.m2InchOrCm);
+
+            //only the part with the hitch, from the picture of the tractor page
+            using (Bitmap page = mf.vehicle.VehicleConfig.Type == VehicleType.Articulated
+                ? Properties.Resources.RadiusWheelBaseArticulated : Properties.Resources.RadiusWheelBase)
+            {
+                picboxTractorHitch.Image?.Dispose();
+                picboxTractorHitch.Image = page.Clone(new Rectangle(10, 10, 365, 235), page.PixelFormat);
+            }
         }
 
         private void tabTHitch_Leave(object sender, EventArgs e)
