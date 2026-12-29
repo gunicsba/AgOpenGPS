@@ -108,6 +108,7 @@ namespace AgOpenGPS
                 toolStripDropDownButton1.Enabled = false;
                 toolStripDropDownButton4.Enabled = false;
                 btnJobMenu.Enabled = false;
+                btnEasyDriveQuick.Enabled = false;
                 return;
             }
             else
@@ -118,6 +119,7 @@ namespace AgOpenGPS
                 toolStripDropDownButton4.Enabled = true;
                 //Job/Field button only enabled when GPS position is initialized to prevent opening FormJob with SIM coords while GNSS is still initializing
                 btnJobMenu.Enabled = isGPSPositionInitialized;
+                UpdateEasyDriveButton();
             }
 
             ////////////////////////////////////////////// 10 second ///////////////////////////////////////////////////////
@@ -560,6 +562,7 @@ namespace AgOpenGPS
 
             isHeadlandDistanceOn = Settings.Default.isHeadlandDistanceOn;
             isPassNumbersOn = Settings.Default.setDisplay_isPassNumbersOn;
+            isSteerLogOn = Settings.Default.setDisplay_isSteerLogOn;
 
             panelNavigation.Location = new System.Drawing.Point(90, 100);
             panelDrag.Location = new System.Drawing.Point(87, 268);

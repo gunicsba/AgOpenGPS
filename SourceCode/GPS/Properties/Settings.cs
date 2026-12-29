@@ -114,6 +114,7 @@ namespace AgOpenGPS.Properties
         public bool setBnd_isDrawPivot = true;
         public bool isHeadlandDistanceOn = false;
         public bool setDisplay_isPassNumbersOn = false;
+        public bool setDisplay_isSteerLogOn = false;
         public int bndToolSpacing = 1;
         public int bndToolSmooth = 1;
 

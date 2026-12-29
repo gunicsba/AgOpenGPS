@@ -425,7 +425,7 @@
             this.btnEasyDrive.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnEasyDrive.Font = new System.Drawing.Font("Tahoma", 16F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnEasyDrive.ForeColor = System.Drawing.Color.Black;
-            this.btnEasyDrive.Image = global::AgOpenGPS.Properties.Resources.AutoManualIsAuto;
+            this.btnEasyDrive.Image = global::AgOpenGPS.Properties.Resources.EasyDrive;
             this.btnEasyDrive.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
             this.btnEasyDrive.Location = new System.Drawing.Point(6, 467);
             this.btnEasyDrive.Margin = new System.Windows.Forms.Padding(6, 5, 6, 5);

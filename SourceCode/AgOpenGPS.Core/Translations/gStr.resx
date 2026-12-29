@@ -1439,6 +1439,9 @@ USE AT OWN RISK.</value>
   <data name="gsTrailingHitch" xml:space="preserve">
     <value>Trailing Hitch</value>
   </data>
+  <data name="gsTrailingImplement" xml:space="preserve">
+    <value>Trailing implement</value>
+  </data>
   <data name="gsType" xml:space="preserve">
     <value>Type</value>
   </data>
@@ -1955,6 +1958,9 @@ Remember: CPD, Min PWM, and Look Ahead are critical settings. </value>
   </data>
   <data name="gsOpenProfiles" xml:space="preserve">
     <value>Open Profiles</value>
+  </data>
+  <data name="gsSteerLog" xml:space="preserve">
+    <value>Steer Log</value>
   </data>
   <data name="gsTreePlanting" xml:space="preserve">
     <value>Tree Planting</value>

@@ -2745,6 +2745,8 @@ namespace AgOpenGPS
             ytList = dubYouTurnPath.GenerateDubins(start, goal);
 
             isTurnLeft = !isTurnRight;
+            //before the trigger, that sets the side of the next turn
+            mf.LogSteerTurn(true);
             YouTurnTrigger();
         }
 
