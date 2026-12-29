@@ -2745,6 +2745,8 @@ namespace AgOpenGPS
             ytList = dubYouTurnPath.GenerateDubins(start, goal);
 
             isTurnLeft = !isTurnRight;
+            //before the trigger, that sets the side of the next turn
+            mf.LogSteerTurn(true);
             YouTurnTrigger();
         }
 
@@ -3028,7 +3030,7 @@ namespace AgOpenGPS
                 mf.vehicle.modeActualXTE = (distanceFromCurrentLine);
 
                 //Convert to centimeters
-                mf.guidanceLineDistanceOff = (short)Math.Round(distanceFromCurrentLine * 1000.0, MidpointRounding.AwayFromZero);
+                mf.guidanceLineDistanceOff = CGuidance.ToMillimeters(distanceFromCurrentLine);
                 mf.guidanceLineSteerAngle = (short)(steerAngleYT * 100);
                 return true;
             }

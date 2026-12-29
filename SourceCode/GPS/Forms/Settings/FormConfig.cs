@@ -254,6 +254,7 @@ namespace AgOpenGPS
             labelSectionLinesOnOff.Text = gStr.gsSectionLines;
             labelElevationOnOff.Text = gStr.gsElevationlog;
             labelElevationOnOff.Text = gStr.gsElevationlog;
+            lblSteerLog.Text = gStr.gsSteerLog;
             unitsGroupBox.Text = gStr.gsUnits;
             cboxIsAutoSwitchDualFixOn.Text = gStr.gsAutoSwitchDualFix;
             labelAutoSwitchDualFixSpeed.Text = gStr.gsAutoSwitchDualFixSpeed;
@@ -406,6 +407,7 @@ namespace AgOpenGPS
             chkLineSmooth.Checked = Properties.Settings.Default.setDisplay_isLineSmooth;
             chkboxHeadlandDist.Checked = Properties.Settings.Default.isHeadlandDistanceOn;
             chkboxPassNumbers.Checked = Properties.Settings.Default.setDisplay_isPassNumbersOn;
+            chkboxSteerLog.Checked = mf.isSteerLogOn;
             chkboxDebug.Checked = mf.isDebugOn;
 
             if (mf.isMetric) rbtnDisplayMetric.Checked = true;

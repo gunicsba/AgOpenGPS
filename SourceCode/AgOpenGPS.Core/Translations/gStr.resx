@@ -2001,6 +2001,9 @@ Remember: CPD, Min PWM, and Look Ahead are critical settings. </value>
   <data name="gsOpenProfiles" xml:space="preserve">
     <value>Open Profiles</value>
   </data>
+  <data name="gsSteerLog" xml:space="preserve">
+    <value>Steer Log</value>
+  </data>
   <data name="gsTreePlanting" xml:space="preserve">
     <value>Tree Planting</value>
   </data>
