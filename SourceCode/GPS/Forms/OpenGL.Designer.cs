@@ -1130,7 +1130,7 @@ namespace AgOpenGPS
                 section[j].isTreePulseControlled = false;
 
                 //the front implement works here
-                if (section[j].isBehindFront)
+                if (section[j].isFrontTool)
                 {
                     section[j].isSectionRequiredOn = false;
                     section[j].sectionOnRequest = false;
@@ -1378,7 +1378,7 @@ namespace AgOpenGPS
             {
                 for (int j = 0; j < tool.numOfSections; j++)
                 {
-                    if (isobus.IsSectionOn(j) && !section[j].isBehindFront)
+                    if (isobus.IsSectionOn(j) && !section[j].isFrontTool)
                         section[j].isMappingOn = true;
                     else
                         section[j].isMappingOn = false;

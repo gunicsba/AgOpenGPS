@@ -8,7 +8,7 @@ namespace AgOpenGPS
 {
     /// <summary>
     /// A mounted implement in front together with one behind, like a combination of mowers. Guidance uses the one behind.
-    /// The front one has its own place, its own section control and its own color on the map
+    /// The front one has its own place, its own section with a button and a relay, and a darker color on the map
     /// </summary>
     public partial class FormGPS
     {
@@ -74,19 +74,6 @@ namespace AgOpenGPS
             }
         }
 
-        //the button of the section that is not there behind the front implement, else what the other buttons say
-        private btnStates GetFrontState()
-        {
-            bool isOn = false, isAuto = false;
-            for (int j = 0; j < tool.numOfSections; j++)
-            {
-                if (section[j].isBehindFront) return section[j].sectionBtnState;
-                if (section[j].sectionBtnState == btnStates.On) isOn = true;
-                else if (section[j].sectionBtnState == btnStates.Auto) isAuto = true;
-            }
-            return isOn ? btnStates.On : (isAuto ? btnStates.Auto : btnStates.Off);
-        }
-
         /// <summary>
         /// Section control of the front implement, the same rules as for the sections. Call while the back buffer has the picture
         /// </summary>
@@ -101,7 +88,8 @@ namespace AgOpenGPS
             }
 
             CSection front = frontSection;
-            front.sectionBtnState = GetFrontState();
+            CSection own = Array.Find(section, s => s.isFrontTool);
+            front.sectionBtnState = own.sectionBtnState;
 
             bool isWanted = false;
             if (front.sectionBtnState == btnStates.On) isWanted = true;
@@ -120,11 +108,8 @@ namespace AgOpenGPS
 
             FrontTimers(front);
 
-            //a relay for the section that is not there works for the front implement
-            for (int j = 0; j < tool.numOfSections; j++)
-            {
-                if (section[j].isBehindFront) section[j].isSectionOn = front.isSectionOn;
-            }
+            //its relay
+            own.isSectionOn = front.isSectionOn;
 
             if (front.isMappingOn == frontStrip.isDrawing) return;
             if (front.isMappingOn) frontStrip.TurnMappingOn(0);
@@ -269,7 +254,7 @@ namespace AgOpenGPS
             int count = strip.Count;
             if (count < 3) return;
 
-            GL.Color4(tool.frontColor.R, tool.frontColor.G, tool.frontColor.B, isDay ? (byte)152 : (byte)76);
+            GL.Color4(tool.FrontColor.R, tool.FrontColor.G, tool.FrontColor.B, isDay ? (byte)152 : (byte)76);
             GL.Begin(PrimitiveType.TriangleStrip);
             GL.Vertex3(frontSection.leftPoint.easting, frontSection.leftPoint.northing, 0);
             GL.Vertex3(frontSection.rightPoint.easting, frontSection.rightPoint.northing, 0);
@@ -279,20 +264,36 @@ namespace AgOpenGPS
         }
 
         /// <summary>
+        /// Number, places and width of the sections again, after the front implement was switched on, off or changed
+        /// </summary>
+        public void LoadSections()
+        {
+            tool.LoadSectionCount();
+            if (tool.isSectionsNotZones)
+            {
+                SectionSetPosition();
+                SectionCalcWidths();
+            }
+            else SectionCalcMulti();
+        }
+
+        /// <summary>
         /// Lines are planned with the width of both together. Call when the sections have their places
         /// </summary>
         private void ApplyFrontTool()
         {
             if (!tool.isFrontToo)
             {
-                for (int j = 0; j < MAXSECTIONS; j++) section[j].isBehindFront = false;
+                for (int j = 0; j < MAXSECTIONS; j++) section[j].isFrontTool = false;
                 //was it there before, then the offset is not the one of the settings
                 if (tool.isOffsetOfBoth) tool.offset = Properties.ToolSettings.Default.setVehicle_toolOffset;
                 tool.isOffsetOfBoth = false;
                 return;
             }
 
-            CTool.PlaceBoth(section, tool.numOfSections, tool.FrontLeft, tool.FrontRight, tool.isMiddleOff, out double left, out double right);
+            //the machine module gets the width of what this number switches
+            Array.Find(section, s => s.isFrontTool).sectionWidth = tool.frontWidth;
+            CTool.EndsOfBoth(section, tool.numOfSections, tool.FrontLeft, tool.FrontRight, out double left, out double right);
             tool.width = right - left;
             tool.offset = (left + right) * 0.5;
             tool.isOffsetOfBoth = true;

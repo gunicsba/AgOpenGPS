@@ -33,8 +33,12 @@ namespace AgOpenGPS.Properties
         public double setTool_frontLength = 4.5;
         public double setTool_frontWidth = 3;
         public double setTool_frontOffset = 0;
-        public bool setTool_isFrontMiddleOff = true;
-        public Color setTool_frontColor = Color.FromArgb(250, 150, 20);
+        // Behind it one on each side with a gap, or only one
+        public bool setTool_isRearTwo = true;
+        public double setTool_rearWidth = 3;
+        public double setTool_rearLeftWidth = 3;
+        public double setTool_rearGap = 2.8;
+        public double setTool_rearRightWidth = 3;
         public bool setTool_isSectionsNotZones = true;
         public bool setTool_isSectionOffWhenOut = true;
         public bool setTool_isDisplayTramControl = true;
@@ -193,8 +197,11 @@ namespace AgOpenGPS.Properties
             setTool_frontLength = 4.5;
             setTool_frontWidth = 3;
             setTool_frontOffset = 0;
-            setTool_isFrontMiddleOff = true;
-            setTool_frontColor = Color.FromArgb(250, 150, 20);
+            setTool_isRearTwo = true;
+            setTool_rearWidth = 3;
+            setTool_rearLeftWidth = 3;
+            setTool_rearGap = 2.8;
+            setTool_rearRightWidth = 3;
         }
 
         private LoadResult LoadProfile(string toolFileName)

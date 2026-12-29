@@ -749,16 +749,11 @@ namespace AgOpenGPS
                     tool.LoadFrontTool();
                     tool.offset = Properties.ToolSettings.Default.setVehicle_toolOffset;
                     tool.overlap = Properties.ToolSettings.Default.setVehicle_toolOverlap;
-                    tool.isSectionsNotZones = Properties.ToolSettings.Default.setTool_isSectionsNotZones;
+                    tool.LoadSectionCount();
 
                     // Restore tree planting mode from tool profile
                     isTreePlantModeOn = Properties.ToolSettings.Default.setTool_isTreePlantMode;
                     isTreePlantAngleOutputOn = Properties.ToolSettings.Default.setTool_treePlantAngleOutput;
-
-                    if (tool.isSectionsNotZones)
-                        tool.numOfSections = Properties.ToolSettings.Default.setVehicle_numSections;
-                    else
-                        tool.numOfSections = Properties.ToolSettings.Default.setTool_numSectionsMulti;
 
                     if (tool.isSectionsNotZones)
                     {

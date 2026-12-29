@@ -141,8 +141,9 @@ namespace AgOpenGPS
             Properties.ToolSettings.Default.setVehicle_hitchLength = mf.tool.hitchLength;
 
             //only when it has to do with a front implement, else nothing changes here
+            bool wasFrontToo = mf.tool.isFrontToo;
             mf.tool.LoadFrontTool();
-            if (mf.tool.isFrontToo || mf.tool.isOffsetOfBoth) RefreshFrontWidth();
+            if (mf.tool.isFrontToo != wasFrontToo) FrontToolSwitched();
 
             Properties.VehicleSettings.Default.Save();
             Properties.ToolSettings.Default.Save();
@@ -701,10 +702,17 @@ namespace AgOpenGPS
             }
 
             label178.Text = mf.unitsInCm;
+            ShowFrontSections();
         }
 
         private void tabTSections_Leave(object sender, EventArgs e)
         {
+            if (mf.tool.isFrontToo)
+            {
+                LeaveFrontSections();
+                return;
+            }
+
             if (mf.tool.isSectionsNotZones)
             {
                 //take the section widths and convert to meters and positions along tool.

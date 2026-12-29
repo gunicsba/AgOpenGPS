@@ -345,6 +345,14 @@ namespace AgOpenGPS
         //function to set section positions
         public void SectionSetPosition()
         {
+            if (tool.isFrontToo)
+            {
+                double rearOffset = Properties.ToolSettings.Default.setVehicle_toolOffset;
+                if (tool.isRearTwo) CTool.PlaceThree(section, tool.rearLeftWidth, tool.rearGap, tool.rearRightWidth, rearOffset);
+                else CTool.PlaceTwo(section, tool.rearWidth, rearOffset, tool.frontOffset);
+                return;
+            }
+
             if (tool.isSectionsNotZones)
             {
                 section[0].positionLeft = (double)Properties.ToolSettings.Default.setSection_position1 + Properties.ToolSettings.Default.setVehicle_toolOffset;
@@ -404,7 +412,7 @@ namespace AgOpenGPS
         }
 
         //everything that follows from the left and right positions, for sections and zones
-        public void SectionCalcFromPositions()
+        private void SectionCalcFromPositions()
         {
             for (int j = 0; j < MAXSECTIONS; j++)
             {
@@ -457,7 +465,7 @@ namespace AgOpenGPS
             double defaultSectionWidth = Properties.ToolSettings.Default.setTool_sectionWidthMulti;
             double offset = Properties.ToolSettings.Default.setVehicle_toolOffset;
             //the width can be the one of both implements together
-            if (tool.isFrontToo || tool.isOffsetOfBoth) leftside = tool.numOfSections * defaultSectionWidth / -2.0;
+            if (tool.isOffsetOfBoth) leftside = tool.numOfSections * defaultSectionWidth / -2.0;
             section[0].positionLeft = leftside + offset;
 
             for (int i = 0; i < tool.numOfSections - 1; i++)

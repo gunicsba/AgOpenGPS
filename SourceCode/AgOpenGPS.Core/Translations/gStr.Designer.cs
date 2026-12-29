@@ -1849,24 +1849,6 @@ namespace AgOpenGPS.Core.Translations {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Behind the front one.
-        /// </summary>
-        public static string gsFrontToolBehind {
-            get {
-                return ResourceManager.GetString("gsFrontToolBehind", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Front color.
-        /// </summary>
-        public static string gsFrontToolColor {
-            get {
-                return ResourceManager.GetString("gsFrontToolColor", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Middle.
         /// </summary>
         public static string gsFrontToolMiddle {
@@ -1876,29 +1858,47 @@ namespace AgOpenGPS.Core.Translations {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Empty.
+        ///   Looks up a localized string similar to {0} sections.
         /// </summary>
-        public static string gsFrontToolEmpty {
+        public static string gsFrontToolSections {
             get {
-                return ResourceManager.GetString("gsFrontToolEmpty", resourceCulture);
+                return ResourceManager.GetString("gsFrontToolSections", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Works.
+        ///   Looks up a localized string similar to Rear width.
         /// </summary>
-        public static string gsFrontToolWorks {
+        public static string gsFrontToolRear {
             get {
-                return ResourceManager.GetString("gsFrontToolWorks", resourceCulture);
+                return ResourceManager.GetString("gsFrontToolRear", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Both together: {0}. Used for the lines. The rear one has its width at the sections page and its offset at the offset page..
+        ///   Looks up a localized string similar to Rear left width.
         /// </summary>
-        public static string gsFrontToolTotal {
+        public static string gsFrontToolRearLeft {
             get {
-                return ResourceManager.GetString("gsFrontToolTotal", resourceCulture);
+                return ResourceManager.GetString("gsFrontToolRearLeft", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Gap in the middle.
+        /// </summary>
+        public static string gsFrontToolGap {
+            get {
+                return ResourceManager.GetString("gsFrontToolGap", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Rear right width.
+        /// </summary>
+        public static string gsFrontToolRearRight {
+            get {
+                return ResourceManager.GetString("gsFrontToolRearRight", resourceCulture);
             }
         }
         

@@ -1469,23 +1469,23 @@ USE AT OWN RISK.</value>
   <data name="gsFrontToolOffset" xml:space="preserve">
     <value>Front offset</value>
   </data>
-  <data name="gsFrontToolBehind" xml:space="preserve">
-    <value>Behind the front one</value>
-  </data>
-  <data name="gsFrontToolColor" xml:space="preserve">
-    <value>Front color</value>
-  </data>
   <data name="gsFrontToolMiddle" xml:space="preserve">
     <value>Middle</value>
   </data>
-  <data name="gsFrontToolEmpty" xml:space="preserve">
-    <value>Empty</value>
+  <data name="gsFrontToolSections" xml:space="preserve">
+    <value>{0} sections</value>
   </data>
-  <data name="gsFrontToolWorks" xml:space="preserve">
-    <value>Works</value>
+  <data name="gsFrontToolRear" xml:space="preserve">
+    <value>Rear width</value>
   </data>
-  <data name="gsFrontToolTotal" xml:space="preserve">
-    <value>Both together: {0}. Used for the lines. The rear one has its width at the sections page and its offset at the offset page.</value>
+  <data name="gsFrontToolRearLeft" xml:space="preserve">
+    <value>Rear left width</value>
+  </data>
+  <data name="gsFrontToolGap" xml:space="preserve">
+    <value>Gap in the middle</value>
+  </data>
+  <data name="gsFrontToolRearRight" xml:space="preserve">
+    <value>Rear right width</value>
   </data>
   <data name="gsFront" xml:space="preserve">
     <value>Front</value>

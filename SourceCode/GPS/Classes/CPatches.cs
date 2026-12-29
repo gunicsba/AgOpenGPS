@@ -67,7 +67,7 @@ namespace AgOpenGPS
 
                 if (isFront)
                 {
-                    triangleList.Add(new vec3(mf.tool.frontColor.R, mf.tool.frontColor.G, mf.tool.frontColor.B));
+                    triangleList.Add(new vec3(mf.tool.FrontColor.R, mf.tool.FrontColor.G, mf.tool.FrontColor.B));
                 }
                 else if (!mf.tool.isMultiColoredSections)
                 {
@@ -167,7 +167,7 @@ namespace AgOpenGPS
 
                 //Add Patch colour
                 if (isFront)
-                    triangleList.Add(new vec3(mf.tool.frontColor.R, mf.tool.frontColor.G, mf.tool.frontColor.B));
+                    triangleList.Add(new vec3(mf.tool.FrontColor.R, mf.tool.FrontColor.G, mf.tool.FrontColor.B));
                 else if (!mf.tool.isMultiColoredSections)
                     triangleList.Add(new vec3(mf.sectionColorDay.R, mf.sectionColorDay.G, mf.sectionColorDay.B));
                 else
