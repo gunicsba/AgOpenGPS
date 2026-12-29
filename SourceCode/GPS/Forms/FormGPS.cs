@@ -351,7 +351,6 @@ namespace AgOpenGPS
             {
                 new CPatches(this)
             };
-            frontStrip = new CPatches(this) { isFront = true };
 
             //our NMEA parser
             pn = new CNMEA(this);
@@ -1384,7 +1383,7 @@ namespace AgOpenGPS
 
             triStrip?.Clear();
             triStrip.Add(new CPatches(this));
-            ClearFrontStrip();
+            frontPaintedAt.Clear();
 
             //clear the flags
             flagPts.Clear();
@@ -1444,6 +1443,7 @@ namespace AgOpenGPS
 
             //reset acre and distance counters
             fd.workedAreaTotal = 0;
+            fd.frontDoubleArea = 0;
 
             //reset GUI areas
             fd.UpdateFieldBoundaryGUIAreas();

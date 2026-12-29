@@ -195,9 +195,13 @@ namespace AgOpenGPS
             bool isTrailing = mf.vehicle.VehicleConfig.Type != VehicleType.Harvester
                 && (rbtnTrailing.Checked || rbtnTBT.Checked);
 
+            //a mounted one can have a front implement too
+            bool isRear = mf.vehicle.VehicleConfig.Type != VehicleType.Harvester && rbtnFixedRear.Checked;
+
             btnSubPivot.Visible = isTrailing;
+            btnSubFront.Visible = isRear;
             //no empty place at the end of the menu
-            panelToolSubMenu.Height = ((isTrailing ? 7 : 6) * btnSubPivot.Height) + 2;
+            panelToolSubMenu.Height = ((isTrailing || isRear ? 7 : 6) * btnSubPivot.Height) + 2;
         }
 
         private void ClearToolSubBackgrounds()
@@ -209,6 +213,7 @@ namespace AgOpenGPS
             btnSubToolSettings.BackColor = SystemColors.GradientInactiveCaption;
             btnSubToolOffset.BackColor = SystemColors.GradientInactiveCaption;
             btnSubPivot.BackColor = SystemColors.GradientInactiveCaption;
+            btnSubFront.BackColor = SystemColors.GradientInactiveCaption;
         }
 
         private void btnSubToolType_Click(object sender, EventArgs e)

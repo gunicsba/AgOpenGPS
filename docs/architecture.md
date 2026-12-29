@@ -258,7 +258,7 @@ FormGPS (Main Form)
 | `CContour` | Classes/CContour.cs | Contour guidance |
 | `CSection` | Classes/CSection.cs | Section control state |
 | `CTool` | Classes/CTool.cs | Tool configuration |
-| `FormGPS` (front implement) | Forms/FormGPS.FrontTool.cs | Place, section control and paint of a front implement together with one behind |
+| `FormGPS` (front implement) | Forms/FormGPS.FrontTool.cs | Place of a front implement together with one behind, what is there to do for its section |
 | `CVehicle` | Classes/CVehicle.cs | Vehicle configuration |
 | `CAHRS` | Classes/CAHRS.cs | IMU/heading fusion |
 | `CModuleComm` | Classes/CModuleComm.cs | Steer module communication |

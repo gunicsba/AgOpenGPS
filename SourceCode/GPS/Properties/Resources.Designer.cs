@@ -1292,6 +1292,16 @@ namespace AgOpenGPS.Properties {
         /// <summary>
         ///   Looks up a localized resource of type System.Drawing.Bitmap.
         /// </summary>
+        internal static System.Drawing.Bitmap ConS_ImplementFront {
+            get {
+                object obj = ResourceManager.GetObject("ConS_ImplementFront", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Drawing.Bitmap.
+        /// </summary>
         internal static System.Drawing.Bitmap ConS_ImplementPivot {
             get {
                 object obj = ResourceManager.GetObject("ConS_ImplementPivot", resourceCulture);
@@ -3175,6 +3185,26 @@ namespace AgOpenGPS.Properties {
         internal static System.Drawing.Bitmap ToolHitchPivotOffsetPos {
             get {
                 object obj = ResourceManager.GetObject("ToolHitchPivotOffsetPos", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Drawing.Bitmap.
+        /// </summary>
+        internal static System.Drawing.Bitmap ToolOffsetFrontLeft {
+            get {
+                object obj = ResourceManager.GetObject("ToolOffsetFrontLeft", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Drawing.Bitmap.
+        /// </summary>
+        internal static System.Drawing.Bitmap ToolOffsetFrontRight {
+            get {
+                object obj = ResourceManager.GetObject("ToolOffsetFrontRight", resourceCulture);
                 return ((System.Drawing.Bitmap)(obj));
             }
         }

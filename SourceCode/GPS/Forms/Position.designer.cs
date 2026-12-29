@@ -1653,12 +1653,6 @@ namespace AgOpenGPS
                     patchCounter++;
                 }
             }
-
-            if (frontStrip.isDrawing)
-            {
-                frontStrip.AddMappingPoint(0);
-                patchCounter++;
-            }
         }
 
         //the start of first few frames to initialize entire program

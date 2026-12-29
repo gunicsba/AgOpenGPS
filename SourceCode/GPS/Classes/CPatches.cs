@@ -16,11 +16,11 @@ namespace AgOpenGPS
         //list of the list of patch data individual triangles for that entire section activity
         public List<List<vec3>> patchList = new List<List<vec3>>();
 
-        //the implement in front of the vehicle, with its own place and color
-        public bool isFront = false;
-
         //mapping
         public bool isDrawing = false;
+
+        //the implement in front of the vehicle, with its own place and color
+        public bool isFront => mf.section[currentStartSectionNum].isFrontTool;
 
         //points in world space that start and end of section are in
         public vec2 leftPoint, rightPoint;
@@ -40,14 +40,8 @@ namespace AgOpenGPS
 
         private void TakePoints()
         {
-            if (isFront)
-            {
-                leftPoint = mf.frontSection.leftPoint;
-                rightPoint = mf.frontSection.rightPoint;
-                return;
-            }
-            leftPoint = mf.section[currentStartSectionNum].leftPoint;
-            rightPoint = mf.section[currentEndSectionNum].rightPoint;
+            leftPoint = isFront ? mf.tool.frontLeftPoint : mf.section[currentStartSectionNum].leftPoint;
+            rightPoint = isFront ? mf.tool.frontRightPoint : mf.section[currentEndSectionNum].rightPoint;
         }
 
         public void TurnMappingOn(int j)
@@ -149,6 +143,12 @@ namespace AgOpenGPS
                                   + (triangleList[c - 3].easting * (triangleList[c - 1].northing - triangleList[c - 2].northing)));
 
                     temp *= 0.5;
+                    //only what the ones behind do not work again
+                    if (isFront)
+                    {
+                        mf.fd.frontDoubleArea += temp * (1 - mf.tool.frontShare);
+                        temp *= mf.tool.frontShare;
+                    }
                     mf.fd.workedAreaTotal += temp;
                     mf.fd.workedAreaTotalUser += temp;
                 }

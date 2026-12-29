@@ -37,9 +37,10 @@ namespace AgOpenGPS
         //a mounted implement in front together with the one behind. Metres from the rear axle, + offset is right
         public bool isFrontToo;
         public double frontLength, frontWidth, frontOffset;
-        //behind it is one on each side with a gap, or only one
-        public bool isRearTwo;
-        public double rearWidth, rearLeftWidth, rearGap, rearRightWidth;
+        //where its ends are in the field
+        public vec2 frontLeftPoint, frontRightPoint;
+        //the part of its width that is not worked again behind
+        public double frontShare = 1;
         //a darker shade, where both worked the paint of the front one is still seen
         public Color FrontColor => Color.FromArgb(mf.sectionColorDay.R * 6 / 10, mf.sectionColorDay.G * 6 / 10, mf.sectionColorDay.B * 6 / 10);
         //offset is the middle of both together
@@ -134,67 +135,65 @@ namespace AgOpenGPS
         public void LoadFrontTool()
         {
             Properties.ToolSettings settings = Properties.ToolSettings.Default;
-            isFrontToo = settings.setTool_isFrontToo && settings.setTool_isToolRearFixed;
+            //only behind a mounted one for now, with the front one as one of its two or three sections
+            isFrontToo = settings.setTool_isFrontToo && settings.setTool_isToolRearFixed
+                && settings.setVehicle_numSections >= 2 && settings.setVehicle_numSections <= 3;
             frontLength = settings.setTool_frontLength;
             frontWidth = Math.Max(0.2, settings.setTool_frontWidth);
             frontOffset = settings.setTool_frontOffset;
-            isRearTwo = settings.setTool_isRearTwo;
-            rearWidth = Math.Max(0.2, settings.setTool_rearWidth);
-            rearLeftWidth = Math.Max(0.2, settings.setTool_rearLeftWidth);
-            rearGap = Math.Max(0, settings.setTool_rearGap);
-            rearRightWidth = Math.Max(0.2, settings.setTool_rearRightWidth);
         }
 
-        /// <summary>
-        /// A front implement together with the one behind has its own two or three sections, the ones of the profile stay as they are
-        /// </summary>
         public void LoadSectionCount()
         {
             Properties.ToolSettings settings = Properties.ToolSettings.Default;
             isSectionsNotZones = isFrontToo || settings.setTool_isSectionsNotZones;
-            if (isFrontToo) numOfSections = isRearTwo ? 3 : 2;
-            else numOfSections = isSectionsNotZones ? settings.setVehicle_numSections : settings.setTool_numSectionsMulti;
+            numOfSections = isSectionsNotZones ? settings.setVehicle_numSections : settings.setTool_numSectionsMulti;
         }
 
         /// <summary>
-        /// Left one behind, front one, right one behind. The gap is behind the middle of the tractor, also when left and right are not the same
+        /// A profile with other sections gets two: the front one with no gap for it, and one behind that is as wide as all of them were
         /// </summary>
-        public static void PlaceThree(CSection[] sections, double left, double gap, double right)
+        public static void MakeFrontSections(Properties.ToolSettings settings)
         {
-            double half = gap * 0.5;
-            Place(sections, 1, -half - left, -half, half, half + right);
+            if (settings.setTool_isSectionsNotZones && settings.setVehicle_numSections >= 2 && settings.setVehicle_numSections <= 3) return;
+
+            decimal half = (decimal)settings.setVehicle_toolWidth * 0.5M;
+            settings.setSection_position1 = settings.setSection_position2 = -half;
+            settings.setSection_position3 = half;
+            settings.setVehicle_numSections = 2;
         }
 
         /// <summary>
-        /// The front one and one behind, numbered from left to right
+        /// The section of the front implement: the first of two, the middle one of three, none without it
         /// </summary>
-        public static void PlaceTwo(CSection[] sections, double rearWidth, double rearOffset, double frontOffset)
-        {
-            double left = rearOffset - (rearWidth * 0.5);
-            double right = rearOffset + (rearWidth * 0.5);
-            //the front one takes no width of the one behind
-            if (frontOffset <= rearOffset) Place(sections, 0, left, left, right);
-            else Place(sections, 1, left, right, right);
-        }
+        public int FrontNumber => isFrontToo ? numOfSections - 2 : -1;
 
-        private static void Place(CSection[] sections, int front, params double[] edges)
+        /// <summary>
+        /// The ends of the front one and the ones behind together, and how much of the front one is not worked again behind
+        /// </summary>
+        public static void JoinFront(CSection[] sections, int count, int front, double frontLeft, double frontRight,
+            out double left, out double right, out double share)
         {
-            for (int j = 0; j < sections.Length; j++)
+            left = frontLeft;
+            right = frontRight;
+            double again = 0;
+            for (int j = 0; j < count; j++)
             {
-                bool isUsed = j < edges.Length - 1;
-                sections[j].isFrontTool = j == front;
-                sections[j].positionLeft = isUsed ? edges[j] : 0;
-                sections[j].positionRight = isUsed ? edges[j + 1] : 0;
+                if (j == front) continue;
+                left = Math.Min(left, sections[j].positionLeft);
+                right = Math.Max(right, sections[j].positionRight);
+                again += Math.Max(0, Math.Min(frontRight, sections[j].positionRight) - Math.Max(frontLeft, sections[j].positionLeft));
             }
+            share = Math.Max(0, 1 - (again / (frontRight - frontLeft)));
         }
 
         /// <summary>
-        /// The ends of the front one and the ones behind together
+        /// How much of a loaded strip counts for the worked area, the front one is known by its color
         /// </summary>
-        public static void EndsOfBoth(CSection[] sections, int count, double frontLeft, double frontRight, out double left, out double right)
+        public double ShareOfPaint(vec3 color)
         {
-            left = Math.Min(frontLeft, sections[0].positionLeft);
-            right = Math.Max(frontRight, sections[count - 1].positionRight);
+            return isFrontToo && (int)color.easting == FrontColor.R && (int)color.northing == FrontColor.G && (int)color.heading == FrontColor.B
+                ? frontShare : 1;
         }
 
         public double GetHitchLengthFromVehiclePivot()
@@ -302,7 +301,7 @@ namespace AgOpenGPS
                 GLW.DrawLineLoopPrimitiveLayered(arms, new LineStyle(6.0f, Colors.Black), new LineStyle(1.0f, Colors.HitchRigidColor));
             }
 
-            CSection front = mf.frontSection;
+            CSection front = mf.section[FrontNumber];
             if (front.isSectionOn)
             {
                 if (front.sectionBtnState != btnStates.Auto) GL.Color3(0.97, 0.97, 0);

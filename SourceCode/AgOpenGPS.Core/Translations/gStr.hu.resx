@@ -1469,47 +1469,20 @@ HASZNÁLAT SAJÁT FELELŐSSÉGRE.</value>
   <data name="gsArticulated" xml:space="preserve">
     <value>Derékcsuklós</value>
   </data>
+  <data name="gsFrontToolToo" xml:space="preserve">
+    <value>Első eszköz is van</value>
+  </data>
   <data name="gsFrontToolWidth" xml:space="preserve">
     <value>Első szélessége</value>
   </data>
   <data name="gsFrontToolOffset" xml:space="preserve">
     <value>Első eltolása</value>
   </data>
-  <data name="gsFrontToolMiddle" xml:space="preserve">
-    <value>Középen</value>
+  <data name="gsFrontToolTwo" xml:space="preserve">
+    <value>1 = első eszköz, 2 = hátsó eszköz. Az 1. szakasznál a hátul kihagyott szélességet (hézag) add meg, 0 is lehet.</value>
   </data>
-  <data name="gsFrontToolSections" xml:space="preserve">
-    <value>{0} szakasz</value>
-  </data>
-  <data name="gsFrontToolRear" xml:space="preserve">
-    <value>Hátsó szélessége</value>
-  </data>
-  <data name="gsFrontToolRearOffset" xml:space="preserve">
-    <value>Hátsó eltolása</value>
-  </data>
-  <data name="gsFrontToolRearLeft" xml:space="preserve">
-    <value>Hátsó bal szélessége</value>
-  </data>
-  <data name="gsFrontToolGap" xml:space="preserve">
-    <value>Hézag középen</value>
-  </data>
-  <data name="gsFrontToolRearRight" xml:space="preserve">
-    <value>Hátsó jobb szélessége</value>
-  </data>
-  <data name="gsFrontToolNameFront" xml:space="preserve">
-    <value>Első</value>
-  </data>
-  <data name="gsFrontToolNameRear" xml:space="preserve">
-    <value>Hátsó</value>
-  </data>
-  <data name="gsFrontToolNameRearLeft" xml:space="preserve">
-    <value>Hátsó bal</value>
-  </data>
-  <data name="gsFrontToolNameRearRight" xml:space="preserve">
-    <value>Hátsó jobb</value>
-  </data>
-  <data name="gsFrontToolLegend" xml:space="preserve">
-    <value>A számok a szakaszgombok és a relék számai, a betűk a rajz méretei. Az eltolás a traktor közepétől számít.</value>
+  <data name="gsFrontToolThree" xml:space="preserve">
+    <value>1 = hátsó bal, 2 = első eszköz, 3 = hátsó jobb. A 2. szakasznál a hátul kihagyott szélességet (hézag) add meg, 0 is lehet.</value>
   </data>
   <data name="gsFront" xml:space="preserve">
     <value>Front</value>

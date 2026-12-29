@@ -38,13 +38,8 @@ namespace AgOpenGPS
                 rbtnTrailing.Visible = true;
                 rbtnFixedRear.Visible = true;
                 rbtnFront.Visible = true;
-                rbtnFrontRear.Visible = true;
 
-                if (IsFrontRear)
-                {
-                    rbtnFrontRear.Checked = true;
-                }
-                else if (Properties.ToolSettings.Default.setTool_isToolFront)
+                if (Properties.ToolSettings.Default.setTool_isToolFront)
                 {
                     rbtnTBT.Checked = false;
                     rbtnTrailing.Checked = false;
@@ -81,16 +76,13 @@ namespace AgOpenGPS
                 rbtnTrailing.Visible = false;
                 rbtnFixedRear.Visible = false;
                 rbtnFront.Visible = false;
-                rbtnFrontRear.Visible = false;
+
             }
 
             ShowPivotMenu();
         }
         private void tabTConfig_Leave(object sender, EventArgs e)
         {
-            Properties.ToolSettings.Default.setTool_isFrontToo =
-                rbtnFrontRear.Checked && mf.vehicle.VehicleConfig.Type != VehicleType.Harvester;
-
             if (mf.vehicle.VehicleConfig.Type != VehicleType.Harvester)
             {
                 if (rbtnFront.Checked)
@@ -114,7 +106,7 @@ namespace AgOpenGPS
                     Properties.ToolSettings.Default.setTool_isToolTrailing = true;
                     Properties.ToolSettings.Default.setTool_isToolRearFixed = false;
                 }
-                else if (rbtnFixedRear.Checked || rbtnFrontRear.Checked)
+                else if (rbtnFixedRear.Checked)
                 {
                     Properties.ToolSettings.Default.setTool_isToolFront = false;
                     Properties.ToolSettings.Default.setTool_isToolTBT = false;
@@ -142,10 +134,7 @@ namespace AgOpenGPS
                 mf.tool.hitchLength *= -1;
             Properties.ToolSettings.Default.setVehicle_hitchLength = mf.tool.hitchLength;
 
-            //only when it has to do with a front implement, else nothing changes here
-            bool wasFrontToo = mf.tool.isFrontToo;
-            mf.tool.LoadFrontTool();
-            if (mf.tool.isFrontToo != wasFrontToo) FrontToolSwitched();
+            CheckFrontTool();
 
             Properties.VehicleSettings.Default.Save();
             Properties.ToolSettings.Default.Save();
@@ -224,7 +213,7 @@ namespace AgOpenGPS
 
             nudTrailingHitchLength.Value = (int)(Math.Abs(Properties.ToolSettings.Default.setVehicle_toolTrailingHitchLength) * mf.m2InchOrCm);
             nudTankHitch.Value = (int)(Math.Abs(Properties.ToolSettings.Default.setVehicle_tankTrailingHitchLength) * mf.m2InchOrCm);
-            ShowFrontTool();
+            ShowFrontLength();
             ShowTractorHitch();
         }
 
@@ -391,11 +380,6 @@ namespace AgOpenGPS
             rbtnToolGap.Checked = false;
             rbtnToolOverlap.Checked = Properties.ToolSettings.Default.setVehicle_toolOverlap > 0;
             rbtnToolGap.Checked = Properties.ToolSettings.Default.setVehicle_toolOverlap < 0;
-
-            //the ones on both sides behind have a gap in the middle, no offset
-            bool isOffsetUsed = !mf.tool.isFrontToo || !mf.tool.isRearTwo;
-            nudOffset.Enabled = btnZeroToolOffset.Enabled = isOffsetUsed;
-            rbtnToolRightPositive.Enabled = rbtnLeftNegative.Enabled = isOffsetUsed;
 
             label175.Text = mf.unitsInCm;
             label176.Text = mf.unitsInCm;
@@ -666,6 +650,7 @@ namespace AgOpenGPS
                 mf.LineUpIndividualSectionBtns();
 
                 numberOfSections = Properties.ToolSettings.Default.setVehicle_numSections;
+                ShowFrontSections();
 
                 cboxNumSections.Text = numberOfSections.ToString();
                 defaultSectionWidth = Properties.ToolSettings.Default.setTool_defaultSectionWidth;
@@ -702,6 +687,7 @@ namespace AgOpenGPS
                 mf.AllZonesAndButtonsToState(btnStates.Off);
 
                 cboxNumSections.Visible = false;
+                ShowFrontSections();
 
                 panelSymmetricSections.Visible = true;
                 nudNumberOfSections.Visible = true;
@@ -735,17 +721,10 @@ namespace AgOpenGPS
             }
 
             label178.Text = mf.unitsInCm;
-            ShowFrontSections();
         }
 
         private void tabTSections_Leave(object sender, EventArgs e)
         {
-            if (mf.tool.isFrontToo)
-            {
-                LeaveFrontSections();
-                return;
-            }
-
             if (mf.tool.isSectionsNotZones)
             {
                 //take the section widths and convert to meters and positions along tool.
@@ -1217,7 +1196,8 @@ namespace AgOpenGPS
         {
             if (mf.tool.isSectionsNotZones)
             {
-                numberOfSections = cboxNumSections.SelectedIndex + 1;
+                numberOfSections = Convert.ToInt32(cboxNumSections.SelectedItem);
+                ShowFrontSections();
 
                 decimal wide = nudDefaultSectionWidth.Value;
 

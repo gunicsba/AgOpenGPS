@@ -389,16 +389,15 @@ namespace AgOpenGPS
             DeleteBoundary();
 
             //for every new chunk of patch
-            List<CPatches> painted = mf.PaintStrips;
-            for (int j = 0; j < painted.Count; j++)
+            for (int j = 0; j < mf.triStrip.Count; j++)
             {
                 //every time the section turns off and on is a new patch
-                int patchCount = painted[j].patchList.Count;
+                int patchCount = mf.triStrip[j].patchList.Count;
 
                 if (patchCount > 0)
                 {
                     //for every new chunk of patch
-                    foreach (var triList in painted[j].patchList)
+                    foreach (var triList in mf.triStrip[j].patchList)
                     {
                         for (int i = 1; i < triList.Count; i++)
                         {

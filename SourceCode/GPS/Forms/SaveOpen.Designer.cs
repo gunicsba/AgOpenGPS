@@ -96,6 +96,7 @@ namespace AgOpenGPS
             if (TryLoad("Sections.txt", LoadCriticality.Optional, () => SectionsFiles.Load(dir), out var sections))
             {
                 fd.workedAreaTotal = 0;
+                fd.frontDoubleArea = 0;
                 fd.distanceUser = 0;
                 if (triStrip != null && triStrip.Count > 0 && triStrip[0] != null)
                 {
@@ -109,12 +110,14 @@ namespace AgOpenGPS
                         int verts = patch.Count - 2;
                         if (verts >= 2)
                         {
+                            double share = tool.ShareOfPaint(patch[0]);
                             for (int j = 1; j < verts; j++)
                             {
                                 double temp = patch[j].easting * (patch[j + 1].northing - patch[j + 2].northing)
                                             + patch[j + 1].easting * (patch[j + 2].northing - patch[j].northing)
                                             + patch[j + 2].easting * (patch[j].northing - patch[j + 1].northing);
-                                fd.workedAreaTotal += Math.Abs(temp * 0.5);
+                                fd.workedAreaTotal += Math.Abs(temp * 0.5) * share;
+                                fd.frontDoubleArea += Math.Abs(temp * 0.5) * (1 - share);
                             }
                         }
                     }
@@ -737,14 +740,13 @@ namespace AgOpenGPS
             string secPts = "";
             int cntr = 0;
 
-            List<CPatches> painted = PaintStrips;
-            for (int j = 0; j < painted.Count; j++)
+            for (int j = 0; j < triStrip.Count; j++)
             {
-                int patches = painted[j].patchList.Count;
+                int patches = triStrip[j].patchList.Count;
 
                 if (patches > 0)
                 {
-                    foreach (var triList in painted[j].patchList)
+                    foreach (var triList in triStrip[j].patchList)
                     {
                         if (triList.Count > 0)
                         {

@@ -352,9 +352,7 @@ namespace AgOpenGPS.Forms.Profiles
             lblToolWidth.Text = gStr.gsWidth + ": " + preview.setVehicle_toolWidth.ToString("N2") + " m";
             lblToolOverlap.Text = gStr.gsOverlap + ": " + preview.setVehicle_toolOverlap.ToString("N2") + " m";
             lblToolOffset.Text = gStr.gsOffset + ": " + preview.setVehicle_toolOffset.ToString("N2") + " m";
-            bool isFrontRear = preview.setTool_isFrontToo && preview.setTool_isToolRearFixed;
-            int count = isFrontRear ? (preview.setTool_isRearTwo ? 3 : 2) : preview.setVehicle_numSections;
-            lblToolSections.Text = gStr.gsSections + ": " + count.ToString();
+            lblToolSections.Text = gStr.gsSections + ": " + preview.setVehicle_numSections.ToString();
             lblToolAttach.Text = gStr.gsAttach + ": " + attach;
             lblToolHitch.Text = gStr.gsTrailingHitch + ": " + preview.setVehicle_toolTrailingHitchLength.ToString("N2") + " m";
             lblVehHitch.Text = gStr.gsHitch + ": " + preview.setVehicle_hitchLength.ToString("N2") + " m";

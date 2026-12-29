@@ -821,8 +821,6 @@ namespace AgOpenGPS
             {
                 if (triStrip[j].isDrawing) triStrip[j].TurnMappingOff();
             }
-            if (frontStrip.isDrawing) frontStrip.TurnMappingOff();
-            frontSection.isMappingOn = false;
 
             // Start AgShare upload (if enabled)
             agShareUploadTask = Task.CompletedTask;
@@ -2371,6 +2369,7 @@ namespace AgOpenGPS
                         ct.StopContourLine();
                         ct.ResetContour();
                         fd.workedAreaTotal = 0;
+                        fd.frontDoubleArea = 0;
                         fd.workedAreaTotalUser = 0;
                         fd.distanceUser = 0;
 
@@ -2383,7 +2382,7 @@ namespace AgOpenGPS
                             triStrip[j].isDrawing = false;  // Reset drawing state to prevent ISOBUS race condition
                             triStrip[j].numTriangles = 0;
                         }
-                        ClearFrontStrip();
+                        frontPaintedAt.Clear();
                         patchSaveList?.Clear();
 
                         //delete all worked Lanes too

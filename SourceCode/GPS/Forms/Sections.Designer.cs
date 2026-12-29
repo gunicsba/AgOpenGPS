@@ -345,13 +345,6 @@ namespace AgOpenGPS
         //function to set section positions
         public void SectionSetPosition()
         {
-            if (tool.isFrontToo)
-            {
-                if (tool.isRearTwo) CTool.PlaceThree(section, tool.rearLeftWidth, tool.rearGap, tool.rearRightWidth);
-                else CTool.PlaceTwo(section, tool.rearWidth, Properties.ToolSettings.Default.setVehicle_toolOffset, tool.frontOffset);
-                return;
-            }
-
             if (tool.isSectionsNotZones)
             {
                 section[0].positionLeft = (double)Properties.ToolSettings.Default.setSection_position1 + Properties.ToolSettings.Default.setVehicle_toolOffset;

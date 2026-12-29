@@ -79,7 +79,7 @@ namespace AgOpenGPS
 
             //the thread only reads what is in the patches right now, they only grow so that is safe
             var snapshot = new List<KeyValuePair<List<vec3>, int>>();
-            foreach (CPatches section in mf.PaintStrips)
+            foreach (CPatches section in mf.triStrip)
             {
                 foreach (List<vec3> strip in section.patchList)
                 {
@@ -147,7 +147,7 @@ namespace AgOpenGPS
         //main thread, adds what got painted after the grid was built
         private void CatchUp()
         {
-            foreach (CPatches section in mf.PaintStrips)
+            foreach (CPatches section in mf.triStrip)
             {
                 foreach (List<vec3> strip in section.patchList)
                 {

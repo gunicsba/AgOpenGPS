@@ -1831,6 +1831,15 @@ namespace AgOpenGPS.Core.Translations {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to There is a front implement too.
+        /// </summary>
+        public static string gsFrontToolToo {
+            get {
+                return ResourceManager.GetString("gsFrontToolToo", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Front width.
         /// </summary>
         public static string gsFrontToolWidth {
@@ -1849,110 +1858,20 @@ namespace AgOpenGPS.Core.Translations {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Middle.
+        ///   Looks up a localized string similar to 1 = the front implement, 2 = the one behind. Section 1 is the width left out behind for the front implement, it can be 0..
         /// </summary>
-        public static string gsFrontToolMiddle {
+        public static string gsFrontToolTwo {
             get {
-                return ResourceManager.GetString("gsFrontToolMiddle", resourceCulture);
+                return ResourceManager.GetString("gsFrontToolTwo", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to {0} sections.
+        ///   Looks up a localized string similar to 1 = behind left, 2 = the front implement, 3 = behind right. Section 2 is the width left out behind for the front implement, it can be 0..
         /// </summary>
-        public static string gsFrontToolSections {
+        public static string gsFrontToolThree {
             get {
-                return ResourceManager.GetString("gsFrontToolSections", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Rear width.
-        /// </summary>
-        public static string gsFrontToolRear {
-            get {
-                return ResourceManager.GetString("gsFrontToolRear", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Rear offset.
-        /// </summary>
-        public static string gsFrontToolRearOffset {
-            get {
-                return ResourceManager.GetString("gsFrontToolRearOffset", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Rear left width.
-        /// </summary>
-        public static string gsFrontToolRearLeft {
-            get {
-                return ResourceManager.GetString("gsFrontToolRearLeft", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Gap in the middle.
-        /// </summary>
-        public static string gsFrontToolGap {
-            get {
-                return ResourceManager.GetString("gsFrontToolGap", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Rear right width.
-        /// </summary>
-        public static string gsFrontToolRearRight {
-            get {
-                return ResourceManager.GetString("gsFrontToolRearRight", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Front.
-        /// </summary>
-        public static string gsFrontToolNameFront {
-            get {
-                return ResourceManager.GetString("gsFrontToolNameFront", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Rear.
-        /// </summary>
-        public static string gsFrontToolNameRear {
-            get {
-                return ResourceManager.GetString("gsFrontToolNameRear", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Rear left.
-        /// </summary>
-        public static string gsFrontToolNameRearLeft {
-            get {
-                return ResourceManager.GetString("gsFrontToolNameRearLeft", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Rear right.
-        /// </summary>
-        public static string gsFrontToolNameRearRight {
-            get {
-                return ResourceManager.GetString("gsFrontToolNameRearRight", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to The numbers are the section buttons and relays, the letters are the sizes in the picture. Offset: from the middle of the tractor..
-        /// </summary>
-        public static string gsFrontToolLegend {
-            get {
-                return ResourceManager.GetString("gsFrontToolLegend", resourceCulture);
+                return ResourceManager.GetString("gsFrontToolThree", resourceCulture);
             }
         }
         

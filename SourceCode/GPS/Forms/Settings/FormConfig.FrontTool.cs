@@ -6,182 +6,212 @@ using AgOpenGPS.Core.Translations;
 using AgOpenGPS.Properties;
 using System;
 using System.Drawing;
+using System.Linq;
+using System.Reflection;
 using System.Windows.Forms;
 
 namespace AgOpenGPS
 {
     /// <summary>
-    /// The settings of a front implement that works together with the one mounted behind
+    /// The settings of a front implement that works together with the one mounted behind.
+    /// Its section is on the normal page with the sections, there its width is what the ones behind leave out
     /// </summary>
     public partial class FormConfig
     {
-        private RadioButton rbtnFrontRear;
-        private Panel panelFrontTool;
-        private NudlessNumericUpDown nudFrontLength, nudFrontWidth, nudFrontOffset, nudRearWidth, nudRearOffset, nudRearLeft, nudRearGap, nudRearRight;
-        private Label lblRearWidth, lblRearOffset, lblRearLeft, lblRearGap, lblRearRight, lblFrontTotal;
-        private Button btnFrontSide, btnRearSide, btnRearOne, btnRearTwo;
-        private Panel panelFrontPicture;
+        private TabPage tabTFront;
+        private Button btnSubFront, btnFrontZero;
+        private CheckBox chkFrontToo;
+        private RadioButton rbtnFrontLeft, rbtnFrontRight;
+        private NudlessNumericUpDown nudFrontLength, nudFrontWidth, nudFrontOffset;
+        private Label lblFrontWidth, lblFrontOffset, lblFrontSections;
+
+        //the sections from before the front implement was switched, to have them again when it is switched back
+        private object[] sectionsBefore;
 
         private void BuildFrontTool()
         {
             //the window can be larger than designed, with the screen scaling of Windows
             SizeF scale = new SizeF(picboxToolHitch.Width / 838F, picboxToolHitch.Height / 407F);
 
-            //three rows of buttons in place of two
-            labelBoxAttachmentStyle.Top = (int)(8 * scale.Height);
-            labelBoxAttachmentStyle.Height = (int)(566 * scale.Height);
-            rbtnFixedRear.Top = rbtnTBT.Top = (int)(34 * scale.Height);
-            rbtnFront.Top = rbtnTrailing.Top = (int)(210 * scale.Height);
+            //in the menu where a trailing implement has the distance to its wheels
+            btnSubFront = new Button();
+            btnSubFront.Name = "btnSubFront";
+            btnSubFront.BackColor = btnSubPivot.BackColor;
+            btnSubFront.Dock = DockStyle.Top;
+            btnSubFront.FlatStyle = FlatStyle.Flat;
+            btnSubFront.FlatAppearance.BorderSize = 0;
+            btnSubFront.Image = Resources.ConS_ImplementFront;
+            btnSubFront.ImageAlign = btnSubPivot.ImageAlign;
+            btnSubFront.Padding = btnSubPivot.Padding;
+            btnSubFront.Size = btnSubPivot.Size;
+            btnSubFront.Click += (sender, e) =>
+            {
+                ClearToolSubBackgrounds();
+                tab1.SelectedTab = tabTFront;
+                btnSubFront.BackColor = SystemColors.GradientActiveCaption;
+            };
+            panelToolSubMenu.Controls.Add(btnSubFront);
+            panelToolSubMenu.Controls.SetChildIndex(btnSubFront, panelToolSubMenu.Controls.GetChildIndex(btnSubPivot));
+            rbtnFixedRear.CheckedChanged += (sender, e) => ShowPivotMenu();
 
-            rbtnFrontRear = new RadioButton();
-            rbtnFrontRear.Appearance = Appearance.Button;
-            rbtnFrontRear.BackColor = Color.Transparent;
-            rbtnFrontRear.FlatAppearance.BorderSize = 0;
-            rbtnFrontRear.FlatAppearance.CheckedBackColor = Color.LightGreen;
-            rbtnFrontRear.FlatStyle = FlatStyle.Flat;
-            rbtnFrontRear.Image = Resources.ToolChkFrontRear;
-            rbtnFrontRear.Location = new Point(205, 386);
-            rbtnFrontRear.Name = "rbtnFrontRear";
-            rbtnFrontRear.Size = new Size(309, 152);
-            rbtnFrontRear.UseVisualStyleBackColor = false;
-            labelBoxAttachmentStyle.Controls.Add(rbtnFrontRear);
+            tabTFront = new TabPage();
+            tabTFront.Name = "tabTFront";
+            tabTFront.BackColor = tabToolOffset.BackColor;
+            tabTFront.Enter += (sender, e) => ShowFrontPage();
+            tabTFront.Leave += (sender, e) => ToolSettings.Default.Save();
+            tab1.Controls.Add(tabTFront);
 
-            nudFrontLength = FrontNumber(475, 407, 27.75F, 124, 52);
+            FrontLabel(gStr.gsFrontToolToo, 230, 6, 400);
+            chkFrontToo = new CheckBox();
+            chkFrontToo.Appearance = Appearance.Button;
+            chkFrontToo.FlatStyle = FlatStyle.Flat;
+            chkFrontToo.FlatAppearance.CheckedBackColor = Color.LightGreen;
+            chkFrontToo.Image = Resources.ToolChkFrontRear;
+            chkFrontToo.Location = new Point(275, 36);
+            chkFrontToo.Size = new Size(309, 152);
+            chkFrontToo.Click += (sender, e) =>
+            {
+                ToolSettings.Default.setTool_isFrontToo = chkFrontToo.Checked;
+                CheckFrontTool();
+                ShowFrontPage();
+            };
+            tabTFront.Controls.Add(chkFrontToo);
+
+            string unit = " (" + (mf.isMetric ? "cm" : "inch") + ")";
+            lblFrontWidth = FrontLabel(gStr.gsFrontToolWidth + unit, 40, 210, 260);
+            nudFrontWidth = FrontNumber(113, 240, tabTFront);
+            nudFrontWidth.Minimum = mf.isMetric ? 20 : 8;
+            nudFrontWidth.Click += (sender, e) =>
+            {
+                if (!nudFrontWidth.ShowKeypad(this)) return;
+                ToolSettings.Default.setTool_frontWidth = (double)nudFrontWidth.Value * mf.inchOrCm2m;
+                FrontToolChanged();
+            };
+
+            //the same as on the page with the offset
+            lblFrontOffset = FrontLabel(gStr.gsFrontToolOffset + unit, 430, 210, 354);
+            btnFrontZero = new Button();
+            btnFrontZero.FlatStyle = FlatStyle.Flat;
+            btnFrontZero.FlatAppearance.BorderSize = 0;
+            btnFrontZero.Image = Resources.SteerZero;
+            btnFrontZero.Location = new Point(456, 240);
+            btnFrontZero.Size = new Size(114, 52);
+            btnFrontZero.Click += (sender, e) => SetFrontOffset(0);
+            tabTFront.Controls.Add(btnFrontZero);
+            nudFrontOffset = FrontNumber(644, 240, tabTFront);
+            nudFrontOffset.Click += (sender, e) =>
+            {
+                if (nudFrontOffset.ShowKeypad(this)) SetFrontOffset(rbtnFrontLeft.Checked ? -1 : 1);
+            };
+            rbtnFrontLeft = FrontSide(Resources.ToolOffsetFrontLeft, 430, -1);
+            rbtnFrontRight = FrontSide(Resources.ToolOffsetFrontRight, 618, 1);
+            tabTFront.Scale(scale);
+
+            nudFrontLength = FrontNumber(475, 407, tabTHitch);
             nudFrontLength.Click += (sender, e) =>
             {
                 if (!nudFrontLength.ShowKeypad(this)) return;
                 ToolSettings.Default.setTool_frontLength = (double)nudFrontLength.Value * mf.inchOrCm2m;
                 mf.tool.LoadFrontTool();
             };
-            tabTHitch.Controls.Add(nudFrontLength);
             nudFrontLength.BringToFront();
-
-            //in place of the numbers on the page with the sections
-            panelFrontTool = new Panel();
-            panelFrontTool.Location = new Point(0, 0);
-            panelFrontTool.Size = new Size(855, 426);
-            panelFrontTool.BackColor = tabTSections.BackColor;
-            panelFrontTool.Visible = false;
-            tabTSections.Controls.Add(panelFrontTool);
-
-            btnRearOne = FrontButton(238, 4, 180);
-            btnRearOne.Text = string.Format(gStr.gsFrontToolSections, 2);
-            btnRearOne.Click += (sender, e) => { ToolSettings.Default.setTool_isRearTwo = false; FrontToolChanged(); };
-            btnRearTwo = FrontButton(438, 4, 180);
-            btnRearTwo.Text = string.Format(gStr.gsFrontToolSections, 3);
-            btnRearTwo.Click += (sender, e) => { ToolSettings.Default.setTool_isRearTwo = true; FrontToolChanged(); };
-
-            FrontLabel("A: " + gStr.gsFrontToolWidth, 180, 56);
-            nudFrontWidth = FrontWidth(180, 82, 20, value => ToolSettings.Default.setTool_frontWidth = value);
-
-            FrontLabel("B: " + gStr.gsFrontToolOffset, 390, 56);
-            nudFrontOffset = FrontWidth(390, 82, 0, value =>
-                ToolSettings.Default.setTool_frontOffset = ToolSettings.Default.setTool_frontOffset < 0 ? -value : value);
-            btnFrontSide = FrontButton(568, 82, 120);
-            btnFrontSide.Click += (sender, e) =>
-            {
-                ToolSettings.Default.setTool_frontOffset *= -1;
-                FrontToolChanged();
-            };
-
-            panelFrontPicture = new Panel();
-            panelFrontPicture.Location = new Point(20, 137);
-            panelFrontPicture.Size = new Size(815, 150);
-            panelFrontPicture.Paint += DrawFrontPicture;
-            panelFrontTool.Controls.Add(panelFrontPicture);
-
-            lblRearLeft = FrontLabel("C: " + gStr.gsFrontToolRearLeft, 90, 290);
-            nudRearLeft = FrontWidth(90, 316, 20, value => ToolSettings.Default.setTool_rearLeftWidth = value);
-            lblRearGap = FrontLabel("D: " + gStr.gsFrontToolGap, 327, 290);
-            nudRearGap = FrontWidth(327, 316, 0, value => ToolSettings.Default.setTool_rearGap = value);
-            lblRearRight = FrontLabel("E: " + gStr.gsFrontToolRearRight, 564, 290);
-            nudRearRight = FrontWidth(564, 316, 20, value => ToolSettings.Default.setTool_rearRightWidth = value);
-            lblRearWidth = FrontLabel("C: " + gStr.gsFrontToolRear, 180, 290);
-            nudRearWidth = FrontWidth(180, 316, 20, value => ToolSettings.Default.setTool_rearWidth = value);
-
-            //the same as on the page with the offset
-            lblRearOffset = FrontLabel("D: " + gStr.gsFrontToolRearOffset, 390, 290);
-            nudRearOffset = FrontWidth(390, 316, 0, value =>
-                ToolSettings.Default.setVehicle_toolOffset = ToolSettings.Default.setVehicle_toolOffset < 0 ? -value : value);
-            btnRearSide = FrontButton(568, 316, 120);
-            btnRearSide.Click += (sender, e) =>
-            {
-                ToolSettings.Default.setVehicle_toolOffset *= -1;
-                FrontToolChanged();
-            };
-
-            lblFrontTotal = FrontLabel("", 90, 370);
-            lblFrontTotal.Size = new Size(674, 28);
-            lblFrontTotal.Font = new Font("Tahoma", 14F, FontStyle.Bold, GraphicsUnit.Point);
-
-            Label legend = FrontLabel("", 23, 399);
-            legend.Text = gStr.gsFrontToolLegend;
-            legend.Size = new Size(845, 26);
-            legend.Font = new Font("Tahoma", 9.5F, FontStyle.Regular, GraphicsUnit.Point);
-
-            rbtnFrontRear.Scale(scale);
             nudFrontLength.Scale(scale);
-            panelFrontTool.Scale(scale);
+
+            lblFrontSections = new Label();
+            lblFrontSections.Font = new Font("Tahoma", 12F, FontStyle.Bold, GraphicsUnit.Point);
+            lblFrontSections.Location = new Point(10, 8);
+            lblFrontSections.Size = new Size(840, 88);
+            tabTSections.Controls.Add(lblFrontSections);
+            lblFrontSections.Scale(scale);
         }
 
-        private NudlessNumericUpDown FrontNumber(int left, int top, float size, int width, int height)
+        private Label FrontLabel(string text, int left, int top, int width)
+        {
+            Label label = new Label();
+            label.Text = text;
+            label.Location = new Point(left, top);
+            label.Size = new Size(width, 26);
+            label.Font = new Font("Tahoma", 14F, FontStyle.Regular, GraphicsUnit.Point);
+            label.TextAlign = ContentAlignment.MiddleCenter;
+            tabTFront.Controls.Add(label);
+            return label;
+        }
+
+        private static NudlessNumericUpDown FrontNumber(int left, int top, Control page)
         {
             NudlessNumericUpDown number = new NudlessNumericUpDown();
             number.BackColor = Color.AliceBlue;
-            number.Font = new Font("Tahoma", size, FontStyle.Bold, GraphicsUnit.Point);
+            number.Font = new Font("Tahoma", 27.75F, FontStyle.Bold, GraphicsUnit.Point);
             number.InterceptArrowKeys = false;
             number.ReadOnly = true;
             number.Maximum = 3000;
             number.Location = new Point(left, top);
-            number.Size = new Size(width, height);
+            number.Size = new Size(114, 52);
             number.TextAlign = HorizontalAlignment.Center;
             number.Controls[0].Enabled = false;
+            page.Controls.Add(number);
             return number;
         }
 
-        private Label FrontLabel(string text, int left, int top)
+        private RadioButton FrontSide(Image image, int left, int sign)
         {
-            Label label = new Label();
-            label.Text = text == "" ? "" : text + " (" + (mf.isMetric ? "cm" : "inch") + ")";
-            label.Location = new Point(left - 18, top);
-            label.Size = new Size(236, 24);
-            label.Font = new Font("Tahoma", 11F, FontStyle.Bold, GraphicsUnit.Point);
-            label.TextAlign = ContentAlignment.MiddleCenter;
-            panelFrontTool.Controls.Add(label);
-            return label;
-        }
-
-        private NudlessNumericUpDown FrontWidth(int left, int top, int minimumCm, Action<double> save)
-        {
-            NudlessNumericUpDown number = FrontNumber(left + 35, top, 24F, 130, 50);
-            number.Minimum = mf.isMetric ? minimumCm : (int)Math.Ceiling(minimumCm / 2.54);
-            number.Click += (sender, e) =>
-            {
-                if (!number.ShowKeypad(this)) return;
-                save((double)number.Value * mf.inchOrCm2m);
-                FrontToolChanged();
-            };
-            panelFrontTool.Controls.Add(number);
-            return number;
-        }
-
-        private Button FrontButton(int left, int top, int width)
-        {
-            Button button = new Button();
-            button.Location = new Point(left, top);
-            button.Size = new Size(width, 50);
-            button.Font = new Font("Tahoma", 14F, FontStyle.Bold, GraphicsUnit.Point);
+            RadioButton button = new RadioButton();
+            button.Appearance = Appearance.Button;
             button.FlatStyle = FlatStyle.Flat;
-            panelFrontTool.Controls.Add(button);
+            button.FlatAppearance.CheckedBackColor = Color.LightGreen;
+            button.Image = image;
+            button.Location = new Point(left, 310);
+            button.Size = new Size(166, 218);
+            button.Click += (sender, e) => SetFrontOffset(sign);
+            tabTFront.Controls.Add(button);
             return button;
         }
 
-        private static bool IsFrontRear =>
-            ToolSettings.Default.setTool_isFrontToo && ToolSettings.Default.setTool_isToolRearFixed;
-
-        //the sections are other ones now, so none of them stays on
-        private void FrontToolSwitched()
+        //left is -1, right is 1
+        private void SetFrontOffset(int sign)
         {
+            ToolSettings.Default.setTool_frontOffset = sign * (double)nudFrontOffset.Value * mf.inchOrCm2m;
+            FrontToolChanged();
+            ShowFrontPage();
+        }
+
+        private void ShowFrontPage()
+        {
+            ToolSettings settings = ToolSettings.Default;
+            chkFrontToo.Checked = settings.setTool_isFrontToo;
+            foreach (Control control in new Control[] { lblFrontWidth, nudFrontWidth, lblFrontOffset, btnFrontZero, nudFrontOffset, rbtnFrontLeft, rbtnFrontRight })
+                control.Visible = chkFrontToo.Checked;
+
+            ShowWidth(nudFrontWidth, settings.setTool_frontWidth);
+            ShowWidth(nudFrontOffset, Math.Abs(settings.setTool_frontOffset));
+            rbtnFrontLeft.Checked = settings.setTool_frontOffset < 0;
+            rbtnFrontRight.Checked = settings.setTool_frontOffset > 0;
+        }
+
+        private void ShowWidth(NudlessNumericUpDown number, double metres)
+        {
+            decimal value = (decimal)Math.Round(metres * mf.m2InchOrCm);
+            number.Value = Math.Max(number.Minimum, Math.Min(number.Maximum, value));
+        }
+
+        /// <summary>
+        /// After the switch of the front implement or the attachment behind was changed. Without a front implement nothing happens
+        /// </summary>
+        private void CheckFrontTool()
+        {
+            ToolSettings settings = ToolSettings.Default;
+            bool wasFrontToo = mf.tool.isFrontToo;
+            if (wasFrontToo == (settings.setTool_isFrontToo && settings.setTool_isToolRearFixed)) return;
+
+            object[] now = SectionSettings.Select(field => field.GetValue(settings)).ToArray();
+            if (sectionsBefore != null)
+            {
+                for (int i = 0; i < now.Length; i++) SectionSettings[i].SetValue(settings, sectionsBefore[i]);
+            }
+            else if (!wasFrontToo) CTool.MakeFrontSections(settings);
+            sectionsBefore = now;
+
+            //the sections are other ones now, so none of them stays on
             if (mf.isJobStarted)
             {
                 if (mf.autoBtnState == btnStates.Auto) mf.btnSectionMasterAuto.PerformClick();
@@ -192,6 +222,9 @@ namespace AgOpenGPS
             FrontToolChanged();
             mf.SendRelaySettingsToMachineModule();
         }
+
+        private static readonly FieldInfo[] SectionSettings = typeof(ToolSettings).GetFields()
+            .Where(field => field.Name.StartsWith("setSection_position") || field.Name == "setVehicle_numSections").ToArray();
 
         //what is set counts at once
         private void FrontToolChanged()
@@ -206,162 +239,35 @@ namespace AgOpenGPS
                 mf.HideSections();
                 mf.LineUpAllZoneButtons();
             }
-            ShowFrontSections();
         }
 
         //page with the attachment and its distances
-        private void ShowFrontTool()
+        private void ShowFrontLength()
         {
-            bool isShown = IsFrontRear && mf.vehicle.VehicleConfig.Type != VehicleType.Harvester;
-            nudFrontLength.Visible = isShown;
-            if (!isShown) return;
+            nudFrontLength.Visible = mf.tool.isFrontToo;
+            if (!mf.tool.isFrontToo) return;
 
             nudDrawbarLength.Left = 184;
             picboxToolHitch.BackgroundImage = Resources.ToolHitchPageFrontRear;
-            nudFrontLength.Value = (decimal)Math.Round(ToolSettings.Default.setTool_frontLength * mf.m2InchOrCm);
+            ShowWidth(nudFrontLength, ToolSettings.Default.setTool_frontLength);
         }
 
-        //page with the sections
+        //page with the sections: only two or three of them, and which one is in front
         private void ShowFrontSections()
         {
-            bool isShown = mf.tool.isFrontToo;
-            panelFrontTool.Visible = isShown;
-            cboxIsUnique.Visible = !isShown;
-            labelChoose.Visible = !isShown;
-            if (!isShown) return;
-
-            //all of what it is in place of, and nothing of the row under it
-            panelFrontTool.Height = labelBoundary.Top - 2;
-            panelFrontTool.BringToFront();
-            ToolSettings settings = ToolSettings.Default;
-            ShowWidth(nudFrontWidth, settings.setTool_frontWidth);
-            ShowWidth(nudFrontOffset, Math.Abs(settings.setTool_frontOffset));
-            ShowWidth(nudRearWidth, settings.setTool_rearWidth);
-            ShowWidth(nudRearOffset, Math.Abs(settings.setVehicle_toolOffset));
-            ShowWidth(nudRearLeft, settings.setTool_rearLeftWidth);
-            ShowWidth(nudRearGap, settings.setTool_rearGap);
-            ShowWidth(nudRearRight, settings.setTool_rearRightWidth);
-
-            ShowSide(btnFrontSide, settings.setTool_frontOffset);
-            ShowSide(btnRearSide, settings.setVehicle_toolOffset);
-
-            bool isTwo = settings.setTool_isRearTwo;
-            btnRearOne.BackColor = isTwo ? Color.WhiteSmoke : Color.LightGreen;
-            btnRearTwo.BackColor = isTwo ? Color.LightGreen : Color.WhiteSmoke;
-            lblRearWidth.Visible = nudRearWidth.Visible = !isTwo;
-            lblRearOffset.Visible = nudRearOffset.Visible = btnRearSide.Visible = !isTwo;
-            lblRearLeft.Visible = nudRearLeft.Visible = isTwo;
-            lblRearGap.Visible = nudRearGap.Visible = isTwo;
-            lblRearRight.Visible = nudRearRight.Visible = isTwo;
-
-            lblFrontTotal.Text = gStr.gsTotal + ": " + (mf.tool.width * mf.m2FtOrM).ToString("N2") + mf.unitsFtM;
-            panelFrontPicture.Invalidate();
-        }
-
-        private static void ShowSide(Button button, double offset)
-        {
-            bool isMiddle = Math.Abs(offset) < 0.005;
-            button.Enabled = !isMiddle;
-            button.Text = isMiddle ? gStr.gsFrontToolMiddle : (offset < 0 ? gStr.gsLeft : gStr.gsRight);
-        }
-
-        private void ShowWidth(NudlessNumericUpDown number, double metres)
-        {
-            decimal value = (decimal)Math.Round(metres * mf.m2InchOrCm);
-            number.Value = Math.Max(number.Minimum, Math.Min(number.Maximum, value));
-        }
-
-        //seen from above, driving up, the tractor is always in the middle. The numbers are those of the buttons and the relays,
-        //the letters those of the fields
-        private void DrawFrontPicture(object sender, PaintEventArgs e)
-        {
-            CTool tool = mf.tool;
-            if (!tool.isFrontToo) return;
-
-            Graphics g = e.Graphics;
-            float middle = panelFrontPicture.Width * 0.5F;
-            float unit = panelFrontPicture.Height * 0.01F;
-            double reach = Math.Max(Math.Abs(tool.offset - (tool.width * 0.5)), Math.Abs(tool.offset + (tool.width * 0.5)));
-            float perMetre = (float)((middle - 4) / Math.Max(1.5, reach));
-
-            using (Pen dash = new Pen(Color.Gray) { DashStyle = System.Drawing.Drawing2D.DashStyle.Dash })
+            bool isFrontToo = mf.tool.isFrontToo;
+            int wanted = isFrontToo ? 2 : 16;
+            if (cboxNumSections.Items.Count != wanted)
             {
-                g.DrawLine(dash, middle, 0, middle, 100 * unit);
+                cboxNumSections.SelectedIndexChanged -= cboxNumSections_SelectedIndexChanged;
+                cboxNumSections.Items.Clear();
+                for (int i = 0; i < wanted; i++) cboxNumSections.Items.Add((isFrontToo ? i + 2 : i + 1).ToString());
+                cboxNumSections.SelectedIndexChanged += cboxNumSections_SelectedIndexChanged;
             }
 
-            //only a sign of a tractor, not to scale
-            foreach (float side in new[] { -1F, 1F })
-            {
-                g.FillRectangle(Brushes.Black, middle + (side * 9 * unit) - (2.5F * unit), 39 * unit, 5 * unit, 9 * unit);
-                g.FillRectangle(Brushes.Black, middle + (side * 11 * unit) - (3 * unit), 50 * unit, 6 * unit, 14 * unit);
-            }
-            g.FillRectangle(Brushes.Black, middle - (10 * unit), 56 * unit, 20 * unit, 2.5F * unit);
-            g.FillRectangle(Brushes.Black, middle - (8 * unit), 42 * unit, 16 * unit, 2.5F * unit);
-            g.FillRectangle(Brushes.DimGray, middle - (4 * unit), 37 * unit, 8 * unit, 16 * unit);
-            g.FillRectangle(Brushes.Gray, middle - (6.5F * unit), 50 * unit, 13 * unit, 13 * unit);
-
-            using (Font font = new Font("Tahoma", 12F, FontStyle.Bold, GraphicsUnit.Point))
-            using (Brush front = new SolidBrush(tool.FrontColor))
-            using (Brush rear = new SolidBrush(mf.sectionColorDay))
-            using (StringFormat center = new StringFormat(StringFormatFlags.NoWrap) { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
-            {
-                for (int j = 0; j < tool.numOfSections; j++)
-                {
-                    CSection section = mf.section[j];
-                    bool isFront = section.isFrontTool;
-                    float from = middle + (float)((isFront ? tool.FrontLeft : section.positionLeft) * perMetre);
-                    float to = middle + (float)((isFront ? tool.FrontRight : section.positionRight) * perMetre);
-                    RectangleF box = new RectangleF(from, (isFront ? 14 : 66) * unit, to - from, 20 * unit);
-                    g.FillRectangle(isFront ? front : rear, box);
-                    g.DrawRectangle(Pens.Black, box.X, box.Y, box.Width, box.Height);
-
-                    string name = isFront ? gStr.gsFrontToolNameFront
-                        : !tool.isRearTwo ? gStr.gsFrontToolNameRear
-                        : j == 0 ? gStr.gsFrontToolNameRearLeft : gStr.gsFrontToolNameRearRight;
-                    string text = (j + 1) + " - " + name;
-                    if (g.MeasureString(text, font).Width > box.Width) text = (j + 1).ToString();
-                    g.DrawString(text, font, Brushes.White, box, center);
-
-                    string letter = isFront ? "A" : tool.isRearTwo && j == 2 ? "E" : "C";
-                    DrawSize(g, letter, from, to, (isFront ? 7 : 93) * unit);
-                    if (isFront) DrawSize(g, "B", middle, (from + to) * 0.5F, 41 * unit);
-                    else if (!tool.isRearTwo) DrawSize(g, "D", middle, (from + to) * 0.5F, 59 * unit);
-                }
-
-                if (tool.isRearTwo)
-                {
-                    DrawSize(g, "D", middle + (float)(mf.section[0].positionRight * perMetre), middle + (float)(mf.section[2].positionLeft * perMetre), 93 * unit);
-                }
-            }
-        }
-
-        //a line with arrows and its letter, none when there is nothing between the ends
-        private void DrawSize(Graphics g, string letter, float from, float to, float y)
-        {
-            if (Math.Abs(to - from) < 2) return;
-
-            using (Pen pen = new Pen(Color.Black, 2))
-            using (System.Drawing.Drawing2D.AdjustableArrowCap arrow = new System.Drawing.Drawing2D.AdjustableArrowCap(3, 3))
-            using (Font font = new Font("Tahoma", 11F, FontStyle.Bold, GraphicsUnit.Point))
-            using (Brush back = new SolidBrush(panelFrontTool.BackColor))
-            using (StringFormat center = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
-            {
-                pen.CustomStartCap = arrow;
-                pen.CustomEndCap = arrow;
-                g.DrawLine(pen, from, y, to, y);
-                SizeF size = g.MeasureString(letter, font);
-                RectangleF box = new RectangleF(((from + to) * 0.5F) - (size.Width * 0.5F), y - (size.Height * 0.4F), size.Width, size.Height * 0.8F);
-                g.FillRectangle(back, box);
-                g.DrawString(letter, font, Brushes.Black, box.X + (box.Width * 0.5F), y, center);
-            }
-        }
-
-        private void LeaveFrontSections()
-        {
-            mf.tool.isSectionOffWhenOut = ToolSettings.Default.setTool_isSectionOffWhenOut;
-            mf.tram.IsTramOuterOrInner();
-            mf.SendRelaySettingsToMachineModule();
-            ToolSettings.Default.Save();
+            cboxIsUnique.Visible = labelChoose.Visible = !isFrontToo;
+            lblFrontSections.Visible = isFrontToo;
+            lblFrontSections.Text = numberOfSections == 2 ? gStr.gsFrontToolTwo : gStr.gsFrontToolThree;
         }
     }
 }
