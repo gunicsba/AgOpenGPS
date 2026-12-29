@@ -60,6 +60,7 @@
 - **Licenc** – a programmal szállított licencszöveg GPLv3 helyett Apache 2.0, a hivatalos AgOpenGPS-szel egyezően (#1238).
 - **Hibakereső értékek elrejtése** – a Beállítások > Megjelenítés alatt a „Debug Values” gombbal elrejthető a GPS-lépés távolsága (bal felül), az irányszög (jobb felül) és a rács léptéke (bal alul, „x5”). Alapból látszanak, ahogy eddig. *Köszönet: Richard Klasens, #1230.*
 - **Magyar fordítások** – az Easy Drive szövegei, az új beállítások, a kormányzás varázsló és a telepítő magyarul is elérhető.
+- **Beállítások, vontatott eszköz** – a kerekek és a munkaeszköz távolságának oldala csak vontatott eszköznél látszik, mert a program csak ott számol vele. A beírt érték megmarad. A traktor forgópont távolsága vontatott eszköznél a munkaeszköz távolságainál is beállítható, nem kell érte a traktor oldalára menni.
 
 ## Javítások
 - **Webkamera ablak** – a tábla váltását már nem akadályozza, nyitva maradhat. Bezáráskor leállítja a kamerát; korábban a kamera és az AgOpenGPS folyamat is életben maradt a program bezárása után.
@@ -150,6 +151,7 @@ Marek (#1221), aortner (#1219, #1222), Richard Klasens, Sujan Dumaru (#1261, #12
 - **License** – the license text shipped with the program is Apache 2.0 instead of GPLv3, the same as in the official AgOpenGPS (#1238).
 - **Hide the debug values** – the "Debug Values" button in Settings > Display hides the GPS step distance (top left), the heading (top right) and the grid scale (bottom left, "x5"). They are shown by default, as before. *Thanks: Richard Klasens, #1230.*
 - **Hungarian translations** – the Easy Drive texts, the new settings, the Steer Wizard and the installer.
+- **Settings, trailing implement** – the page with the distance between the wheels and the implement is only shown for a trailing implement, as it is not used for others. The value that was set is kept. The hitch length of the tractor can also be set on the page with the distances of a trailing implement, no need to go to the tractor page.
 
 ## Fixes
 - **Webcam window** – it no longer blocks changing fields and can stay open. It stops the camera when it closes; before, the camera and the AgOpenGPS process stayed alive after closing the program.

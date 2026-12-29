@@ -108,6 +108,9 @@ namespace AgOpenGPS
             this.nudTrailingHitchLength = new AgOpenGPS.NudlessNumericUpDown();
             this.nudDrawbarLength = new AgOpenGPS.NudlessNumericUpDown();
             this.nudTankHitch = new AgOpenGPS.NudlessNumericUpDown();
+            this.nudToolTractorHitch = new AgOpenGPS.NudlessNumericUpDown();
+            this.picboxTractorHitch = new System.Windows.Forms.PictureBox();
+            this.labelToolTractorHitch = new System.Windows.Forms.Label();
             this.picboxToolHitch = new System.Windows.Forms.PictureBox();
             this.tabToolOffset = new System.Windows.Forms.TabPage();
             this.btnZeroOverlap = new System.Windows.Forms.Button();
@@ -520,6 +523,8 @@ namespace AgOpenGPS
             ((System.ComponentModel.ISupportInitialize)(this.nudTrailingHitchLength)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.nudDrawbarLength)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.nudTankHitch)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.nudToolTractorHitch)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.picboxTractorHitch)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.picboxToolHitch)).BeginInit();
             this.tabToolOffset.SuspendLayout();
             this.labelOverlapGap.SuspendLayout();
@@ -1819,6 +1824,9 @@ namespace AgOpenGPS
             this.tabTHitch.Controls.Add(this.nudTrailingHitchLength);
             this.tabTHitch.Controls.Add(this.nudDrawbarLength);
             this.tabTHitch.Controls.Add(this.nudTankHitch);
+            this.tabTHitch.Controls.Add(this.nudToolTractorHitch);
+            this.tabTHitch.Controls.Add(this.picboxTractorHitch);
+            this.tabTHitch.Controls.Add(this.labelToolTractorHitch);
             this.tabTHitch.Controls.Add(this.picboxToolHitch);
             this.tabTHitch.Location = new System.Drawing.Point(4, 44);
             this.tabTHitch.Name = "tabTHitch";
@@ -1933,6 +1941,44 @@ namespace AgOpenGPS
             0,
             0});
             this.nudTankHitch.Click += new System.EventHandler(this.nudTankHitch_Click);
+            // 
+            // nudToolTractorHitch
+            // 
+            this.nudToolTractorHitch.BackColor = System.Drawing.Color.AliceBlue;
+            this.nudToolTractorHitch.Font = new System.Drawing.Font("Tahoma", 27.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.nudToolTractorHitch.InterceptArrowKeys = false;
+            this.nudToolTractorHitch.Location = new System.Drawing.Point(691, 487);
+            this.nudToolTractorHitch.Maximum = new decimal(new int[] {
+            4000,
+            0,
+            0,
+            0});
+            this.nudToolTractorHitch.Name = "nudToolTractorHitch";
+            this.nudToolTractorHitch.ReadOnly = true;
+            this.nudToolTractorHitch.RightToLeft = System.Windows.Forms.RightToLeft.No;
+            this.nudToolTractorHitch.Size = new System.Drawing.Size(152, 52);
+            this.nudToolTractorHitch.TabIndex = 482;
+            this.nudToolTractorHitch.TextAlign = System.Windows.Forms.HorizontalAlignment.Center;
+            this.nudToolTractorHitch.Click += new System.EventHandler(this.nudTractorHitchLength_Click);
+            // 
+            // picboxTractorHitch
+            // 
+            this.picboxTractorHitch.Location = new System.Drawing.Point(502, 463);
+            this.picboxTractorHitch.Name = "picboxTractorHitch";
+            this.picboxTractorHitch.Size = new System.Drawing.Size(183, 118);
+            this.picboxTractorHitch.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
+            this.picboxTractorHitch.TabIndex = 483;
+            this.picboxTractorHitch.TabStop = false;
+            // 
+            // labelToolTractorHitch
+            // 
+            this.labelToolTractorHitch.ForeColor = System.Drawing.SystemColors.ControlText;
+            this.labelToolTractorHitch.Location = new System.Drawing.Point(691, 542);
+            this.labelToolTractorHitch.Name = "labelToolTractorHitch";
+            this.labelToolTractorHitch.Size = new System.Drawing.Size(152, 16);
+            this.labelToolTractorHitch.TabIndex = 484;
+            this.labelToolTractorHitch.Text = "Hitch Length";
+            this.labelToolTractorHitch.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             // 
             // picboxToolHitch
             // 
@@ -8815,6 +8861,8 @@ namespace AgOpenGPS
             ((System.ComponentModel.ISupportInitialize)(this.nudTrailingHitchLength)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.nudDrawbarLength)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.nudTankHitch)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.nudToolTractorHitch)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.picboxTractorHitch)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.picboxToolHitch)).EndInit();
             this.tabToolOffset.ResumeLayout(false);
             this.tabToolOffset.PerformLayout();
@@ -8971,6 +9019,9 @@ namespace AgOpenGPS
         private NudlessNumericUpDown nudTrailingHitchLength;
         private NudlessNumericUpDown nudDrawbarLength;
         private NudlessNumericUpDown nudTankHitch;
+        private NudlessNumericUpDown nudToolTractorHitch;
+        private System.Windows.Forms.PictureBox picboxTractorHitch;
+        private System.Windows.Forms.Label labelToolTractorHitch;
         private System.Windows.Forms.CheckBox chkSetManualSections;
         private System.Windows.Forms.CheckBox chkWorkSwActiveLow;
         private System.Windows.Forms.CheckBox chkSelectWorkSwitch;
