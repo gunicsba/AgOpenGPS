@@ -23,6 +23,57 @@ namespace AgOpenGPS.Tests.Classes
             Assert.That(CSim.HeadingChange(1, 20, 0), Is.EqualTo(CSim.HeadingChange(1, 20, 2)));
         }
 
+        [Test]
+        public void Simulator_SmallRobot_UsesItsOwnWheelbase()
+        {
+            Assert.That(CSim.HeadingChange(1, 20, 0.5), Is.EqualTo(4 * CSim.HeadingChange(1, 20, 2)).Within(1e-12));
+        }
+
+        [TestCase(2.6, 20, 0.0, 0.05)]
+        [TestCase(2.6, 20, 1.0, 0.05)]
+        [TestCase(3.0, -30, 2.4, 0.05)]
+        [TestCase(2.6, 20, -0.8, 0.05)]
+        [TestCase(0.5, 15, 0.3, 0.02)]
+        [TestCase(2.6, 20, 1.0, -0.05)]
+        public void Simulator_RearAxleStaysOnTheCircle(double wheelbase, double angle, double antennaPivot, double step)
+        {
+            double radius = wheelbase / Math.Tan(angle * Math.PI / 180);
+            double heading = 0.4;
+            double easting = Math.Sin(heading) * antennaPivot, northing = Math.Cos(heading) * antennaPivot;
+
+            //the axle begins at 0,0, the middle of the circle is on its right with a positive angle
+            double middleEasting = Math.Cos(heading) * radius, middleNorthing = -Math.Sin(heading) * radius;
+            double axleEasting = 0, axleNorthing = 0;
+
+            for (int i = 0; i < 1000; i++)
+            {
+                double before = heading;
+                heading += CSim.HeadingChange(step, angle, wheelbase);
+                CSim.AntennaStep(before, heading, step, antennaPivot, out double bearing, out double length);
+                easting += Math.Sin(bearing) * length;
+                northing += Math.Cos(bearing) * length;
+
+                double lastEasting = axleEasting, lastNorthing = axleNorthing;
+                axleEasting = easting - (Math.Sin(heading) * antennaPivot);
+                axleNorthing = northing - (Math.Cos(heading) * antennaPivot);
+
+                double away = Math.Sqrt(Math.Pow(axleEasting - middleEasting, 2) + Math.Pow(axleNorthing - middleNorthing, 2));
+                Assert.That(away, Is.EqualTo(Math.Abs(radius)).Within(Math.Abs(step)));
+
+                //it rolls where it points, nothing sideways
+                double sideways = ((axleEasting - lastEasting) * Math.Cos(heading)) - ((axleNorthing - lastNorthing) * Math.Sin(heading));
+                Assert.That(sideways, Is.EqualTo(0).Within(1e-9));
+            }
+        }
+
+        [Test]
+        public void Simulator_Straight_AntennaGoesLikeTheAxle()
+        {
+            CSim.AntennaStep(1.2, 1.2, -0.2, 2.4, out double bearing, out double length);
+            Assert.That(bearing, Is.EqualTo(1.2));
+            Assert.That(length, Is.EqualTo(-0.2));
+        }
+
         [TestCase(0, 0)]
         [TestCase(0.0124, 12)]
         [TestCase(-0.0125, -13)]
