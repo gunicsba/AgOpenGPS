@@ -211,7 +211,7 @@ RGB color for each section display.
 | `set_youSkipWidth` | int | 1 | Skip width (passes) |
 | `set_youTurnRadius` | double | 8.1 | Turn radius (meters) |
 | `set_uTurnStyle` | int | 0 | U-turn style (0-2) |
-| `setAS_uTurnSmoothing` | double | 14.0 | U-turn smoothing |
+| `setAS_uTurnSmoothing` | double | 14.0 | Not used, only kept for the official version |
 | `setAS_uTurnCompensation` | double | 1.0 | U-turn compensation |
 
 ## Arduino Machine Settings

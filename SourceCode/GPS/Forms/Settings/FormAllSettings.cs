@@ -237,7 +237,6 @@ namespace AgOpenGPS
             AddRow(right, "Skip Width", tsDefault.set_youSkipWidth, ts.set_youSkipWidth);
             AddRow(right, "Extension Length", tsDefault.set_youTurnExtensionLength, ts.set_youTurnExtensionLength);
             AddRow(right, "U-Turn Style", tsDefault.set_uTurnStyle, ts.set_uTurnStyle);
-            AddRow(right, "U-Turn Smoothing", tsDefault.setAS_uTurnSmoothing, ts.setAS_uTurnSmoothing);
             AddRow(right, "U-Turn Compensation", tsDefault.setAS_uTurnCompensation, ts.setAS_uTurnCompensation);
         }
 

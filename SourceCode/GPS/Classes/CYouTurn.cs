@@ -24,7 +24,7 @@ namespace AgOpenGPS
 
         public double youTurnRadius;
 
-        public int rowSkipsWidth = 1, uTurnSmoothing;
+        public int rowSkipsWidth = 1;
 
         public bool previousBigSkip = true;
         public SkipMode skipMode = SkipMode.Normal;
@@ -126,7 +126,6 @@ namespace AgOpenGPS
 
             uTurnStyle = Properties.ToolSettings.Default.set_uTurnStyle;
 
-            uTurnSmoothing = (int)Properties.ToolSettings.Default.setAS_uTurnSmoothing;
         }
 
         //the track we are on counts as worked when the sections are on

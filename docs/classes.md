@@ -346,7 +346,6 @@ public double youTurnRadius;
 public int youTurnStartOffset;
 public int uTurnStyle;
 public int rowSkipsWidth;
-public int uTurnSmoothing;
 
 // Generated path
 public List<vec3> ytList;

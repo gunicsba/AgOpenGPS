@@ -392,8 +392,6 @@ namespace AgOpenGPS
         {
             UpdateUturnText();
 
-            lblSmoothing.Text = mf.yt.uTurnSmoothing.ToString();
-
             double bob = Properties.ToolSettings.Default.set_youTurnDistanceFromBoundary * mf.m2FtOrM;
             if (bob < 0.2) bob = 0.2;
             nudTurnDistanceFromBoundary.Value = (decimal)(Math.Round(bob, 2));
@@ -407,7 +405,6 @@ namespace AgOpenGPS
 
         private void tabUTurn_Leave(object sender, EventArgs e)
         {
-            Properties.ToolSettings.Default.setAS_uTurnSmoothing = mf.yt.uTurnSmoothing;
             Properties.ToolSettings.Default.set_youTurnExtensionLength = mf.yt.youTurnStartOffset;
 
             Properties.ToolSettings.Default.set_youTurnRadius = mf.yt.youTurnRadius;
@@ -461,19 +458,6 @@ namespace AgOpenGPS
         {
             if (mf.yt.youTurnStartOffset++ > 49) mf.yt.youTurnStartOffset = 50;
             UpdateUturnText();
-        }
-        private void btnTurnSmoothingDown_Click(object sender, EventArgs e)
-        {
-            mf.yt.uTurnSmoothing -= 2;
-            if (mf.yt.uTurnSmoothing < 8) mf.yt.uTurnSmoothing = 8;
-            lblSmoothing.Text = mf.yt.uTurnSmoothing.ToString();
-        }
-
-        private void btnTurnSmoothingUp_Click(object sender, EventArgs e)
-        {
-            mf.yt.uTurnSmoothing += 2;
-            if (mf.yt.uTurnSmoothing > 50) mf.yt.uTurnSmoothing = 50;
-            lblSmoothing.Text = mf.yt.uTurnSmoothing.ToString();
         }
 
         #endregion
