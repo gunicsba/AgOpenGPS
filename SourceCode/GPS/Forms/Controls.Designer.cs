@@ -581,7 +581,9 @@ namespace AgOpenGPS
 
         private void UpdateEasyDriveButton()
         {
-            btnEasyDriveQuick.Enabled = isGPSPositionInitialized && (isEasyDriveMode || !isJobStarted);
+            btnEasyDriveQuick.Enabled = isGPSPositionInitialized;
+            //nothing to do for it in a normal field
+            btnEasyDriveQuick.Visible = isEasyDriveMode || !isJobStarted;
 
             string text = isEasyDriveMode ? "+" : "EASY\nDRIVE";
             if (btnEasyDriveQuick.Text == text) return;

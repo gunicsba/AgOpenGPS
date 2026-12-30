@@ -108,6 +108,7 @@ namespace AgOpenGPS.Properties
         public double set_youTurnRadius = 8.1;
         public int set_youTurnExtensionLength = 20;
         public int set_uTurnStyle = 0;
+        //not used, kept in the profile for the official version
         public double setAS_uTurnSmoothing = 14;
         public double setAS_uTurnCompensation = 1;
 

@@ -198,7 +198,6 @@ namespace AgOpenGPS
             labelHeadingFilter.Text = gStr.gsHeadingFilter;
             //uturnconfig
             labelUturnExtend.Text = gStr.gsUturnExtension;
-            labelUturnSmooth.Text = gStr.gsUturnSmooth;
             labelSendandSave.Text = gStr.gsSendAndSave;
             //hydraulicliftconfig
             labelGroupHyd.Text = gStr.gsHydraulicLiftConfig;

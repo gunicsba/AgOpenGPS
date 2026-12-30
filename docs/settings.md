@@ -211,7 +211,7 @@ RGB color for each section display.
 | `set_youSkipWidth` | int | 1 | Skip width (passes) |
 | `set_youTurnRadius` | double | 8.1 | Turn radius (meters) |
 | `set_uTurnStyle` | int | 0 | U-turn style (0 = U, 1 = K, 2 = spiral, 3 = D) |
-| `setAS_uTurnSmoothing` | double | 14.0 | U-turn smoothing |
+| `setAS_uTurnSmoothing` | double | 14.0 | Not used, only kept for the official version |
 | `setAS_uTurnCompensation` | double | 1.0 | U-turn compensation |
 | `setHalfTurn_exitOffset` | double | 0 | D turn, radius of the arc out of the line it leaves, added to `set_youTurnRadius` (meters, + or -) |
 | `setHalfTurn_entryOffset` | double | 0 | D turn, radius of the arc onto the next line, added to `set_youTurnRadius` (meters, + or -) |
