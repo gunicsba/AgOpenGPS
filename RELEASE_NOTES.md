@@ -1,4 +1,4 @@
-# AgOpenGPS 6.9.0 – közösségi build / community build
+# AgOpenGPS 6.9.1 – közösségi build / community build
 
 > [!WARNING]
 > **NEM HIVATALOS közösségi build – UNOFFICIAL community build.** Nem az AgOpenGPS csapat adta ki, a hibákat itt jelezd. · Not released by the AgOpenGPS team, report problems on this fork.
@@ -9,6 +9,17 @@
 <summary><b>🇭🇺 Magyar leírás – kattints a kinyitáshoz</b></summary>
 
 **Ez egy NEM HIVATALOS, közösségi build.** Nem az AgOpenGPS csapat adta ki. A hivatalos 6.8.6 kiadásra, a `develop` ág még ki nem adott javításaira és a `tracksForTC` ág saját fejlesztéseire épül. Használat előtt olvasd el az alábbi listát, és először szimulátorban vagy biztonságos körülmények között próbáld ki. A hibákat a fork oldalán jelezd, **ne** a hivatalos AgOpenGPS csapatnak.
+
+## Mi új a 6.9.0 óta
+- **D forduló**, negyedik fordulóstílusként, és legkisebb fordulósugár minden fordulónál
+- **Easy Drive** gomb a főképernyőn, gyors AB egyenes, megmarad a betöltött munkaeszköz
+- **Kormánynapló** a méréshez és hibakereséshez
+- **Faültetés:** szakaszvezérlés a vonalaknál
+- **MTZ és Zetor** a járműképek között
+- **AgIO:** az NTRIP-kapcsolat létrejöttekor azonnal elküldi a pozíciót
+- **Javítások:** a szimulátor a beállított tengelytávval fordul, a távoli vonal a jó oldalon jelenik meg, áttekinthetőbb munkaeszköz-beállítások
+
+A részletek lent, a teljes listában vannak.
 
 ## Újdonságok
 
@@ -115,6 +126,17 @@ Marek (#1221), aortner (#1219, #1222), Richard Klasens, Sujan Dumaru (#1261, #12
 <summary><b>🇬🇧 English release notes – click to expand</b></summary>
 
 **This is an UNOFFICIAL community build.** It is not released by the AgOpenGPS team. It is based on the official 6.8.6 release, the not-yet-released fixes on the `develop` branch, and the own work on the `tracksForTC` branch. Read the lists below before using it, and try it in the simulator or under safe conditions first. Report problems on this fork, **not** to the official AgOpenGPS team.
+
+## New since 6.9.0
+- **D turn** as a fourth turn style, and a smallest turn radius for every turn
+- **Easy Drive** button on the main screen, quick AB line, the loaded implement is kept
+- **Steer log** for measuring and finding problems
+- **Tree planting:** section control at the lines
+- **MTZ and Zetor** in the vehicle pictures
+- **AgIO:** sends the position as soon as the NTRIP connection is accepted
+- **Fixes:** the simulator turns with the wheelbase that is set, a line far away is shown on the correct side, clearer implement settings
+
+The details are in the full list below.
 
 ## What's new
 
