@@ -853,8 +853,11 @@ namespace AgOpenGPS
             //rotate camera so heading matched fix heading in the world
             GL.Rotate(glm.toDegrees(toolPos.heading), 0, 0, 1);
 
-            GL.Translate(-toolPos.easting - Math.Sin(toolPos.heading) * 15,
-                -toolPos.northing - Math.Cos(toolPos.heading) * 15,
+            //the other implement can be behind this one, then the picture begins there
+            frontRowsBehind = tool.isFrontToo ? CTool.RowsBehind(tool.GetHitchLengthFromVehiclePivot(), tool.frontLength) : 0;
+            double middle = 15 - (frontRowsBehind * 0.1);
+            GL.Translate(-toolPos.easting - Math.Sin(toolPos.heading) * middle,
+                -toolPos.northing - Math.Cos(toolPos.heading) * middle,
                 0);
 
             #region Draw to Back Buffer
@@ -1044,11 +1047,11 @@ namespace AgOpenGPS
             if ((rpOnHeight < rpToolHeight && bnd.isHeadlandOn)) rpHeight = rpToolHeight + 2;
             else rpHeight = rpOnHeight + 2;
 
-            if (rpHeight > 290) rpHeight = 290;
+            if (rpHeight > 290 - frontRowsBehind) rpHeight = 290 - frontRowsBehind;
             if (rpHeight < 8) rpHeight = 8;
 
             //read the whole block of pixels up to max lookahead, one read only
-            GL.ReadPixels(tool.rpXPosition, 0, tool.rpWidth, (int)rpHeight, OpenTK.Graphics.OpenGL.PixelFormat.Green, PixelType.UnsignedByte, grnPixels);
+            GL.ReadPixels(tool.rpXPosition, frontRowsBehind, tool.rpWidth, (int)rpHeight, OpenTK.Graphics.OpenGL.PixelFormat.Green, PixelType.UnsignedByte, grnPixels);
 
             //Paint to context for troubleshooting
             //oglBack.MakeCurrent();

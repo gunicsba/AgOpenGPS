@@ -1472,17 +1472,17 @@ HASZNÁLAT SAJÁT FELELŐSSÉGRE.</value>
   <data name="gsFrontToolToo" xml:space="preserve">
     <value>Első eszköz is van</value>
   </data>
+  <data name="gsFrontToolBehind" xml:space="preserve">
+    <value>Egy szakasz a jármű mögött van</value>
+  </data>
+  <data name="gsFrontToolSections" xml:space="preserve">
+    <value>Koppints annak a szakasznak a számára, amelyik a jármű másik végén van (zöld). Itt a neki kihagyott szélességet (hézag) add meg, 0 is lehet.</value>
+  </data>
   <data name="gsFrontToolWidth" xml:space="preserve">
-    <value>Első szélessége</value>
+    <value>Szélessége</value>
   </data>
   <data name="gsFrontToolOffset" xml:space="preserve">
-    <value>Első eltolása</value>
-  </data>
-  <data name="gsFrontToolTwo" xml:space="preserve">
-    <value>1 = első eszköz, 2 = hátsó eszköz. Az 1. szakasznál a hátul kihagyott szélességet (hézag) add meg, 0 is lehet.</value>
-  </data>
-  <data name="gsFrontToolThree" xml:space="preserve">
-    <value>1 = hátsó bal, 2 = első eszköz, 3 = hátsó jobb. A 2. szakasznál a hátul kihagyott szélességet (hézag) add meg, 0 is lehet.</value>
+    <value>Eltolása</value>
   </data>
   <data name="gsFront" xml:space="preserve">
     <value>Front</value>

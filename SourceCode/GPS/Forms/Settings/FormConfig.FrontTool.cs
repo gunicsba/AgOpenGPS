@@ -23,7 +23,8 @@ namespace AgOpenGPS
         private CheckBox chkFrontToo;
         private RadioButton rbtnFrontLeft, rbtnFrontRight;
         private NudlessNumericUpDown nudFrontLength, nudFrontWidth, nudFrontOffset;
-        private Label lblFrontWidth, lblFrontOffset, lblFrontSections;
+        private Label lblFrontToo, lblFrontWidth, lblFrontOffset, lblFrontSections;
+        private Label[] sectionNumbers;
 
         //the sections from before the front implement was switched, to have them again when it is switched back
         private object[] sectionsBefore;
@@ -53,6 +54,7 @@ namespace AgOpenGPS
             panelToolSubMenu.Controls.Add(btnSubFront);
             panelToolSubMenu.Controls.SetChildIndex(btnSubFront, panelToolSubMenu.Controls.GetChildIndex(btnSubPivot));
             rbtnFixedRear.CheckedChanged += (sender, e) => ShowPivotMenu();
+            rbtnFront.CheckedChanged += (sender, e) => ShowPivotMenu();
 
             tabTFront = new TabPage();
             tabTFront.Name = "tabTFront";
@@ -61,7 +63,7 @@ namespace AgOpenGPS
             tabTFront.Leave += (sender, e) => ToolSettings.Default.Save();
             tab1.Controls.Add(tabTFront);
 
-            FrontLabel(gStr.gsFrontToolToo, 230, 6, 400);
+            lblFrontToo = FrontLabel(gStr.gsFrontToolToo, 130, 6, 600);
             chkFrontToo = new CheckBox();
             chkFrontToo.Appearance = Appearance.Button;
             chkFrontToo.FlatStyle = FlatStyle.Flat;
@@ -120,9 +122,24 @@ namespace AgOpenGPS
             lblFrontSections = new Label();
             lblFrontSections.Font = new Font("Tahoma", 12F, FontStyle.Bold, GraphicsUnit.Point);
             lblFrontSections.Location = new Point(10, 8);
-            lblFrontSections.Size = new Size(840, 88);
+            lblFrontSections.Size = new Size(840, 60);
             tabTSections.Controls.Add(lblFrontSections);
             lblFrontSections.Scale(scale);
+
+            //a tap on the number of a section makes it the one at the other end
+            sectionNumbers = new[] { label48, label34, label35, label46, label47, label32, label45, label41,
+                label37, label38, label39, label40, label30, label19, label4, label1 };
+            for (int i = 0; i < sectionNumbers.Length; i++)
+            {
+                int number = i + 1;
+                sectionNumbers[i].Click += (sender, e) =>
+                {
+                    if (!mf.tool.isFrontToo || number > numberOfSections) return;
+                    ToolSettings.Default.setTool_frontSection = number;
+                    FrontToolChanged();
+                    ShowFrontSections();
+                };
+            }
         }
 
         private Label FrontLabel(string text, int left, int top, int width)
@@ -179,11 +196,14 @@ namespace AgOpenGPS
         {
             ToolSettings settings = ToolSettings.Default;
             chkFrontToo.Checked = settings.setTool_isFrontToo;
+            lblFrontToo.Text = settings.setTool_isToolFront ? gStr.gsFrontToolBehind : gStr.gsFrontToolToo;
             foreach (Control control in new Control[] { lblFrontWidth, nudFrontWidth, lblFrontOffset, btnFrontZero, nudFrontOffset, rbtnFrontLeft, rbtnFrontRight })
                 control.Visible = chkFrontToo.Checked;
 
             ShowWidth(nudFrontWidth, settings.setTool_frontWidth);
             ShowWidth(nudFrontOffset, Math.Abs(settings.setTool_frontOffset));
+            rbtnFrontLeft.Image = settings.setTool_isToolFront ? Resources.ToolOffsetNegativeLeft : Resources.ToolOffsetFrontLeft;
+            rbtnFrontRight.Image = settings.setTool_isToolFront ? Resources.ToolOffsetPositiveRight : Resources.ToolOffsetFrontRight;
             rbtnFrontLeft.Checked = settings.setTool_frontOffset < 0;
             rbtnFrontRight.Checked = settings.setTool_frontOffset > 0;
         }
@@ -201,7 +221,12 @@ namespace AgOpenGPS
         {
             ToolSettings settings = ToolSettings.Default;
             bool wasFrontToo = mf.tool.isFrontToo;
-            if (wasFrontToo == (settings.setTool_isFrontToo && settings.setTool_isToolRearFixed)) return;
+            if (wasFrontToo == CTool.HasBoth(settings))
+            {
+                //from behind to the front or back, then it is at the other end
+                mf.tool.LoadFrontTool();
+                return;
+            }
 
             object[] now = SectionSettings.Select(field => field.GetValue(settings)).ToArray();
             if (sectionsBefore != null)
@@ -247,16 +272,20 @@ namespace AgOpenGPS
             nudFrontLength.Visible = mf.tool.isFrontToo;
             if (!mf.tool.isFrontToo) return;
 
-            nudDrawbarLength.Left = 184;
+            //the same picture for both, the left number is behind the axle
+            bool isBehind = ToolSettings.Default.setTool_isToolFront;
+            int behind = 184 * picboxToolHitch.Width / 838, ahead = 475 * picboxToolHitch.Width / 838;
+            nudDrawbarLength.Left = isBehind ? ahead : behind;
+            nudFrontLength.Left = isBehind ? behind : ahead;
             picboxToolHitch.BackgroundImage = Resources.ToolHitchPageFrontRear;
             ShowWidth(nudFrontLength, ToolSettings.Default.setTool_frontLength);
         }
 
-        //page with the sections: only two or three of them, and which one is in front
+        //page with the sections: at least two of them, and which one is at the other end
         private void ShowFrontSections()
         {
             bool isFrontToo = mf.tool.isFrontToo;
-            int wanted = isFrontToo ? 2 : 16;
+            int wanted = isFrontToo ? 15 : 16;
             if (cboxNumSections.Items.Count != wanted)
             {
                 cboxNumSections.SelectedIndexChanged -= cboxNumSections_SelectedIndexChanged;
@@ -267,7 +296,22 @@ namespace AgOpenGPS
 
             cboxIsUnique.Visible = labelChoose.Visible = !isFrontToo;
             lblFrontSections.Visible = isFrontToo;
-            lblFrontSections.Text = numberOfSections == 2 ? gStr.gsFrontToolTwo : gStr.gsFrontToolThree;
+            lblFrontSections.Text = gStr.gsFrontToolSections;
+
+            NumericUpDown[] widths = { nudSection01, nudSection02, nudSection03, nudSection04, nudSection05, nudSection06, nudSection07, nudSection08,
+                nudSection09, nudSection10, nudSection11, nudSection12, nudSection13, nudSection14, nudSection15, nudSection16 };
+            int front = isFrontToo ? CTool.FrontSection(numberOfSections, ToolSettings.Default.setTool_frontSection) : -1;
+            for (int i = 0; i < sectionNumbers.Length; i++)
+            {
+                Label label = sectionNumbers[i];
+                label.BackColor = i == front ? Color.LightGreen : Color.Transparent;
+                label.BorderStyle = isFrontToo && i < numberOfSections ? BorderStyle.FixedSingle : BorderStyle.None;
+                if (!isFrontToo) continue;
+                //large enough for a finger
+                label.AutoSize = false;
+                label.TextAlign = ContentAlignment.MiddleCenter;
+                label.SetBounds(widths[i].Left, widths[i].Top - widths[i].Height, widths[i].Width, widths[i].Height);
+            }
         }
     }
 }

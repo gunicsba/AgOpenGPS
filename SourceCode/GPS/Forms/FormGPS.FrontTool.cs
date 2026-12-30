@@ -14,6 +14,9 @@ namespace AgOpenGPS
     {
         private byte[] frontPixels = new byte[1];
 
+        //rows of the back buffer picture below the implement of the guidance
+        private int frontRowsBehind = 0;
+
         //metres the front implement went, and where that was at the end of its last strips
         private double frontTravelled = 0;
         private readonly Dictionary<List<vec3>, double> frontPaintedAt = new Dictionary<List<vec3>, double>();
@@ -60,8 +63,8 @@ namespace AgOpenGPS
                 }
             }
 
-            //the picture begins at the implement behind, 10 pixels are a metre
-            double ahead = (tool.frontLength - tool.GetHitchLengthFromVehiclePivot()) * 10;
+            //the picture begins at the implement that is farther back, 10 pixels are a metre
+            double ahead = ((tool.frontLength - tool.GetHitchLengthFromVehiclePivot()) * 10) + frontRowsBehind;
             double speed = Math.Abs(avgSpeed) / 3.6 * 10;
             double lookOn = Math.Min(200, speed * tool.lookAheadOnSetting);
             double lookOff = Math.Min(160, speed * tool.lookAheadOffSetting);

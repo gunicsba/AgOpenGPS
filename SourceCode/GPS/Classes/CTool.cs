@@ -132,15 +132,30 @@ namespace AgOpenGPS
             isDisplayTramControl = Properties.ToolSettings.Default.setTool_isDisplayTramControl;
         }
 
+        /// <summary>
+        /// How far the picture for section control has to begin behind the implement of the guidance, 10 rows are a metre
+        /// </summary>
+        public static int RowsBehind(double hitchLength, double frontLength)
+        {
+            return (int)Math.Ceiling(Math.Max(0, Math.Min(15, hitchLength - frontLength)) * 10);
+        }
+
         public void LoadFrontTool()
         {
             Properties.ToolSettings settings = Properties.ToolSettings.Default;
-            //only behind a mounted one for now, with the front one as one of its two or three sections
-            isFrontToo = settings.setTool_isFrontToo && settings.setTool_isToolRearFixed
-                && settings.setVehicle_numSections >= 2 && settings.setVehicle_numSections <= 3;
-            frontLength = settings.setTool_frontLength;
+            isFrontToo = HasBoth(settings) && settings.setVehicle_numSections >= 2;
+            //when the implement itself is in front, this section is behind the axle
+            frontLength = settings.setTool_isToolFront ? -settings.setTool_frontLength : settings.setTool_frontLength;
             frontWidth = Math.Max(0.2, settings.setTool_frontWidth);
             frontOffset = settings.setTool_frontOffset;
+        }
+
+        /// <summary>
+        /// One section is at the other end of the vehicle, only for mounted implements
+        /// </summary>
+        public static bool HasBoth(Properties.ToolSettings settings)
+        {
+            return settings.setTool_isFrontToo && (settings.setTool_isToolRearFixed || settings.setTool_isToolFront);
         }
 
         public void LoadSectionCount()
@@ -151,11 +166,11 @@ namespace AgOpenGPS
         }
 
         /// <summary>
-        /// A profile with other sections gets two: the front one with no gap for it, and one behind that is as wide as all of them were
+        /// A profile with zones or one section gets two: the front one with no gap for it, and one behind that is as wide as all of them were
         /// </summary>
         public static void MakeFrontSections(Properties.ToolSettings settings)
         {
-            if (settings.setTool_isSectionsNotZones && settings.setVehicle_numSections >= 2 && settings.setVehicle_numSections <= 3) return;
+            if (settings.setTool_isSectionsNotZones && settings.setVehicle_numSections >= 2) return;
 
             decimal half = (decimal)settings.setVehicle_toolWidth * 0.5M;
             settings.setSection_position1 = settings.setSection_position2 = -half;
@@ -164,9 +179,17 @@ namespace AgOpenGPS
         }
 
         /// <summary>
-        /// The section of the front implement: the first of two, the middle one of three, none without it
+        /// The section of the front implement, -1 without it
         /// </summary>
-        public int FrontNumber => isFrontToo ? numOfSections - 2 : -1;
+        public int FrontNumber => isFrontToo ? FrontSection(numOfSections, Properties.ToolSettings.Default.setTool_frontSection) : -1;
+
+        /// <summary>
+        /// The chosen one, counted from 1. Without a choice the middle one, the first of two
+        /// </summary>
+        public static int FrontSection(int count, int chosen)
+        {
+            return chosen >= 1 && chosen <= count ? chosen - 1 : (count - 1) / 2;
+        }
 
         /// <summary>
         /// The ends of the front one and the ones behind together, and how much of the front one is not worked again behind

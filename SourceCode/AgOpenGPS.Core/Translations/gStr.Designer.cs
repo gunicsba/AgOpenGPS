@@ -1840,7 +1840,7 @@ namespace AgOpenGPS.Core.Translations {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Front width.
+        ///   Looks up a localized string similar to Its width.
         /// </summary>
         public static string gsFrontToolWidth {
             get {
@@ -1849,7 +1849,7 @@ namespace AgOpenGPS.Core.Translations {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Front offset.
+        ///   Looks up a localized string similar to Its offset.
         /// </summary>
         public static string gsFrontToolOffset {
             get {
@@ -1858,20 +1858,20 @@ namespace AgOpenGPS.Core.Translations {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 1 = the front implement, 2 = the one behind. Section 1 is the width left out behind for the front implement, it can be 0..
+        ///   Looks up a localized string similar to Tap the number of the section that is at the other end of the vehicle (green). Its width here is the part left out for it, it can be 0..
         /// </summary>
-        public static string gsFrontToolTwo {
+        public static string gsFrontToolSections {
             get {
-                return ResourceManager.GetString("gsFrontToolTwo", resourceCulture);
+                return ResourceManager.GetString("gsFrontToolSections", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 1 = behind left, 2 = the front implement, 3 = behind right. Section 2 is the width left out behind for the front implement, it can be 0..
+        ///   Looks up a localized string similar to One section is behind the vehicle.
         /// </summary>
-        public static string gsFrontToolThree {
+        public static string gsFrontToolBehind {
             get {
-                return ResourceManager.GetString("gsFrontToolThree", resourceCulture);
+                return ResourceManager.GetString("gsFrontToolBehind", resourceCulture);
             }
         }
         

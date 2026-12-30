@@ -28,11 +28,12 @@ namespace AgOpenGPS.Properties
         public bool setTool_isToolRearFixed = false;
         public bool setTool_isToolTBT = false;
         public bool setTool_isToolFront = false;
-        // A second implement in front, together with a mounted one behind. Of two sections it is the first, of three the second
+        // One section is at the other end of the vehicle: in front of it with a mounted implement behind, behind it with one in front
         public bool setTool_isFrontToo = false;
         public double setTool_frontLength = 4.5;
         public double setTool_frontWidth = 3;
         public double setTool_frontOffset = 0;
+        public int setTool_frontSection = 0; // its number, 0 = the middle one
         public bool setTool_isSectionsNotZones = true;
         public bool setTool_isSectionOffWhenOut = true;
         public bool setTool_isDisplayTramControl = true;
@@ -214,6 +215,7 @@ namespace AgOpenGPS.Properties
             setTool_frontLength = 4.5;
             setTool_frontWidth = 3;
             setTool_frontOffset = 0;
+            setTool_frontSection = 0;
         }
 
         private LoadResult LoadProfile(string toolFileName)
