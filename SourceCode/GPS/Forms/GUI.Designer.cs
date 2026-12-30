@@ -1256,12 +1256,12 @@ namespace AgOpenGPS
                                 return;
                             }
 
-                            //u turn, k turn or spiral turn
+                            //u turn, k turn, spiral turn or D turn
                             middle += 140;
                             if (point.X > middle - 25 && point.X < middle + 25)
                             {
                                 yt.uTurnStyle++;
-                                if (yt.uTurnStyle > 2) yt.uTurnStyle = 0;
+                                if (yt.uTurnStyle > CYouTurn.HalfOmegaStyle) yt.uTurnStyle = 0;
                                 yt.ResetSpiralSkips();
                                 yt.ResetCreatedYouTurn();
 

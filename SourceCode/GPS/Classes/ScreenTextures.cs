@@ -24,6 +24,7 @@ namespace AgOpenGPS.Classes
         private Texture2D _uTurnU;
         private Texture2D _uTurnH;
         private Texture2D _uTurnSpiral;
+        private Texture2D _uTurnD;
         private Texture2D _questionMark;
         private Texture2D _zoomIn;
         private Texture2D _zoomOut;
@@ -202,6 +203,15 @@ namespace AgOpenGPS.Classes
             {
                 if (_uTurnSpiral == null) _uTurnSpiral = new Texture2D(Resources.YouTurnSpiral);
                 return _uTurnSpiral;
+            }
+        }
+
+        public Texture2D UTurnD
+        {
+            get
+            {
+                if (_uTurnD == null) _uTurnD = new Texture2D(Resources.YouTurnD);
+                return _uTurnD;
             }
         }
 
