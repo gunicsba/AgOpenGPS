@@ -748,18 +748,14 @@ namespace AgOpenGPS
                     tool.isToolTrailing = Properties.ToolSettings.Default.setTool_isToolTrailing;
                     tool.isToolTBT = Properties.ToolSettings.Default.setTool_isToolTBT;
                     tool.isToolFrontFixed = Properties.ToolSettings.Default.setTool_isToolFront;
+                    tool.LoadFrontTool();
                     tool.offset = Properties.ToolSettings.Default.setVehicle_toolOffset;
                     tool.overlap = Properties.ToolSettings.Default.setVehicle_toolOverlap;
-                    tool.isSectionsNotZones = Properties.ToolSettings.Default.setTool_isSectionsNotZones;
+                    tool.LoadSectionCount();
 
                     // Restore tree planting mode from tool profile
                     isTreePlantModeOn = Properties.ToolSettings.Default.setTool_isTreePlantMode;
                     isTreePlantAngleOutputOn = Properties.ToolSettings.Default.setTool_treePlantAngleOutput;
-
-                    if (tool.isSectionsNotZones)
-                        tool.numOfSections = Properties.ToolSettings.Default.setVehicle_numSections;
-                    else
-                        tool.numOfSections = Properties.ToolSettings.Default.setTool_numSectionsMulti;
 
                     if (tool.isSectionsNotZones)
                     {
@@ -2375,6 +2371,7 @@ namespace AgOpenGPS
                         ct.StopContourLine();
                         ct.ResetContour();
                         fd.workedAreaTotal = 0;
+                        fd.frontDoubleArea = 0;
                         fd.workedAreaTotalUser = 0;
                         fd.distanceUser = 0;
 
@@ -2387,6 +2384,7 @@ namespace AgOpenGPS
                             triStrip[j].isDrawing = false;  // Reset drawing state to prevent ISOBUS race condition
                             triStrip[j].numTriangles = 0;
                         }
+                        frontPaintedAt.Clear();
                         patchSaveList?.Clear();
 
                         //delete all worked Lanes too

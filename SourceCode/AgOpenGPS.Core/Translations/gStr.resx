@@ -1463,6 +1463,21 @@ USE AT OWN RISK.</value>
   <data name="gsArticulated" xml:space="preserve">
     <value>Articulated</value>
   </data>
+  <data name="gsFrontToolToo" xml:space="preserve">
+    <value>There is a front implement too</value>
+  </data>
+  <data name="gsFrontToolWidth" xml:space="preserve">
+    <value>Front width</value>
+  </data>
+  <data name="gsFrontToolOffset" xml:space="preserve">
+    <value>Front offset</value>
+  </data>
+  <data name="gsFrontToolTwo" xml:space="preserve">
+    <value>1 = the front implement, 2 = the one behind. Section 1 is the width left out behind for the front implement, it can be 0.</value>
+  </data>
+  <data name="gsFrontToolThree" xml:space="preserve">
+    <value>1 = behind left, 2 = the front implement, 3 = behind right. Section 2 is the width left out behind for the front implement, it can be 0.</value>
+  </data>
   <data name="gsFront" xml:space="preserve">
     <value>Front</value>
   </data>

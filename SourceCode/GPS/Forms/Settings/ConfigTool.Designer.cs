@@ -134,6 +134,8 @@ namespace AgOpenGPS
                 mf.tool.hitchLength *= -1;
             Properties.ToolSettings.Default.setVehicle_hitchLength = mf.tool.hitchLength;
 
+            CheckFrontTool();
+
             Properties.VehicleSettings.Default.Save();
             Properties.ToolSettings.Default.Save();
         }
@@ -211,6 +213,7 @@ namespace AgOpenGPS
 
             nudTrailingHitchLength.Value = (int)(Math.Abs(Properties.ToolSettings.Default.setVehicle_toolTrailingHitchLength) * mf.m2InchOrCm);
             nudTankHitch.Value = (int)(Math.Abs(Properties.ToolSettings.Default.setVehicle_tankTrailingHitchLength) * mf.m2InchOrCm);
+            ShowFrontLength();
             ShowTractorHitch();
         }
 
@@ -384,6 +387,7 @@ namespace AgOpenGPS
 
         private void tabToolOffset_Leave(object sender, EventArgs e)
         {
+            if (mf.tool.isFrontToo) FrontToolChanged();
             Properties.ToolSettings.Default.Save();
         }
 
@@ -646,6 +650,7 @@ namespace AgOpenGPS
                 mf.LineUpIndividualSectionBtns();
 
                 numberOfSections = Properties.ToolSettings.Default.setVehicle_numSections;
+                ShowFrontSections();
 
                 cboxNumSections.Text = numberOfSections.ToString();
                 defaultSectionWidth = Properties.ToolSettings.Default.setTool_defaultSectionWidth;
@@ -682,6 +687,7 @@ namespace AgOpenGPS
                 mf.AllZonesAndButtonsToState(btnStates.Off);
 
                 cboxNumSections.Visible = false;
+                ShowFrontSections();
 
                 panelSymmetricSections.Visible = true;
                 nudNumberOfSections.Visible = true;
@@ -1190,7 +1196,8 @@ namespace AgOpenGPS
         {
             if (mf.tool.isSectionsNotZones)
             {
-                numberOfSections = cboxNumSections.SelectedIndex + 1;
+                numberOfSections = Convert.ToInt32(cboxNumSections.SelectedItem);
+                ShowFrontSections();
 
                 decimal wide = nudDefaultSectionWidth.Value;
 

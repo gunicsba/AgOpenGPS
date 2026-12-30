@@ -77,10 +77,10 @@ namespace AgOpenGPS
 
         private void btnStart_Click(object sender, EventArgs e)
         {
+            bool isWidthNew = nudWidth.Value != shownWidth;
+
             // Change the loaded implement in memory, and only what was changed here
             double metersPerUnit = mf.isMetric ? 1 : 0.3048;
-
-            if (nudWidth.Value != shownWidth) mf.SectionScaleToWidth((double)nudWidth.Value * metersPerUnit);
 
             if (chkTrailing.Checked != mf.tool.isToolTrailing)
             {
@@ -88,7 +88,16 @@ namespace AgOpenGPS
                 mf.tool.isToolRearFixed = !chkTrailing.Checked;
                 mf.tool.isToolFrontFixed = false;
                 mf.tool.isToolTBT = false;
+                if (mf.tool.isFrontToo)
+                {
+                    mf.tool.isFrontToo = false;
+                    mf.LoadSections();
+                    //the width that was shown is the one of both
+                    isWidthNew = true;
+                }
             }
+
+            if (isWidthNew) mf.SectionScaleToWidth((double)nudWidth.Value * metersPerUnit);
 
             double pivotDistance = Math.Abs(mf.tool.hitchLength);
             if (nudPivotDistance.Value != shownPivotDistance) pivotDistance = (double)nudPivotDistance.Value * metersPerUnit;

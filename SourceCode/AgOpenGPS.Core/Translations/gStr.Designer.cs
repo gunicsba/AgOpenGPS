@@ -1831,6 +1831,51 @@ namespace AgOpenGPS.Core.Translations {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to There is a front implement too.
+        /// </summary>
+        public static string gsFrontToolToo {
+            get {
+                return ResourceManager.GetString("gsFrontToolToo", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Front width.
+        /// </summary>
+        public static string gsFrontToolWidth {
+            get {
+                return ResourceManager.GetString("gsFrontToolWidth", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Front offset.
+        /// </summary>
+        public static string gsFrontToolOffset {
+            get {
+                return ResourceManager.GetString("gsFrontToolOffset", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 1 = the front implement, 2 = the one behind. Section 1 is the width left out behind for the front implement, it can be 0..
+        /// </summary>
+        public static string gsFrontToolTwo {
+            get {
+                return ResourceManager.GetString("gsFrontToolTwo", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 1 = behind left, 2 = the front implement, 3 = behind right. Section 2 is the width left out behind for the front implement, it can be 0..
+        /// </summary>
+        public static string gsFrontToolThree {
+            get {
+                return ResourceManager.GetString("gsFrontToolThree", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Front.
         /// </summary>
         public static string gsFront {
