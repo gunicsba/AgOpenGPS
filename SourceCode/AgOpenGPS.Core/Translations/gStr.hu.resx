@@ -2021,4 +2021,40 @@ Ne feledje: a CPD, a minimális PWM és az előretekintés kritikus beállítás
   <data name="gsSwapBoundariesQuestion" xml:space="preserve">
     <value>Legyen a kijelölt belső határ a külső? A jelenlegi külső határ belsővé válik. A forgó és a határ menti tram vonalak törlődnek, ezeket újra kell építeni.</value>
   </data>
+  <data name="gsDTurnExitArc" xml:space="preserve">
+    <value>Kiállás íve (+/-)</value>
+  </data>
+  <data name="gsDTurnEntryArc" xml:space="preserve">
+    <value>Beállás íve (+/-)</value>
+  </data>
+  <data name="gsDTurnPastNextLine" xml:space="preserve">
+    <value>Túlnyúlás (+/-)</value>
+  </data>
+  <data name="gsDTurnBetweenLines" xml:space="preserve">
+    <value>Sorok távolsága</value>
+  </data>
+  <data name="gsDTurnOutside" xml:space="preserve">
+    <value>Túlnyúlás</value>
+  </data>
+  <data name="gsDTurnDepth" xml:space="preserve">
+    <value>Mélység</value>
+  </data>
+  <data name="gsDTurnWayBack" xml:space="preserve">
+    <value>Visszatérés</value>
+  </data>
+  <data name="gsDTurnWheelAngle" xml:space="preserve">
+    <value>Kerékszög</value>
+  </data>
+  <data name="gsDTurnPlainAbove" xml:space="preserve">
+    <value>Sima U e szög fölött</value>
+  </data>
+  <data name="gsDTurnAutoSide" xml:space="preserve">
+    <value>Oldal táblavég szerint</value>
+  </data>
+  <data name="gsDTurnAutoSize" xml:space="preserve">
+    <value>Méret táblavég szerint</value>
+  </data>
+  <data name="gsDTurnFieldEnd" xml:space="preserve">
+    <value>Táblavég</value>
+  </data>
 </root>

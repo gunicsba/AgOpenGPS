@@ -3582,6 +3582,16 @@ namespace AgOpenGPS.Properties {
         /// <summary>
         ///   Looks up a localized resource of type System.Drawing.Bitmap.
         /// </summary>
+        internal static System.Drawing.Bitmap YouTurnD {
+            get {
+                object obj = ResourceManager.GetObject("YouTurnD", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Drawing.Bitmap.
+        /// </summary>
         internal static System.Drawing.Bitmap YouTurnSpiral {
             get {
                 object obj = ResourceManager.GetObject("YouTurnSpiral", resourceCulture);

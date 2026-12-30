@@ -16,6 +16,8 @@
 - **Spirál forduló** – az U / K stílus mellett új harmadik stílus. Mindig a jelölő nyila szerinti irányba fordul, és minden fordulónál változtatja a kihagyást: balra fordulva eggyel többet hagy ki, jobbra fordulva eggyel kevesebbet. A számláló a kihagyás-mezőben beállított értékről indul.
 <img width="312" height="117" alt="image" src="https://github.com/user-attachments/assets/588261ff-86d1-45f1-8198-3b4c6a9814cd" />
 
+- **D forduló** – negyedik stílus az U / K / spirál után, saját ikonnal. Egyenesen megy ki a sorból, és a forduló széles része teljes egészében a következő sor felőli oldalra esik, így az elhagyott sor oldala szabad marad. A kiállás íve, a beállás íve és a túlnyúlás külön-külön, a kormánybeállítások „D" fülén állíthatók, rajzzal, munkaeszközönként. A két ív az U forduló sugarához képest nagyobb vagy kisebb lehet, és vele együtt változik. Ha egy helyen nem fér el, a program a szokásos U fordulót készíti. A teteje a táblavéggel párhuzamosan halad, ferde szélnél is. A túlnyúlás mínuszban az elhagyott sor oldalára esik, és kérhető, hogy az oldalát, a méretét vagy a sima U fordulót a táblavég szöge szerint válassza ki a program.
+- **Legkisebb fordulósugár** – a program egyik fordulónál sem használ kisebb sugarat annál, amit a gép be tud kormányozni. A határt a tengelytávból és a legnagyobb kormányszög 90%-ából számolja.
 - **Kihagyás gomb (bal alsó sarok)** – most mutatja a következő kihagyást és a fordulás irányát (nyíl). Spirálnál a számlálót, a váltakozó kihagyásnál az „N / N-1" párost (a következő kiemelve), a munkált nyomok módnál a kiválasztott kihagyást. A számok ugyanazok, mint a kihagyás-mezőben (0 = a szomszédos nyom). Spirálnál a gombra koppintva újraindul a spirál.
 <img width="195" height="85" alt="image" src="https://github.com/user-attachments/assets/18d52f74-6136-42db-ad5c-cff986f65d8f" /><img width="222" height="91" alt="image" src="https://github.com/user-attachments/assets/3ea21da5-1e98-4732-aa5b-ce1c8f74460d" /><img width="195" height="87" alt="image" src="https://github.com/user-attachments/assets/064533d7-45dc-47dc-88f2-d39efddc9777" />
 
@@ -94,10 +96,10 @@
 - **Telepítő:** a „rögzítés a tálcán" opció csak Windows 7/8-on működik; Windows 10/11-en jobb gombbal rögzítsd kézzel.
 - **Telepítő – tűzfal:** a tűzfalszabályokhoz rendszergazdai jóváhagyás kell, ezért a telepítő egyszer rákérdez (UAC). Ha elutasítod, a telepítés folytatódik, és leírja, hogyan engedélyezd kézzel.
 - **Telepítő – automatikus indítás:** a régi verziók indítási bejegyzéseit csak kikapcsolja, nem törli; a Feladatkezelő > Indítási alkalmazások alatt visszakapcsolhatók.
-- **Forduló beállításai:** frissítés után minden munkaeszköz a mostani (közös) forduló-értékekkel indul, semmi sem változik. Utána munkaeszközönként külön állíthatók.
+- **Forduló beállításai:** frissítés után minden munkaeszköz a mostani (közös) forduló-értékekkel indul, semmi sem változik. Utána munkaeszközönként külön állíthatók. Egy kivétel van: ha a beállított fordulósugár kisebb annál, amit a gép be tud kormányozni, a forduló nagyobb lesz.
 
 ## Ismert korlátok
-- A spirál forduló, a lefedettség-alapú automatikus kihagyás és az eltolás-alapú fordulóvonal **még nem járt éles terepen**, csak szimulátorban lett kipróbálva. Kérjük, jelezd a tapasztalatokat.
+- A D forduló, a spirál forduló, a lefedettség-alapú automatikus kihagyás és az eltolás-alapú fordulóvonal **még nem járt éles terepen**, csak szimulátorban lett kipróbálva. Kérjük, jelezd a tapasztalatokat.
 - A „megművelt nyomok" jelölései csak a memóriában élnek; újraindítás után a festett terület alapján épülnek újra.
 - A hivatalos fejlesztői ág új NTRIP-kliense (#1246, #1255) szándékosan **nincs benne**, a régi, javított NTRIP maradt.
 - Az Irány beállításoknál nincs külön VTG választógomb, ehhez a profilban kell VTG-re állítani a forrást.
@@ -116,6 +118,8 @@ Marek (#1221), aortner (#1219, #1222), Richard Klasens, Sujan Dumaru (#1261, #12
 
 ### U-turn
 - **Spiral turn** – a third style next to U and K. It always turns the way the marker arrow points and changes the skip on every turn: a left turn skips one more, a right turn one less. The counter starts at the value set in the skip box.
+- **D turn** – a fourth style next to U, K and spiral, with its own icon. It leaves the line straight and all of the wide part is on the side of the next line, so the side of the line it leaves stays free. The arc out of the line, the arc onto the next line and how far it goes past the line are set separately on the "D" tab of the steer settings, with a drawing, per implement. Both arcs are larger or smaller than the radius of the U turn, and change with it. Where it does not fit, the normal U turn is made. It runs parallel to the end of the field, also when that is slanted. A negative value puts the wide part on the side of the line it leaves, and the side, the size or a plain U turn can be chosen by the angle of the field end.
+- **Smallest turn radius** – no turn uses a radius that is tighter than the vehicle can steer. The limit comes from the wheelbase and 90% of the max steer angle.
 - **Skip button (bottom left)** – now shows the skip of the next turn and the turn direction (arrow). For the spiral it shows the counter, for alternate skip the "N / N-1" pair (the upcoming one highlighted), and for worked tracks the skip it chose. The numbers are the same as in the skip box (0 = the next track). Tapping the icon in spiral mode starts the spiral over.
 - **Auto-skip of worked tracks** – it now decides by the painted (covered) area: a track counts as worked when it is covered up to the coverage target (at least 50%, at most 95%). This also works when you drove half the field by hand. Every turn marks the track it leaves, including the manual turn button. The coverage grid is built on a background thread, so the first turn line in a field can appear a little later.
 - **Implement offset in the turn line** – an offset implement sticks out on one side of the vehicle. The turn line now moves depending on the turn direction (vehicle width is taken from the track width setting), so the side that sticks out stays away from the fence.
@@ -184,11 +188,11 @@ Marek (#1221), aortner (#1219, #1222), Richard Klasens, Sujan Dumaru (#1261, #12
 - **Installer:** the "pin to taskbar" option only works on Windows 7/8; on Windows 10/11 pin it by hand with a right click.
 - **Installer – firewall:** the firewall rules need administrator approval, so the installer asks once (UAC). If you decline, the install continues and explains how to allow them by hand.
 - **Installer – auto-start:** startup entries of old versions are only disabled, not deleted; they can be switched back on in Task Manager > Startup apps.
-- **U-turn settings:** after upgrading every tool starts with the current (shared) U-turn values, so nothing changes. After that they can be set per tool.
+- **U-turn settings:** after upgrading every tool starts with the current (shared) U-turn values, so nothing changes. After that they can be set per tool. One exception: when the turn radius is set tighter than the vehicle can steer, the turn gets larger.
 
 ## Known limitations
 - The new NTRIP client of the official develop branch (#1246, #1255) is **left out** on purpose; the old, fixed NTRIP client stays.
-- The spiral turn, the coverage based auto-skip and the offset based turn line have **not been through real field trials**, only the simulator. Please report your experience.
+- The D turn, the spiral turn, the coverage based auto-skip and the offset based turn line have **not been through real field trials**, only the simulator. Please report your experience.
 - The "worked tracks" marks live in memory only; after a restart they are rebuilt from the painted area.
 - There is no VTG radio button in the Heading settings; to use VTG the source has to be set in the profile.
 
