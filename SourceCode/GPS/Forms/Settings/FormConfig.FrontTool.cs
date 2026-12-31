@@ -120,7 +120,7 @@ namespace AgOpenGPS
             nudFrontLength.Scale(scale);
 
             lblFrontSections = new Label();
-            lblFrontSections.Font = new Font("Tahoma", 12F, FontStyle.Bold, GraphicsUnit.Point);
+            lblFrontSections.Font = new Font("Tahoma", 12F, FontStyle.Regular, GraphicsUnit.Point);
             lblFrontSections.Location = new Point(10, 8);
             lblFrontSections.Size = new Size(840, 60);
             tabTSections.Controls.Add(lblFrontSections);
@@ -296,14 +296,25 @@ namespace AgOpenGPS
 
             cboxIsUnique.Visible = labelChoose.Visible = !isFrontToo;
             lblFrontSections.Visible = isFrontToo;
-            lblFrontSections.Text = gStr.gsFrontToolSections;
 
             NumericUpDown[] widths = { nudSection01, nudSection02, nudSection03, nudSection04, nudSection05, nudSection06, nudSection07, nudSection08,
                 nudSection09, nudSection10, nudSection11, nudSection12, nudSection13, nudSection14, nudSection15, nudSection16 };
             int front = isFrontToo ? CTool.FrontSection(numberOfSections, ToolSettings.Default.setTool_frontSection) : -1;
+            //up to 8 sections the text is in the place of the upper row
+            bool isUpperRow = !isFrontToo || numberOfSections > 8;
+            if (isFrontToo)
+            {
+                lblFrontSections.Text = FrontSectionsText(front, isUpperRow);
+                NumericUpDown below = isUpperRow ? nudSection09 : nudSection01;
+                lblFrontSections.Height = below.Top - below.Height - lblFrontSections.Top - 2;
+            }
+
             for (int i = 0; i < sectionNumbers.Length; i++)
             {
                 Label label = sectionNumbers[i];
+                label.Visible = i < 8 || isUpperRow;
+                //the width there is only the gap, that is not a section
+                label.Text = i == front ? "0" : (i + 1).ToString();
                 label.BackColor = i == front ? Color.LightGreen : Color.Transparent;
                 label.BorderStyle = isFrontToo && i < numberOfSections ? BorderStyle.FixedSingle : BorderStyle.None;
                 if (!isFrontToo) continue;
@@ -312,6 +323,19 @@ namespace AgOpenGPS
                 label.TextAlign = ContentAlignment.MiddleCenter;
                 label.SetBounds(widths[i].Left, widths[i].Top - widths[i].Height, widths[i].Width, widths[i].Height);
             }
+        }
+
+        //what every number is. Short when there is only little place for it
+        private string FrontSectionsText(int front, bool isShort)
+        {
+            if (isShort) return gStr.gsFrontToolGap + Environment.NewLine + gStr.gsFrontToolTap;
+
+            bool isBehind = ToolSettings.Default.setTool_isToolFront;
+            string others = numberOfSections == 3 && front == 1
+                ? string.Format(isBehind ? gStr.gsFrontToolFrontSides : gStr.gsFrontToolRearSides, 1, 3)
+                : string.Format(isBehind ? gStr.gsFrontToolFront : gStr.gsFrontToolRear, CTool.OtherSections(numberOfSections, front));
+            string single = string.Format(isBehind ? gStr.gsFrontToolRear : gStr.gsFrontToolFront, front + 1);
+            return string.Join(Environment.NewLine, others, gStr.gsFrontToolGap, single + ". " + gStr.gsFrontToolOwnPage, gStr.gsFrontToolTap);
         }
     }
 }

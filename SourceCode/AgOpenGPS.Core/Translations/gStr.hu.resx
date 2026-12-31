@@ -1475,8 +1475,26 @@ HASZNÁLAT SAJÁT FELELŐSSÉGRE.</value>
   <data name="gsFrontToolBehind" xml:space="preserve">
     <value>Egy szakasz a jármű mögött van</value>
   </data>
-  <data name="gsFrontToolSections" xml:space="preserve">
-    <value>Koppints annak a szakasznak a számára, amelyik a jármű másik végén van (zöld). Itt a neki kihagyott szélességet (hézag) add meg, 0 is lehet.</value>
+  <data name="gsFrontToolRearSides" xml:space="preserve">
+    <value>{0} = hátsó bal, {1} = hátsó jobb</value>
+  </data>
+  <data name="gsFrontToolFrontSides" xml:space="preserve">
+    <value>{0} = első bal, {1} = első jobb</value>
+  </data>
+  <data name="gsFrontToolRear" xml:space="preserve">
+    <value>{0} = hátsó eszköz</value>
+  </data>
+  <data name="gsFrontToolFront" xml:space="preserve">
+    <value>{0} = első eszköz</value>
+  </data>
+  <data name="gsFrontToolGap" xml:space="preserve">
+    <value>0 = a többinél kimaradó rész (hézag). Nem szakasz, csak a szélességét add meg, 0 is lehet.</value>
+  </data>
+  <data name="gsFrontToolOwnPage" xml:space="preserve">
+    <value>A szélessége a saját oldalán van.</value>
+  </data>
+  <data name="gsFrontToolTap" xml:space="preserve">
+    <value>Ha másik szakasz van a jármű másik végén, koppints annak a számára.</value>
   </data>
   <data name="gsFrontToolWidth" xml:space="preserve">
     <value>Szélessége</value>

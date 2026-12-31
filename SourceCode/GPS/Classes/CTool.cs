@@ -192,6 +192,17 @@ namespace AgOpenGPS
         }
 
         /// <summary>
+        /// Numbers of all sections but the one at the other end, like 1-3, 5
+        /// </summary>
+        public static string OtherSections(int count, int front)
+        {
+            string Range(int from, int to) => from > to ? "" : from == to ? from.ToString() : from + "-" + to;
+            string before = Range(1, front);
+            string after = Range(front + 2, count);
+            return before + (before != "" && after != "" ? ", " : "") + after;
+        }
+
+        /// <summary>
         /// The ends of the front one and the ones behind together, and how much of the front one is not worked again behind
         /// </summary>
         public static void JoinFront(CSection[] sections, int count, int front, double frontLeft, double frontRight,

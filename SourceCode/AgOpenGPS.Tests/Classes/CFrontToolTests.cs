@@ -64,6 +64,16 @@ namespace AgOpenGPS.Tests.Classes
             Assert.That(CTool.FrontSection(count, chosen), Is.EqualTo(expected));
         }
 
+        [TestCase(2, 0, "2")]
+        [TestCase(3, 1, "1, 3")]
+        [TestCase(7, 3, "1-3, 5-7")]
+        [TestCase(4, 0, "2-4")]
+        [TestCase(4, 3, "1-3")]
+        public void OtherSections_AreTheRest(int count, int front, string expected)
+        {
+            Assert.That(CTool.OtherSections(count, front), Is.EqualTo(expected));
+        }
+
         [TestCase(true, false, true)]
         [TestCase(false, true, true)]
         [TestCase(false, false, false)]

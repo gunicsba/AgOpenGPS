@@ -1858,11 +1858,65 @@ namespace AgOpenGPS.Core.Translations {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Tap the number of the section that is at the other end of the vehicle (green). Its width here is the part left out for it, it can be 0..
+        ///   Looks up a localized string similar to {0} = rear left, {1} = rear right.
         /// </summary>
-        public static string gsFrontToolSections {
+        public static string gsFrontToolRearSides {
             get {
-                return ResourceManager.GetString("gsFrontToolSections", resourceCulture);
+                return ResourceManager.GetString("gsFrontToolRearSides", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} = front left, {1} = front right.
+        /// </summary>
+        public static string gsFrontToolFrontSides {
+            get {
+                return ResourceManager.GetString("gsFrontToolFrontSides", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} = rear implement.
+        /// </summary>
+        public static string gsFrontToolRear {
+            get {
+                return ResourceManager.GetString("gsFrontToolRear", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} = front implement.
+        /// </summary>
+        public static string gsFrontToolFront {
+            get {
+                return ResourceManager.GetString("gsFrontToolFront", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 0 = part left out between the others (gap). It is not a section, only set its width, it can be 0..
+        /// </summary>
+        public static string gsFrontToolGap {
+            get {
+                return ResourceManager.GetString("gsFrontToolGap", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Its width is on its own page..
+        /// </summary>
+        public static string gsFrontToolOwnPage {
+            get {
+                return ResourceManager.GetString("gsFrontToolOwnPage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to If another one is at the other end of the vehicle, tap the number of that one..
+        /// </summary>
+        public static string gsFrontToolTap {
+            get {
+                return ResourceManager.GetString("gsFrontToolTap", resourceCulture);
             }
         }
         

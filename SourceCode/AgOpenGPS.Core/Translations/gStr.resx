@@ -1469,8 +1469,26 @@ USE AT OWN RISK.</value>
   <data name="gsFrontToolBehind" xml:space="preserve">
     <value>One section is behind the vehicle</value>
   </data>
-  <data name="gsFrontToolSections" xml:space="preserve">
-    <value>Tap the number of the section that is at the other end of the vehicle (green). Its width here is the part left out for it, it can be 0.</value>
+  <data name="gsFrontToolRearSides" xml:space="preserve">
+    <value>{0} = rear left, {1} = rear right</value>
+  </data>
+  <data name="gsFrontToolFrontSides" xml:space="preserve">
+    <value>{0} = front left, {1} = front right</value>
+  </data>
+  <data name="gsFrontToolRear" xml:space="preserve">
+    <value>{0} = rear implement</value>
+  </data>
+  <data name="gsFrontToolFront" xml:space="preserve">
+    <value>{0} = front implement</value>
+  </data>
+  <data name="gsFrontToolGap" xml:space="preserve">
+    <value>0 = part left out between the others (gap). It is not a section, only set its width, it can be 0.</value>
+  </data>
+  <data name="gsFrontToolOwnPage" xml:space="preserve">
+    <value>Its width is on its own page.</value>
+  </data>
+  <data name="gsFrontToolTap" xml:space="preserve">
+    <value>If another one is at the other end of the vehicle, tap the number of that one.</value>
   </data>
   <data name="gsFrontToolWidth" xml:space="preserve">
     <value>Its width</value>
