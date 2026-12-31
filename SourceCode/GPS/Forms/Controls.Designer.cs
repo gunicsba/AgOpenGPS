@@ -1373,6 +1373,54 @@ namespace AgOpenGPS
             return GetAncestor(a, GA_ROOT) == GetAncestor(b, GA_ROOT);
         }
 
+        private System.Windows.Forms.Timer vtStartTimer;
+        private FormTimedMessage vtStartMessage;
+        private int vtStartTick;
+        private const int vtStartTimeout = 60000;
+
+        /// <summary>
+        /// It takes a while until the window of the VT appears. Until then a message is shown,
+        /// after that the map goes to the left half to leave place for the VT
+        /// </summary>
+        private void WaitForVirtualTerminal()
+        {
+            vtStartMessage = new FormTimedMessage(vtStartTimeout, "VT", gStr.gsVTStarting);
+            vtStartMessage.Show(this);
+            Activate();
+
+            if (vtStartTimer == null)
+            {
+                vtStartTimer = new System.Windows.Forms.Timer { Interval = 300 };
+                vtStartTimer.Tick += vtStartTimer_Tick;
+            }
+            vtStartTick = Environment.TickCount;
+            vtStartTimer.Start();
+        }
+
+        private void vtStartTimer_Tick(object sender, EventArgs e)
+        {
+            Process[] procs = Process.GetProcessesByName(vtProcessName);
+            bool isRunning = procs.Length > 0;
+            bool hasWindow = procs.Any(p => p.MainWindowHandle != IntPtr.Zero);
+            foreach (Process p in procs) p.Dispose();
+
+            //still starting up
+            if (isRunning && !hasWindow && unchecked(Environment.TickCount - vtStartTick) < vtStartTimeout) return;
+
+            vtStartTimer.Stop();
+            if (!vtStartMessage.IsDisposed) vtStartMessage.Close();
+
+            if (hasWindow)
+            {
+                if (!isSplitScreen) SetSplitScreen(true);
+            }
+            else
+            {
+                TimedMessageBox(2000, "VT", gStr.gsVTNotStarted);
+                Log.EventWriter("AgISO VT start failed: " + (isRunning ? "no window" : "it has exited"));
+            }
+        }
+
         private void btnVirtualTerminal_Click(object sender, EventArgs e)
         {
             Process[] procs = Process.GetProcessesByName(vtProcessName);
@@ -1383,7 +1431,7 @@ namespace AgOpenGPS
                 string exe = FindVirtualTerminalExe();
                 if (exe == null)
                 {
-                    TimedMessageBox(2000, "No File Found", "Can't Find " + vtProcessName + ".exe");
+                    TimedMessageBox(2000, "VT", gStr.gsVTNotFound);
                     Log.EventWriter("AgISO VT Not Found");
                     return;
                 }
@@ -1396,10 +1444,11 @@ namespace AgOpenGPS
                         FileName = exe,
                         WorkingDirectory = Path.GetDirectoryName(exe)
                     });
+                    WaitForVirtualTerminal();
                 }
                 catch (Exception ex)
                 {
-                    TimedMessageBox(2000, "Error", "Can't start AgISO VT");
+                    TimedMessageBox(2000, "VT", gStr.gsVTNotStarted);
                     Log.EventWriter("AgISO VT start failed: " + ex.Message);
                 }
                 return;
@@ -2566,7 +2615,14 @@ namespace AgOpenGPS
         }
         private void btnSplitScreen_Click(object sender, EventArgs e)
         {
-            isSplitScreen = !isSplitScreen;
+            SetSplitScreen(!isSplitScreen);
+
+            navPanelCounter = 0;
+        }
+
+        private void SetSplitScreen(bool isSplit)
+        {
+            isSplitScreen = isSplit;
             Settings.Default.setDisplay_isSplitScreen = isSplitScreen;
             Settings.Default.Save();
 
@@ -2577,8 +2633,6 @@ namespace AgOpenGPS
             SetZoom();
             PanelsAndOGLSize();
             oglMain.Refresh();
-
-            navPanelCounter = 0;
         }
 
         private Bitmap splitScreenIcon, fullScreenIcon;

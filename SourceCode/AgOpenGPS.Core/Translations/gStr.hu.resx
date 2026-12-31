@@ -2057,4 +2057,13 @@ Ne feledje: a CPD, a minimális PWM és az előretekintés kritikus beállítás
   <data name="gsDTurnFieldEnd" xml:space="preserve">
     <value>Táblavég</value>
   </data>
+  <data name="gsVTStarting" xml:space="preserve">
+    <value>A VT indítása, kis türelmet...</value>
+  </data>
+  <data name="gsVTNotFound" xml:space="preserve">
+    <value>A VT programja nem található</value>
+  </data>
+  <data name="gsVTNotStarted" xml:space="preserve">
+    <value>A VT nem indult el</value>
+  </data>
 </root>

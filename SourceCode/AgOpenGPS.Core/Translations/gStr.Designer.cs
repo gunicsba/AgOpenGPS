@@ -5697,5 +5697,32 @@ namespace AgOpenGPS.Core.Translations {
                 return ResourceManager.GetString("gsDTurnFieldEnd", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Starting the VT, please wait....
+        /// </summary>
+        public static string gsVTStarting {
+            get {
+                return ResourceManager.GetString("gsVTStarting", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Can't find the program of the VT.
+        /// </summary>
+        public static string gsVTNotFound {
+            get {
+                return ResourceManager.GetString("gsVTNotFound", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Can't start the VT.
+        /// </summary>
+        public static string gsVTNotStarted {
+            get {
+                return ResourceManager.GetString("gsVTNotStarted", resourceCulture);
+            }
+        }
     }
 }
