@@ -1,4 +1,4 @@
-# AgOpenGPS 6.9.0 – közösségi build / community build
+# AgOpenGPS 6.9.1 – közösségi build / community build
 
 > [!WARNING]
 > **NEM HIVATALOS közösségi build – UNOFFICIAL community build.** Nem az AgOpenGPS csapat adta ki, a hibákat itt jelezd. · Not released by the AgOpenGPS team, report problems on this fork.
@@ -9,6 +9,17 @@
 <summary><b>🇭🇺 Magyar leírás – kattints a kinyitáshoz</b></summary>
 
 **Ez egy NEM HIVATALOS, közösségi build.** Nem az AgOpenGPS csapat adta ki. A hivatalos 6.8.6 kiadásra, a `develop` ág még ki nem adott javításaira és a `tracksForTC` ág saját fejlesztéseire épül. Használat előtt olvasd el az alábbi listát, és először szimulátorban vagy biztonságos körülmények között próbáld ki. A hibákat a fork oldalán jelezd, **ne** a hivatalos AgOpenGPS csapatnak.
+
+## Mi új a 6.9.0 óta
+- **D forduló**, negyedik fordulóstílusként, és legkisebb fordulósugár minden fordulónál
+- **Easy Drive** gomb a főképernyőn, gyors AB egyenes, megmarad a betöltött munkaeszköz
+- **Kormánynapló** a méréshez és hibakereséshez
+- **Faültetés:** szakaszvezérlés a vonalaknál
+- **MTZ és Zetor** a járműképek között
+- **AgIO:** az NTRIP-kapcsolat létrejöttekor azonnal elküldi a pozíciót
+- **Javítások:** a szimulátor a beállított tengelytávval fordul, a távoli vonal a jó oldalon jelenik meg, áttekinthetőbb munkaeszköz-beállítások
+
+A részletek lent, a teljes listában vannak.
 
 ## Újdonságok
 
@@ -49,7 +60,7 @@
 - **Telepítő – automatikus indítás és tűzfal** – új opció: az AgOpenGPS a Windows-zal együtt indul (az AgIO-t ő maga indítja). A régebbi AgOpenGPS / AgIO / GPS_Out verziók automatikus indítását kikapcsolja, hogy ne induljon el egy régi példány is. Egy másik opció az AgIO-t és a GPS_Out-ot engedélyezi a Windows tűzfalon magán- és nyilvános hálózatokon is.
 - **Kormányzás varázsló** – az „Alapértékek betöltése” most gombos (Button) kormányzás-engedélyezést, bekapcsolt áramérzékelős (Current Turn Sensor) automatikus megszakítást 40%-on és 15-ös proporcionális erősítést állít be. A varázsló összes felirata, gombja és üzenete lefordítható, magyarul már elérhető.
 - **Osztott képernyő** – új gomb a navigációs panel alján (a nappali/éjszakai mód és a fényerő gombok mellett). Bekapcsolva a térkép a traktorral és az összes vezetési kijelzéssel (sorvezető, U-kanyar gombok, nagyítás) a képernyő bal felére kerül, a jobb fél üres marad, például a webkamera ablaknak. A szakaszgombok is a bal fél alá rendeződnek. A beállítást megjegyzi.
-- **VT gomb** – új „VT” gomb a felső sávban, a töltésjelző bal oldalán. Ha az AgISO Virtual Terminal nem fut, elindítja (az AgOpenGPS mappájából vagy a `C:\Program Files\AgISOVirtualTerminal\bin` mappából). Ha fut, előre hozza; ha már elöl volt, kis méretre teszi, így a gombbal oda-vissza lehet váltani.
+- **VT gomb** – új „VT” gomb a felső sávban, a töltésjelző bal oldalán. Ha az AgISO Virtual Terminal nem fut, elindítja (az AgOpenGPS mappájából vagy a `C:\Program Files\AgISOVirtualTerminal\bin` mappából). Ha fut, előre hozza; ha már elöl volt, kis méretre teszi, így a gombbal oda-vissza lehet váltani. Indításkor üzenet jelzi, hogy a VT indul, és amikor megjelenik az ablaka, a térkép osztott képernyőre vált.
 - **MTZ és Zetor** a járműképek között. A járműbeállítások előnézeti képén mostantól minden traktornál az első kerekek is látszanak, a főképernyővel egyező helyen és méretben.
 - **AgShare – csak a változások feltöltése** – a tábla mentésekor már nem tölti fel újra a teljes határt és az összes vezetővonalat, csak azt, ami változott (a határt, illetve a hozzáadott vagy törölt vonalakat). Az első feltöltéskor, vagy ha a felhőben lévő tábla azonosítója megváltozott, a teljes táblát küldi, ahogy eddig. Ha egy táblát a táblaválasztóban törölsz, a felhőből is törlődik. *Köszönet: Richard Klasens, #1256.*
 - **Faültetés mód** – új „Faültetés” menüpont a Tábla eszközök menüben. Egy kiválasztott AB vonalhoz párhuzamos vonalhálót épít a megadott rácstávolsággal (alapértéke 4,8 m) és oldalanként megadott számú vonallal, a tábla határára vágva. A szem gombbal ki- és bekapcsolható. Bekapcsolva a térképen a legközelebbi vonalon célkör és a munkaeszköztől odamutató vonal látszik, a térkép bal szélén pedig egy függőleges sorvezető mutatja, milyen messze van menetirányban a következő vonal (LED-enként 5 cm, a távolság számmal mindig látszik): zöld ▲ = még előtted, narancs ▼ = már elhagytad. Az „Előre / hátra tolás” gombokkal a háló menetirányban tolható (lépésköz a vonaleltolással azonos), a középre igazítás gombbal a legközelebbi vonal pontosan a munkaeszközre kerül (a fák nullázása). A „szögkimenet” bekapcsolásával a távolság kormányszögként megy ki a modul felé (PGN). A beállításokat és a tolást a munkaeszköz-profil tárolja. A legenerált vonalak azonnal megjelennek, és a tábla újranyitásakor maguktól visszajönnek.
@@ -117,6 +128,17 @@ Marek (#1221), aortner (#1219, #1222), Richard Klasens, Sujan Dumaru (#1261, #12
 
 **This is an UNOFFICIAL community build.** It is not released by the AgOpenGPS team. It is based on the official 6.8.6 release, the not-yet-released fixes on the `develop` branch, and the own work on the `tracksForTC` branch. Read the lists below before using it, and try it in the simulator or under safe conditions first. Report problems on this fork, **not** to the official AgOpenGPS team.
 
+## New since 6.9.0
+- **D turn** as a fourth turn style, and a smallest turn radius for every turn
+- **Easy Drive** button on the main screen, quick AB line, the loaded implement is kept
+- **Steer log** for measuring and finding problems
+- **Tree planting:** section control at the lines
+- **MTZ and Zetor** in the vehicle pictures
+- **AgIO:** sends the position as soon as the NTRIP connection is accepted
+- **Fixes:** the simulator turns with the wheelbase that is set, a line far away is shown on the correct side, clearer implement settings
+
+The details are in the full list below.
+
 ## What's new
 
 ### U-turn
@@ -144,7 +166,7 @@ Marek (#1221), aortner (#1219, #1222), Richard Klasens, Sujan Dumaru (#1261, #12
 - **Installer – auto-start and firewall** – a new option starts AgOpenGPS with Windows (it starts AgIO itself). Startup entries of older AgOpenGPS / AgIO / GPS_Out versions are disabled, so an old copy does not start as well. Another option allows AgIO and GPS_Out through Windows Firewall on both private and public networks.
 - **Steer Wizard** – "Load Defaults" now selects the Button steer enable mode, turns on the Current Turn Sensor automatic cancelling at 40% and starts the proportional gain at 15. Every label, button and message of the wizard can now be translated; Hungarian is included.
 - **Split screen** – a new button at the bottom of the navigation panel (next to day/night and brightness). When on, the map with the tractor and every guidance overlay (lightbar, U-turn buttons, zoom) moves to the left half of the screen and the right half stays free, e.g. for the webcam window. The section buttons line up under the left half too. The setting is remembered.
-- **VT button** – a new "VT" button in the top bar, left of the charge indicator. If AgISO Virtual Terminal isn't running it starts it (from the AgOpenGPS folder or `C:\Program Files\AgISOVirtualTerminal\bin`). If it is running it brings it to the front, and if it was already in front it minimizes it, so the button toggles back and forth.
+- **VT button** – a new "VT" button in the top bar, left of the charge indicator. If AgISO Virtual Terminal isn't running it starts it (from the AgOpenGPS folder or `C:\Program Files\AgISOVirtualTerminal\bin`). If it is running it brings it to the front, and if it was already in front it minimizes it, so the button toggles back and forth. While the VT is starting a message says so, and when its window appears the map switches to split screen.
 - **MTZ and Zetor** in the vehicle pictures. The preview in the vehicle settings now also shows the front wheels for every tractor, in the same place and size as on the main screen.
 - **AgShare – upload only the changes** – saving a field no longer re-uploads the whole boundary and every guidance line, only what changed (the boundary, or the added or removed lines). The first upload, or a changed cloud field ID, still sends the whole field as before. Deleting a field in the field picker also deletes it in the cloud. *Thanks: Richard Klasens, #1256.*
 - **Tree planting mode** – a new "Tree Planting" item in the Field Tools menu. From a chosen AB line it builds a grid of parallel lines at the given spacing (4.8 m by default) with the given number of lines per side, clipped to the field boundary. The eye button shows or hides it. When on, the map shows a target circle on the nearest line and a line pointing to it from the implement, and a vertical lightbar on the left edge shows how far the next line is along the travel direction (5 cm per LED, the distance is always shown as a number): green ▲ = still ahead, orange ▼ = passed. The "Forward / Back Shift" buttons move the grid along the travel direction (same step as the side shift), and the snap button puts the nearest line exactly on the implement to zero the tree positions. With "Angle Output" on, the distance is sent to the module as the steer angle (PGN). The settings and the shift are stored in the tool profile. Built lines show up straight away and come back by themselves when the field is reopened.
