@@ -2070,4 +2070,13 @@ Remember: CPD, Min PWM, and Look Ahead are critical settings. </value>
   <data name="gsDTurnFieldEnd" xml:space="preserve">
     <value>Field end</value>
   </data>
+  <data name="gsVTStarting" xml:space="preserve">
+    <value>Starting the VT, please wait...</value>
+  </data>
+  <data name="gsVTNotFound" xml:space="preserve">
+    <value>Can't find the program of the VT</value>
+  </data>
+  <data name="gsVTNotStarted" xml:space="preserve">
+    <value>Can't start the VT</value>
+  </data>
 </root>
