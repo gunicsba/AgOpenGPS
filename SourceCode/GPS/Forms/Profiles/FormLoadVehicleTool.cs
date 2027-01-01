@@ -344,9 +344,9 @@ namespace AgOpenGPS.Forms.Profiles
             if (File.Exists(path))
                 XmlSettingsHandler.LoadXMLFile(path, preview);
 
-            string attach = preview.setTool_isToolFront ? gStr.gsFront
+            string attach = preview.setTool_isToolFront ? gStr.gsFront + (preview.setTool_isFrontToo ? " + " + gStr.gsRearFixed : "")
                 : preview.setTool_isToolTBT ? gStr.gsTBT
-                : preview.setTool_isToolRearFixed ? gStr.gsRearFixed
+                : preview.setTool_isToolRearFixed ? (preview.setTool_isFrontToo ? gStr.gsFront + " + " : "") + gStr.gsRearFixed
                 : preview.setTool_isToolTrailing ? gStr.gsTrailing : "?";
 
             lblToolWidth.Text = gStr.gsWidth + ": " + preview.setVehicle_toolWidth.ToString("N2") + " m";

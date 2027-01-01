@@ -1831,6 +1831,51 @@ namespace AgOpenGPS.Core.Translations {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to There is a front implement too.
+        /// </summary>
+        public static string gsFrontToolToo {
+            get {
+                return ResourceManager.GetString("gsFrontToolToo", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Its width.
+        /// </summary>
+        public static string gsFrontToolWidth {
+            get {
+                return ResourceManager.GetString("gsFrontToolWidth", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Its offset.
+        /// </summary>
+        public static string gsFrontToolOffset {
+            get {
+                return ResourceManager.GetString("gsFrontToolOffset", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Tap the number of the section that is at the other end of the vehicle (green). Its width here is the part left out for it, it can be 0..
+        /// </summary>
+        public static string gsFrontToolSections {
+            get {
+                return ResourceManager.GetString("gsFrontToolSections", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to One section is behind the vehicle.
+        /// </summary>
+        public static string gsFrontToolBehind {
+            get {
+                return ResourceManager.GetString("gsFrontToolBehind", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Front.
         /// </summary>
         public static string gsFront {

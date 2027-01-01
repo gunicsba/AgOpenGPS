@@ -1463,6 +1463,21 @@ USE AT OWN RISK.</value>
   <data name="gsArticulated" xml:space="preserve">
     <value>Articulated</value>
   </data>
+  <data name="gsFrontToolToo" xml:space="preserve">
+    <value>There is a front implement too</value>
+  </data>
+  <data name="gsFrontToolBehind" xml:space="preserve">
+    <value>One section is behind the vehicle</value>
+  </data>
+  <data name="gsFrontToolSections" xml:space="preserve">
+    <value>Tap the number of the section that is at the other end of the vehicle (green). Its width here is the part left out for it, it can be 0.</value>
+  </data>
+  <data name="gsFrontToolWidth" xml:space="preserve">
+    <value>Its width</value>
+  </data>
+  <data name="gsFrontToolOffset" xml:space="preserve">
+    <value>Its offset</value>
+  </data>
   <data name="gsFront" xml:space="preserve">
     <value>Front</value>
   </data>

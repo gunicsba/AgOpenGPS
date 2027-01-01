@@ -301,7 +301,7 @@ namespace AgOpenGPS
 
                         for (int j = 0; j < triStrip.Count; j++)
                         {
-                            if (triStrip[j].isDrawing)
+                            if (triStrip[j].isDrawing && !triStrip[j].isFront)
                             {
                                 if (tool.isMultiColoredSections)
                                 {
@@ -341,6 +341,8 @@ namespace AgOpenGPS
                             }
                         }
                     }
+
+                    DrawFrontFollowUp();
 
                     if (tram.displayMode != 0) tram.DrawTram();
 
@@ -851,8 +853,11 @@ namespace AgOpenGPS
             //rotate camera so heading matched fix heading in the world
             GL.Rotate(glm.toDegrees(toolPos.heading), 0, 0, 1);
 
-            GL.Translate(-toolPos.easting - Math.Sin(toolPos.heading) * 15,
-                -toolPos.northing - Math.Cos(toolPos.heading) * 15,
+            //the other implement can be behind this one, then the picture begins there
+            frontRowsBehind = tool.isFrontToo ? CTool.RowsBehind(tool.GetHitchLengthFromVehiclePivot(), tool.frontLength) : 0;
+            double middle = 15 - (frontRowsBehind * 0.1);
+            GL.Translate(-toolPos.easting - Math.Sin(toolPos.heading) * middle,
+                -toolPos.northing - Math.Cos(toolPos.heading) * middle,
                 0);
 
             #region Draw to Back Buffer
@@ -880,7 +885,7 @@ namespace AgOpenGPS
                     foreach (var triList in triStrip[j].patchList)
                     {
                         isDraw = false;
-                        int count2 = triList.Count;
+                        int count2 = CountWithoutOwnPath(triList);
                         for (int i = 1; i < count2; i += 3)
                         {
                             //determine if point is in frustum or not
@@ -1042,11 +1047,11 @@ namespace AgOpenGPS
             if ((rpOnHeight < rpToolHeight && bnd.isHeadlandOn)) rpHeight = rpToolHeight + 2;
             else rpHeight = rpOnHeight + 2;
 
-            if (rpHeight > 290) rpHeight = 290;
+            if (rpHeight > 290 - frontRowsBehind) rpHeight = 290 - frontRowsBehind;
             if (rpHeight < 8) rpHeight = 8;
 
             //read the whole block of pixels up to max lookahead, one read only
-            GL.ReadPixels(tool.rpXPosition, 0, tool.rpWidth, (int)rpHeight, OpenTK.Graphics.OpenGL.PixelFormat.Green, PixelType.UnsignedByte, grnPixels);
+            GL.ReadPixels(tool.rpXPosition, frontRowsBehind, tool.rpWidth, (int)rpHeight, OpenTK.Graphics.OpenGL.PixelFormat.Green, PixelType.UnsignedByte, grnPixels);
 
             //Paint to context for troubleshooting
             //oglBack.MakeCurrent();
@@ -1145,6 +1150,15 @@ namespace AgOpenGPS
                 {
                     section[j].sectionOnRequest = true;
                     section[j].sectionOffRequest = false;
+                    continue;
+                }
+
+                // The front implement looks at its own place ahead of the vehicle
+                if (section[j].isFrontTool)
+                {
+                    section[j].isSectionRequiredOn = IsFrontNeeded(section[j]);
+                    section[j].sectionOnRequest = section[j].isSectionRequiredOn;
+                    section[j].sectionOffRequest = !section[j].sectionOnRequest;
                     continue;
                 }
 
@@ -1361,6 +1375,9 @@ namespace AgOpenGPS
             {
                 for (int j = 0; j < tool.numOfSections; j++)
                 {
+                    //the implement of the ISOBUS is the one behind
+                    if (section[j].isFrontTool) continue;
+
                     if (isobus.IsSectionOn(j))
                         section[j].isMappingOn = true;
                     else
@@ -1408,7 +1425,9 @@ namespace AgOpenGPS
                         //set this strip start edge to edge of this section
                         triStrip[sectionOnOffZones].newStartSectionNum = j;
 
-                        while ((j + 1) < tool.numOfSections && section[j + 1].isMappingOn)
+                        //the front implement always has a strip of its own
+                        while ((j + 1) < tool.numOfSections && section[j + 1].isMappingOn
+                            && !section[j].isFrontTool && !section[j + 1].isFrontTool)
                         {
                             j++;
                         }
@@ -1644,8 +1663,11 @@ namespace AgOpenGPS
 
                 if (total2 > 0)
                 {
-                    fd.actualAreaCovered = (total / total2 * fd.workedAreaTotal);
-                    fd.overlapPercent = Math.Round(((1 - total / total2) * 100), 2);
+                    //behind the front implement it is painted twice on purpose, that is no overlap
+                    double onPurpose = fd.frontDoubleArea > 0 && fd.workedAreaTotal > 0 ? 1 + (fd.frontDoubleArea / fd.workedAreaTotal) : 1;
+                    double single = Math.Min(1, total / total2 * onPurpose);
+                    fd.actualAreaCovered = (single * fd.workedAreaTotal);
+                    fd.overlapPercent = Math.Round(((1 - single) * 100), 2);
                 }
                 else
                 {

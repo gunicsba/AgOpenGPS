@@ -11,6 +11,9 @@ namespace AgOpenGPS
         //all the section area added up;
         public double workedAreaTotal;
 
+        //what the front implement worked where the ones behind work again, not in the total
+        public double frontDoubleArea;
+
         //just a cumulative tally based on distance and eq width.
         public double workedAreaTotalUser;
 
@@ -107,6 +110,7 @@ namespace AgOpenGPS
         {
             mf = _f;
             workedAreaTotal = 0;
+            frontDoubleArea = 0;
             workedAreaTotalUser = 0;
             userSquareMetersAlarm = 0;
         }
