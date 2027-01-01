@@ -392,14 +392,17 @@ namespace AgOpenGPS
         {
             UpdateUturnText();
 
-            lblSmoothing.Text = mf.yt.uTurnSmoothing.ToString();
-
             double bob = Properties.ToolSettings.Default.set_youTurnDistanceFromBoundary * mf.m2FtOrM;
             if (bob < 0.2) bob = 0.2;
             nudTurnDistanceFromBoundary.Value = (decimal)(Math.Round(bob, 2));
 
+            //not tighter than the vehicle can steer
+            double smallest = Math.Max(2, Math.Ceiling(mf.yt.MinTurnRadius * mf.m2FtOrM * 100) / 100);
+            smallest = Math.Min(smallest, (double)nudYouTurnRadius.Maximum);
+            nudYouTurnRadius.Minimum = (decimal)smallest;
+
             bob = Properties.ToolSettings.Default.set_youTurnRadius * mf.m2FtOrM;
-            if (bob < 2) bob = 2;
+            if (bob < smallest) bob = smallest;
             nudYouTurnRadius.Value = (decimal)(Math.Round(bob, 2));
 
             lblFtMUTurn.Text = lblFtMTurnRadius.Text = mf.unitsFtM;
@@ -407,7 +410,6 @@ namespace AgOpenGPS
 
         private void tabUTurn_Leave(object sender, EventArgs e)
         {
-            Properties.ToolSettings.Default.setAS_uTurnSmoothing = mf.yt.uTurnSmoothing;
             Properties.ToolSettings.Default.set_youTurnExtensionLength = mf.yt.youTurnStartOffset;
 
             Properties.ToolSettings.Default.set_youTurnRadius = mf.yt.youTurnRadius;
@@ -461,19 +463,6 @@ namespace AgOpenGPS
         {
             if (mf.yt.youTurnStartOffset++ > 49) mf.yt.youTurnStartOffset = 50;
             UpdateUturnText();
-        }
-        private void btnTurnSmoothingDown_Click(object sender, EventArgs e)
-        {
-            mf.yt.uTurnSmoothing -= 2;
-            if (mf.yt.uTurnSmoothing < 8) mf.yt.uTurnSmoothing = 8;
-            lblSmoothing.Text = mf.yt.uTurnSmoothing.ToString();
-        }
-
-        private void btnTurnSmoothingUp_Click(object sender, EventArgs e)
-        {
-            mf.yt.uTurnSmoothing += 2;
-            if (mf.yt.uTurnSmoothing > 50) mf.yt.uTurnSmoothing = 50;
-            lblSmoothing.Text = mf.yt.uTurnSmoothing.ToString();
         }
 
         #endregion

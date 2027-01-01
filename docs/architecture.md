@@ -263,6 +263,7 @@ FormGPS (Main Form)
 | `CAHRS` | Classes/CAHRS.cs | IMU/heading fusion |
 | `CModuleComm` | Classes/CModuleComm.cs | Steer module communication |
 | `CYouTurn` | Classes/CYouTurn.cs | U-turn generation |
+| `CHalfOmega` | Classes/CHalfOmega.cs | Shape of the D turn |
 | `CFence` | Classes/CFence.cs | Geofence logic |
 | `CFieldData` | Classes/CFieldData.cs | Field save/load |
 

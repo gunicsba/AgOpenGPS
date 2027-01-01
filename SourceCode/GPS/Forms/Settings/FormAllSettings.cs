@@ -241,8 +241,13 @@ namespace AgOpenGPS
             AddRow(right, "Skip Width", tsDefault.set_youSkipWidth, ts.set_youSkipWidth);
             AddRow(right, "Extension Length", tsDefault.set_youTurnExtensionLength, ts.set_youTurnExtensionLength);
             AddRow(right, "U-Turn Style", tsDefault.set_uTurnStyle, ts.set_uTurnStyle);
-            AddRow(right, "U-Turn Smoothing", tsDefault.setAS_uTurnSmoothing, ts.setAS_uTurnSmoothing);
             AddRow(right, "U-Turn Compensation", tsDefault.setAS_uTurnCompensation, ts.setAS_uTurnCompensation);
+            AddRow(right, "D Turn Exit Arc +/-", tsDefault.setHalfTurn_exitOffset, ts.setHalfTurn_exitOffset);
+            AddRow(right, "D Turn Entry Arc +/-", tsDefault.setHalfTurn_entryOffset, ts.setHalfTurn_entryOffset);
+            AddRow(right, "D Turn Past Line", tsDefault.setHalfTurn_bulge, ts.setHalfTurn_bulge);
+            AddRow(right, "D Turn Auto Side", tsDefault.setHalfTurn_isAutoSide, ts.setHalfTurn_isAutoSide);
+            AddRow(right, "D Turn Auto Size", tsDefault.setHalfTurn_isAutoSize, ts.setHalfTurn_isAutoSize);
+            AddRow(right, "D Turn U Above Angle", tsDefault.setHalfTurn_plainAbove, ts.setHalfTurn_plainAbove);
         }
 
         // ── Environment: L = Display/Menu, M = AutoSteer + UTurn + GPS, R = Sound + Global + Work Switch ──

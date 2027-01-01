@@ -1,4 +1,4 @@
-# AgOpenGPS 6.9.0 – közösségi build / community build
+# AgOpenGPS 6.9.1 – közösségi build / community build
 
 > [!WARNING]
 > **NEM HIVATALOS közösségi build – UNOFFICIAL community build.** Nem az AgOpenGPS csapat adta ki, a hibákat itt jelezd. · Not released by the AgOpenGPS team, report problems on this fork.
@@ -10,12 +10,25 @@
 
 **Ez egy NEM HIVATALOS, közösségi build.** Nem az AgOpenGPS csapat adta ki. A hivatalos 6.8.6 kiadásra, a `develop` ág még ki nem adott javításaira és a `tracksForTC` ág saját fejlesztéseire épül. Használat előtt olvasd el az alábbi listát, és először szimulátorban vagy biztonságos körülmények között próbáld ki. A hibákat a fork oldalán jelezd, **ne** a hivatalos AgOpenGPS csapatnak.
 
+## Mi új a 6.9.0 óta
+- **D forduló**, negyedik fordulóstílusként, és legkisebb fordulósugár minden fordulónál
+- **Easy Drive** gomb a főképernyőn, gyors AB egyenes, megmarad a betöltött munkaeszköz
+- **Kormánynapló** a méréshez és hibakereséshez
+- **Faültetés:** szakaszvezérlés a vonalaknál
+- **MTZ és Zetor** a járműképek között
+- **AgIO:** az NTRIP-kapcsolat létrejöttekor azonnal elküldi a pozíciót
+- **Javítások:** a szimulátor a beállított tengelytávval fordul, a távoli vonal a jó oldalon jelenik meg, áttekinthetőbb munkaeszköz-beállítások
+
+A részletek lent, a teljes listában vannak.
+
 ## Újdonságok
 
 ### U-kanyar (forduló)
 - **Spirál forduló** – az U / K stílus mellett új harmadik stílus. Mindig a jelölő nyila szerinti irányba fordul, és minden fordulónál változtatja a kihagyást: balra fordulva eggyel többet hagy ki, jobbra fordulva eggyel kevesebbet. A számláló a kihagyás-mezőben beállított értékről indul.
 <img width="312" height="117" alt="image" src="https://github.com/user-attachments/assets/588261ff-86d1-45f1-8198-3b4c6a9814cd" />
 
+- **D forduló** – negyedik stílus az U / K / spirál után, saját ikonnal. Egyenesen megy ki a sorból, és a forduló széles része teljes egészében a következő sor felőli oldalra esik, így az elhagyott sor oldala szabad marad. A kiállás íve, a beállás íve és a túlnyúlás külön-külön, a kormánybeállítások „D" fülén állíthatók, rajzzal, munkaeszközönként. A két ív az U forduló sugarához képest nagyobb vagy kisebb lehet, és vele együtt változik. Ha egy helyen nem fér el, a program a szokásos U fordulót készíti. A teteje a táblavéggel párhuzamosan halad, ferde szélnél is. A túlnyúlás mínuszban az elhagyott sor oldalára esik, és kérhető, hogy az oldalát, a méretét vagy a sima U fordulót a táblavég szöge szerint válassza ki a program.
+- **Legkisebb fordulósugár** – a program egyik fordulónál sem használ kisebb sugarat annál, amit a gép be tud kormányozni. A határt a tengelytávból és a legnagyobb kormányszög 90%-ából számolja.
 - **Kihagyás gomb (bal alsó sarok)** – most mutatja a következő kihagyást és a fordulás irányát (nyíl). Spirálnál a számlálót, a váltakozó kihagyásnál az „N / N-1" párost (a következő kiemelve), a munkált nyomok módnál a kiválasztott kihagyást. A számok ugyanazok, mint a kihagyás-mezőben (0 = a szomszédos nyom). Spirálnál a gombra koppintva újraindul a spirál.
 <img width="195" height="85" alt="image" src="https://github.com/user-attachments/assets/18d52f74-6136-42db-ad5c-cff986f65d8f" /><img width="222" height="91" alt="image" src="https://github.com/user-attachments/assets/3ea21da5-1e98-4732-aa5b-ce1c8f74460d" /><img width="195" height="87" alt="image" src="https://github.com/user-attachments/assets/064533d7-45dc-47dc-88f2-d39efddc9777" />
 
@@ -47,7 +60,7 @@
 - **Telepítő – automatikus indítás és tűzfal** – új opció: az AgOpenGPS a Windows-zal együtt indul (az AgIO-t ő maga indítja). A régebbi AgOpenGPS / AgIO / GPS_Out verziók automatikus indítását kikapcsolja, hogy ne induljon el egy régi példány is. Egy másik opció az AgIO-t és a GPS_Out-ot engedélyezi a Windows tűzfalon magán- és nyilvános hálózatokon is.
 - **Kormányzás varázsló** – az „Alapértékek betöltése” most gombos (Button) kormányzás-engedélyezést, bekapcsolt áramérzékelős (Current Turn Sensor) automatikus megszakítást 40%-on és 15-ös proporcionális erősítést állít be. A varázsló összes felirata, gombja és üzenete lefordítható, magyarul már elérhető.
 - **Osztott képernyő** – új gomb a navigációs panel alján (a nappali/éjszakai mód és a fényerő gombok mellett). Bekapcsolva a térkép a traktorral és az összes vezetési kijelzéssel (sorvezető, U-kanyar gombok, nagyítás) a képernyő bal felére kerül, a jobb fél üres marad, például a webkamera ablaknak. A szakaszgombok is a bal fél alá rendeződnek. A beállítást megjegyzi.
-- **VT gomb** – új „VT” gomb a felső sávban, a töltésjelző bal oldalán. Ha az AgISO Virtual Terminal nem fut, elindítja (az AgOpenGPS mappájából vagy a `C:\Program Files\AgISOVirtualTerminal\bin` mappából). Ha fut, előre hozza; ha már elöl volt, kis méretre teszi, így a gombbal oda-vissza lehet váltani.
+- **VT gomb** – új „VT” gomb a felső sávban, a töltésjelző bal oldalán. Ha az AgISO Virtual Terminal nem fut, elindítja (az AgOpenGPS mappájából vagy a `C:\Program Files\AgISOVirtualTerminal\bin` mappából). Ha fut, előre hozza; ha már elöl volt, kis méretre teszi, így a gombbal oda-vissza lehet váltani. Indításkor üzenet jelzi, hogy a VT indul, és amikor megjelenik az ablaka, a térkép osztott képernyőre vált.
 - **MTZ és Zetor** a járműképek között. A járműbeállítások előnézeti képén mostantól minden traktornál az első kerekek is látszanak, a főképernyővel egyező helyen és méretben.
 - **AgShare – csak a változások feltöltése** – a tábla mentésekor már nem tölti fel újra a teljes határt és az összes vezetővonalat, csak azt, ami változott (a határt, illetve a hozzáadott vagy törölt vonalakat). Az első feltöltéskor, vagy ha a felhőben lévő tábla azonosítója megváltozott, a teljes táblát küldi, ahogy eddig. Ha egy táblát a táblaválasztóban törölsz, a felhőből is törlődik. *Köszönet: Richard Klasens, #1256.*
 - **Faültetés mód** – új „Faültetés” menüpont a Tábla eszközök menüben. Egy kiválasztott AB vonalhoz párhuzamos vonalhálót épít a megadott rácstávolsággal (alapértéke 4,8 m) és oldalanként megadott számú vonallal, a tábla határára vágva. A szem gombbal ki- és bekapcsolható. Bekapcsolva a térképen a legközelebbi vonalon célkör és a munkaeszköztől odamutató vonal látszik, a térkép bal szélén pedig egy függőleges sorvezető mutatja, milyen messze van menetirányban a következő vonal (LED-enként 5 cm, a távolság számmal mindig látszik): zöld ▲ = még előtted, narancs ▼ = már elhagytad. Az „Előre / hátra tolás” gombokkal a háló menetirányban tolható (lépésköz a vonaleltolással azonos), a középre igazítás gombbal a legközelebbi vonal pontosan a munkaeszközre kerül (a fák nullázása). A „szögkimenet” bekapcsolásával a távolság kormányszögként megy ki a modul felé (PGN). A beállításokat és a tolást a munkaeszköz-profil tárolja. A legenerált vonalak azonnal megjelennek, és a tábla újranyitásakor maguktól visszajönnek.
@@ -61,6 +74,8 @@
 - **Hibakereső értékek elrejtése** – a Beállítások > Megjelenítés alatt a „Debug Values” gombbal elrejthető a GPS-lépés távolsága (bal felül), az irányszög (jobb felül) és a rács léptéke (bal alul, „x5”). Alapból látszanak, ahogy eddig. *Köszönet: Richard Klasens, #1230.*
 - **Magyar fordítások** – az Easy Drive szövegei, az új beállítások, a kormányzás varázsló és a telepítő magyarul is elérhető.
 - **Beállítások, vontatott eszköz** – a kerekek és a munkaeszköz távolságának oldala csak vontatott eszköznél látszik, mert a program csak ott számol vele. A beírt érték megmarad. A traktor forgópont távolsága vontatott eszköznél a munkaeszköz távolságainál is beállítható, nem kell érte a traktor oldalára menni.
+- **Omega forduló simítása** – kikerült a beállítások közül, mert 2024 óta semmilyen hatása nem volt. A fordulók nem változnak.
+- **Easy Drive gomb** – nyitott táblánál nem látszik, mert ott nem használható.
 
 ## Javítások
 - **Webkamera ablak** – a tábla váltását már nem akadályozza, nyitva maradhat. Bezáráskor leállítja a kamerát; korábban a kamera és az AgOpenGPS folyamat is életben maradt a program bezárása után.
@@ -95,10 +110,10 @@
 - **Telepítő:** a „rögzítés a tálcán" opció csak Windows 7/8-on működik; Windows 10/11-en jobb gombbal rögzítsd kézzel.
 - **Telepítő – tűzfal:** a tűzfalszabályokhoz rendszergazdai jóváhagyás kell, ezért a telepítő egyszer rákérdez (UAC). Ha elutasítod, a telepítés folytatódik, és leírja, hogyan engedélyezd kézzel.
 - **Telepítő – automatikus indítás:** a régi verziók indítási bejegyzéseit csak kikapcsolja, nem törli; a Feladatkezelő > Indítási alkalmazások alatt visszakapcsolhatók.
-- **Forduló beállításai:** frissítés után minden munkaeszköz a mostani (közös) forduló-értékekkel indul, semmi sem változik. Utána munkaeszközönként külön állíthatók.
+- **Forduló beállításai:** frissítés után minden munkaeszköz a mostani (közös) forduló-értékekkel indul, semmi sem változik. Utána munkaeszközönként külön állíthatók. Egy kivétel van: ha a beállított fordulósugár kisebb annál, amit a gép be tud kormányozni, a forduló nagyobb lesz.
 
 ## Ismert korlátok
-- A spirál forduló, a lefedettség-alapú automatikus kihagyás és az eltolás-alapú fordulóvonal **még nem járt éles terepen**, csak szimulátorban lett kipróbálva. Kérjük, jelezd a tapasztalatokat.
+- A D forduló, a spirál forduló, a lefedettség-alapú automatikus kihagyás és az eltolás-alapú fordulóvonal **még nem járt éles terepen**, csak szimulátorban lett kipróbálva. Kérjük, jelezd a tapasztalatokat.
 - A „megművelt nyomok" jelölései csak a memóriában élnek; újraindítás után a festett terület alapján épülnek újra.
 - A hivatalos fejlesztői ág új NTRIP-kliense (#1246, #1255) szándékosan **nincs benne**, a régi, javított NTRIP maradt.
 - Az Irány beállításoknál nincs külön VTG választógomb, ehhez a profilban kell VTG-re állítani a forrást.
@@ -113,10 +128,23 @@ Marek (#1221), aortner (#1219, #1222), Richard Klasens, Sujan Dumaru (#1261, #12
 
 **This is an UNOFFICIAL community build.** It is not released by the AgOpenGPS team. It is based on the official 6.8.6 release, the not-yet-released fixes on the `develop` branch, and the own work on the `tracksForTC` branch. Read the lists below before using it, and try it in the simulator or under safe conditions first. Report problems on this fork, **not** to the official AgOpenGPS team.
 
+## New since 6.9.0
+- **D turn** as a fourth turn style, and a smallest turn radius for every turn
+- **Easy Drive** button on the main screen, quick AB line, the loaded implement is kept
+- **Steer log** for measuring and finding problems
+- **Tree planting:** section control at the lines
+- **MTZ and Zetor** in the vehicle pictures
+- **AgIO:** sends the position as soon as the NTRIP connection is accepted
+- **Fixes:** the simulator turns with the wheelbase that is set, a line far away is shown on the correct side, clearer implement settings
+
+The details are in the full list below.
+
 ## What's new
 
 ### U-turn
 - **Spiral turn** – a third style next to U and K. It always turns the way the marker arrow points and changes the skip on every turn: a left turn skips one more, a right turn one less. The counter starts at the value set in the skip box.
+- **D turn** – a fourth style next to U, K and spiral, with its own icon. It leaves the line straight and all of the wide part is on the side of the next line, so the side of the line it leaves stays free. The arc out of the line, the arc onto the next line and how far it goes past the line are set separately on the "D" tab of the steer settings, with a drawing, per implement. Both arcs are larger or smaller than the radius of the U turn, and change with it. Where it does not fit, the normal U turn is made. It runs parallel to the end of the field, also when that is slanted. A negative value puts the wide part on the side of the line it leaves, and the side, the size or a plain U turn can be chosen by the angle of the field end.
+- **Smallest turn radius** – no turn uses a radius that is tighter than the vehicle can steer. The limit comes from the wheelbase and 90% of the max steer angle.
 - **Skip button (bottom left)** – now shows the skip of the next turn and the turn direction (arrow). For the spiral it shows the counter, for alternate skip the "N / N-1" pair (the upcoming one highlighted), and for worked tracks the skip it chose. The numbers are the same as in the skip box (0 = the next track). Tapping the icon in spiral mode starts the spiral over.
 - **Auto-skip of worked tracks** – it now decides by the painted (covered) area: a track counts as worked when it is covered up to the coverage target (at least 50%, at most 95%). This also works when you drove half the field by hand. Every turn marks the track it leaves, including the manual turn button. The coverage grid is built on a background thread, so the first turn line in a field can appear a little later.
 - **Implement offset in the turn line** – an offset implement sticks out on one side of the vehicle. The turn line now moves depending on the turn direction (vehicle width is taken from the track width setting), so the side that sticks out stays away from the fence.
@@ -138,7 +166,7 @@ Marek (#1221), aortner (#1219, #1222), Richard Klasens, Sujan Dumaru (#1261, #12
 - **Installer – auto-start and firewall** – a new option starts AgOpenGPS with Windows (it starts AgIO itself). Startup entries of older AgOpenGPS / AgIO / GPS_Out versions are disabled, so an old copy does not start as well. Another option allows AgIO and GPS_Out through Windows Firewall on both private and public networks.
 - **Steer Wizard** – "Load Defaults" now selects the Button steer enable mode, turns on the Current Turn Sensor automatic cancelling at 40% and starts the proportional gain at 15. Every label, button and message of the wizard can now be translated; Hungarian is included.
 - **Split screen** – a new button at the bottom of the navigation panel (next to day/night and brightness). When on, the map with the tractor and every guidance overlay (lightbar, U-turn buttons, zoom) moves to the left half of the screen and the right half stays free, e.g. for the webcam window. The section buttons line up under the left half too. The setting is remembered.
-- **VT button** – a new "VT" button in the top bar, left of the charge indicator. If AgISO Virtual Terminal isn't running it starts it (from the AgOpenGPS folder or `C:\Program Files\AgISOVirtualTerminal\bin`). If it is running it brings it to the front, and if it was already in front it minimizes it, so the button toggles back and forth.
+- **VT button** – a new "VT" button in the top bar, left of the charge indicator. If AgISO Virtual Terminal isn't running it starts it (from the AgOpenGPS folder or `C:\Program Files\AgISOVirtualTerminal\bin`). If it is running it brings it to the front, and if it was already in front it minimizes it, so the button toggles back and forth. While the VT is starting a message says so, and when its window appears the map switches to split screen.
 - **MTZ and Zetor** in the vehicle pictures. The preview in the vehicle settings now also shows the front wheels for every tractor, in the same place and size as on the main screen.
 - **AgShare – upload only the changes** – saving a field no longer re-uploads the whole boundary and every guidance line, only what changed (the boundary, or the added or removed lines). The first upload, or a changed cloud field ID, still sends the whole field as before. Deleting a field in the field picker also deletes it in the cloud. *Thanks: Richard Klasens, #1256.*
 - **Tree planting mode** – a new "Tree Planting" item in the Field Tools menu. From a chosen AB line it builds a grid of parallel lines at the given spacing (4.8 m by default) with the given number of lines per side, clipped to the field boundary. The eye button shows or hides it. When on, the map shows a target circle on the nearest line and a line pointing to it from the implement, and a vertical lightbar on the left edge shows how far the next line is along the travel direction (5 cm per LED, the distance is always shown as a number): green ▲ = still ahead, orange ▼ = passed. The "Forward / Back Shift" buttons move the grid along the travel direction (same step as the side shift), and the snap button puts the nearest line exactly on the implement to zero the tree positions. With "Angle Output" on, the distance is sent to the module as the steer angle (PGN). The settings and the shift are stored in the tool profile. Built lines show up straight away and come back by themselves when the field is reopened.
@@ -152,6 +180,8 @@ Marek (#1221), aortner (#1219, #1222), Richard Klasens, Sujan Dumaru (#1261, #12
 - **Hide the debug values** – the "Debug Values" button in Settings > Display hides the GPS step distance (top left), the heading (top right) and the grid scale (bottom left, "x5"). They are shown by default, as before. *Thanks: Richard Klasens, #1230.*
 - **Hungarian translations** – the Easy Drive texts, the new settings, the Steer Wizard and the installer.
 - **Settings, trailing implement** – the page with the distance between the wheels and the implement is only shown for a trailing implement, as it is not used for others. The value that was set is kept. The hitch length of the tractor can also be set on the page with the distances of a trailing implement, no need to go to the tractor page.
+- **U-turn smoothing** – removed from the settings, it had no effect since 2024. The turns do not change.
+- **Easy Drive button** – not shown while a field is open, as it can not be used there.
 
 ## Fixes
 - **Webcam window** – it no longer blocks changing fields and can stay open. It stops the camera when it closes; before, the camera and the AgOpenGPS process stayed alive after closing the program.
@@ -186,11 +216,11 @@ Marek (#1221), aortner (#1219, #1222), Richard Klasens, Sujan Dumaru (#1261, #12
 - **Installer:** the "pin to taskbar" option only works on Windows 7/8; on Windows 10/11 pin it by hand with a right click.
 - **Installer – firewall:** the firewall rules need administrator approval, so the installer asks once (UAC). If you decline, the install continues and explains how to allow them by hand.
 - **Installer – auto-start:** startup entries of old versions are only disabled, not deleted; they can be switched back on in Task Manager > Startup apps.
-- **U-turn settings:** after upgrading every tool starts with the current (shared) U-turn values, so nothing changes. After that they can be set per tool.
+- **U-turn settings:** after upgrading every tool starts with the current (shared) U-turn values, so nothing changes. After that they can be set per tool. One exception: when the turn radius is set tighter than the vehicle can steer, the turn gets larger.
 
 ## Known limitations
 - The new NTRIP client of the official develop branch (#1246, #1255) is **left out** on purpose; the old, fixed NTRIP client stays.
-- The spiral turn, the coverage based auto-skip and the offset based turn line have **not been through real field trials**, only the simulator. Please report your experience.
+- The D turn, the spiral turn, the coverage based auto-skip and the offset based turn line have **not been through real field trials**, only the simulator. Please report your experience.
 - The "worked tracks" marks live in memory only; after a restart they are rebuilt from the painted area.
 - There is no VTG radio button in the Heading settings; to use VTG the source has to be set in the profile.
 

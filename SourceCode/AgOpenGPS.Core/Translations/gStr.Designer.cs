@@ -5634,5 +5634,140 @@ namespace AgOpenGPS.Core.Translations {
                 return ResourceManager.GetString("gsSwapBoundariesQuestion", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Exit arc (+/-).
+        /// </summary>
+        public static string gsDTurnExitArc {
+            get {
+                return ResourceManager.GetString("gsDTurnExitArc", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Entry arc (+/-).
+        /// </summary>
+        public static string gsDTurnEntryArc {
+            get {
+                return ResourceManager.GetString("gsDTurnEntryArc", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Past the line (+/-).
+        /// </summary>
+        public static string gsDTurnPastNextLine {
+            get {
+                return ResourceManager.GetString("gsDTurnPastNextLine", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Between the lines.
+        /// </summary>
+        public static string gsDTurnBetweenLines {
+            get {
+                return ResourceManager.GetString("gsDTurnBetweenLines", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Past the line.
+        /// </summary>
+        public static string gsDTurnOutside {
+            get {
+                return ResourceManager.GetString("gsDTurnOutside", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Depth.
+        /// </summary>
+        public static string gsDTurnDepth {
+            get {
+                return ResourceManager.GetString("gsDTurnDepth", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Way back.
+        /// </summary>
+        public static string gsDTurnWayBack {
+            get {
+                return ResourceManager.GetString("gsDTurnWayBack", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Wheel angle.
+        /// </summary>
+        public static string gsDTurnWheelAngle {
+            get {
+                return ResourceManager.GetString("gsDTurnWheelAngle", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to U turn above angle.
+        /// </summary>
+        public static string gsDTurnPlainAbove {
+            get {
+                return ResourceManager.GetString("gsDTurnPlainAbove", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Side by field end.
+        /// </summary>
+        public static string gsDTurnAutoSide {
+            get {
+                return ResourceManager.GetString("gsDTurnAutoSide", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Size by field end.
+        /// </summary>
+        public static string gsDTurnAutoSize {
+            get {
+                return ResourceManager.GetString("gsDTurnAutoSize", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Field end.
+        /// </summary>
+        public static string gsDTurnFieldEnd {
+            get {
+                return ResourceManager.GetString("gsDTurnFieldEnd", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Starting the VT, please wait....
+        /// </summary>
+        public static string gsVTStarting {
+            get {
+                return ResourceManager.GetString("gsVTStarting", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Can't find the program of the VT.
+        /// </summary>
+        public static string gsVTNotFound {
+            get {
+                return ResourceManager.GetString("gsVTNotFound", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Can't start the VT.
+        /// </summary>
+        public static string gsVTNotStarted {
+            get {
+                return ResourceManager.GetString("gsVTNotStarted", resourceCulture);
+            }
+        }
     }
 }
