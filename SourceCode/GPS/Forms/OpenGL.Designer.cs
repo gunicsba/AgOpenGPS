@@ -301,7 +301,7 @@ namespace AgOpenGPS
 
                         for (int j = 0; j < triStrip.Count; j++)
                         {
-                            if (triStrip[j].isDrawing)
+                            if (triStrip[j].isDrawing && !triStrip[j].isFront)
                             {
                                 if (tool.isMultiColoredSections)
                                 {
@@ -341,6 +341,8 @@ namespace AgOpenGPS
                             }
                         }
                     }
+
+                    DrawFrontFollowUp();
 
                     if (tram.displayMode != 0) tram.DrawTram();
 
@@ -880,7 +882,7 @@ namespace AgOpenGPS
                     foreach (var triList in triStrip[j].patchList)
                     {
                         isDraw = false;
-                        int count2 = triList.Count;
+                        int count2 = CountWithoutOwnPath(triList);
                         for (int i = 1; i < count2; i += 3)
                         {
                             //determine if point is in frustum or not
@@ -1148,6 +1150,15 @@ namespace AgOpenGPS
                     continue;
                 }
 
+                // The front implement looks at its own place ahead of the vehicle
+                if (section[j].isFrontTool)
+                {
+                    section[j].isSectionRequiredOn = IsFrontNeeded(section[j]);
+                    section[j].sectionOnRequest = section[j].isSectionRequiredOn;
+                    section[j].sectionOffRequest = !section[j].sectionOnRequest;
+                    continue;
+                }
+
                 // Tree planting: auto sections only turn on for a short pulse at each line,
                 // coverage is ignored, outside the boundary or in the headland they stay off
                 if (isTreePulseMode)
@@ -1361,6 +1372,9 @@ namespace AgOpenGPS
             {
                 for (int j = 0; j < tool.numOfSections; j++)
                 {
+                    //the implement of the ISOBUS is the one behind
+                    if (section[j].isFrontTool) continue;
+
                     if (isobus.IsSectionOn(j))
                         section[j].isMappingOn = true;
                     else
@@ -1408,7 +1422,9 @@ namespace AgOpenGPS
                         //set this strip start edge to edge of this section
                         triStrip[sectionOnOffZones].newStartSectionNum = j;
 
-                        while ((j + 1) < tool.numOfSections && section[j + 1].isMappingOn)
+                        //the front implement always has a strip of its own
+                        while ((j + 1) < tool.numOfSections && section[j + 1].isMappingOn
+                            && !section[j].isFrontTool && !section[j + 1].isFrontTool)
                         {
                             j++;
                         }
@@ -1644,8 +1660,11 @@ namespace AgOpenGPS
 
                 if (total2 > 0)
                 {
-                    fd.actualAreaCovered = (total / total2 * fd.workedAreaTotal);
-                    fd.overlapPercent = Math.Round(((1 - total / total2) * 100), 2);
+                    //behind the front implement it is painted twice on purpose, that is no overlap
+                    double onPurpose = fd.frontDoubleArea > 0 && fd.workedAreaTotal > 0 ? 1 + (fd.frontDoubleArea / fd.workedAreaTotal) : 1;
+                    double single = Math.Min(1, total / total2 * onPurpose);
+                    fd.actualAreaCovered = (single * fd.workedAreaTotal);
+                    fd.overlapPercent = Math.Round(((1 - single) * 100), 2);
                 }
                 else
                 {
